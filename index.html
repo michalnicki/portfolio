@@ -76,34 +76,48 @@
         <div><p class="eyebrow dark">03 / SELECTED WORK</p><h2>Wybrane<br><em>realizacje.</em></h2></div>
         <p>Różne branże, formaty i cele. Wspólny mianownik: świadoma praca z obrazem i komunikacją.</p>
       </div>
-      <div class="project-list">
-        <article class="project project-large">
-          <button class="project-visual visual-owink" data-project="owink" aria-label="Otwórz projekt Owink">
-            <span class="project-no">01 / VIDEO PRODUCTION</span><span class="phone-mockup phone-main"><span class="phone-screen screen-owink"><span class="phone-ui"><i></i><i></i><i></i></span><b>OWINK</b><small>CONTENT THAT MOVES</small><span class="play-mark">▶</span></span></span><span class="phone-mockup phone-secondary"><span class="phone-screen screen-reel"><b>STORY<br>IN MOTION.</b><span class="play-mark">▶</span></span></span><span class="project-open">ZOBACZ PROJEKT ↗</span>
-          </button>
-          <div class="project-meta"><div><h3>Owink</h3><p>Produkcja i montaż wideo</p></div><span>VIDEO</span></div>
-        </article>
-        <article class="project project-offset">
-          <button class="project-visual visual-property" data-project="realestate" aria-label="Otwórz projekty nieruchomości">
-            <span class="project-no">02 / FILM & DRONE</span><span class="phone-mockup phone-property"><span class="phone-screen screen-property"><span class="reel-tag">PROPERTY FILM</span><b>PRZESTRZEŃ<br>MA ZNACZENIE.</b><span class="play-mark">▶</span></span></span><span class="project-open">ZOBACZ PROJEKT ↗</span>
-          </button>
-          <div class="project-meta"><div><h3>Przestrzeń z perspektywą</h3><p>Wideo nieruchomości i ujęcia z drona</p></div><span>FILM</span></div>
-        </article>
-        <article class="project">
-          <button class="project-visual visual-photo" data-project="photography" aria-label="Otwórz fotografię">
-            <span class="project-no">03 / PHOTOGRAPHY</span><span class="project-word">FORM<br>& LIGHT</span><span class="project-open">ZOBACZ PROJEKT ↗</span>
-          </button>
-          <div class="project-meta"><div><h3>Forma i światło</h3><p>Fotografia produktowa i wizerunkowa</p></div><span>PHOTO</span></div>
-        </article>
-        <article class="project project-offset">
-          <button class="project-visual visual-design" data-project="design" aria-label="Otwórz projekty graficzne">
-            <span class="project-no">04 / DESIGN & SOCIAL</span><span class="print-mockups"><span class="print-sheet print-back"><b>BRAND<br>STORY</b><small>CAMPAIGN / 2026</small></span><span class="print-sheet print-front"><small>CREATIVE STUDIO</small><b>MAKE<br>AN IMPACT.</b><i></i><small>DESIGN · SOCIAL · PRINT</small></span><span class="print-flyer"><b>NOWY<br>WYMIAR<br>MARKI.</b><small>ULOTKA / FORMAT A5</small></span></span><span class="project-open">ZOBACZ PROJEKT ↗</span>
-          </button>
-          <div class="project-meta"><div><h3>Komunikacja marek</h3><p>Social media, grafika i kampanie</p></div><span>DESIGN</span></div>
-        </article>
+      <section class="immersive-video" id="video-work" aria-label="Prezentacja realizacji wideo">
+        <div class="video-sticky">
+          <div class="immersive-top"><span>01 / VIDEO PRODUCTION</span><span>SCROLL TO REVEAL</span></div>
+          <div class="video-copy"><p class="eyebrow">RUCHOMY OBRAZ</p><h3>Historie, które<br><em>zostają w ruchu.</em></h3><p>Od koncepcji i nagrania po montaż. Zobacz wybrane kierunki produkcji.</p></div>
+          <div class="phone-scene" id="phoneScene">
+            <div class="phone-device" id="phoneDevice">
+              <div class="phone-bezel"><div class="phone-island"></div><div class="phone-screen-live">
+                <div class="screen-grain"></div><span class="screen-project" id="screenProject">OWINK</span><span class="screen-subtitle" id="screenSubtitle">BRAND CONTENT / VIDEO</span><span class="screen-play" aria-hidden="true">▶</span><span class="screen-counter" id="screenCounter">01 / 03</span>
+              </div></div>
+            </div>
+          </div>
+          <div class="video-controls">
+            <span class="control-label">WYBIERZ REALIZACJĘ</span>
+            <div class="clip-switcher" role="group" aria-label="Wybierz realizację wideo">
+              <button class="clip-button is-active" data-clip="0"><b>01</b><span>Owink</span></button>
+              <button class="clip-button" data-clip="1"><b>02</b><span>Nieruchomości</span></button>
+              <button class="clip-button" data-clip="2"><b>03</b><span>Kampania</span></button>
+            </div>
+            <span class="video-note">WYBRANE KADRY / MATERIAŁY WIDEO ZOSTANĄ PODPIĘTE</span>
+          </div>
+          <div class="immersive-bottom"><span>PRODUKCJA · MONTAŻ · COLOR GRADING</span><span>01 — 02</span></div>
+        </div>
+      </section>
+
+      <section class="immersive-design" id="design-work" aria-label="Prezentacja projektów graficznych">
+        <div class="design-sticky">
+          <div class="immersive-top"><span>02 / GRAPHIC DESIGN</span><span>SCROLL TO EXPLORE</span></div>
+          <div class="design-copy"><p class="eyebrow">FORMA I KOMUNIKACJA</p><h3>Projekt, który<br><em>przyciąga uwagę.</em></h3><p>Materiały do kampanii, social media i komunikacji marek.</p></div>
+          <div class="print-stage" id="printStage">
+            <div class="print-object print-poster"><span>CAMPAIGN / 2026</span><b>MAKE<br>AN IMPACT.</b><i></i><small>DESIGN · SOCIAL · BRAND</small></div>
+            <div class="print-object print-brochure"><span>CREATIVE / B2B</span><b>NOWY<br>WYMIAR<br>MARKI.</b><small>BROSZURA / B2B</small></div>
+            <div class="print-object print-social"><span>01 / SOCIAL</span><b>STORY<br>FIRST.</b><i></i><small>CONTENT SERIES</small></div>
+          </div>
+          <div class="design-bottom"><span>GRAFIKA · SOCIAL MEDIA · PRINT</span><span>02 — 02</span></div>
+        </div>
+      </section>
+
+      <div class="photo-feature">
+        <div class="photo-feature-copy"><p class="eyebrow dark">03 / PHOTOGRAPHY</p><h3>Forma.<br><em>Światło.</em><br>Detal.</h3><p>Fotografia produktowa, wizerunkowa i przestrzenna. Osobna galeria zdjęć zostanie rozwinięta na bazie wybranych realizacji.</p></div>
+        <div class="photo-feature-art"><span>SELECTED FRAMES</span><b>PHOTOGRAPHY<br>PORTFOLIO</b><small>LIGHT / COMPOSITION / DETAIL</small></div>
       </div>
-      <p class="work-disclaimer">Wybrane realizacje. Pełne case studies i materiały zostaną uzupełnione w kolejnej iteracji.</p>
-    </section>
+      <p class="work-disclaimer">Wybrane obszary pracy. Materiały źródłowe zostaną osadzone bezpośrednio w prezentacji po przygotowaniu finalnych plików.</p>    </section>
 
     <section class="capabilities">
       <div class="cap-heading"><p class="eyebrow">04 / OBSZARY</p><h2>Różne narzędzia.<br><em>Jeden cel.</em></h2></div>
