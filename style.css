@@ -71,3 +71,51 @@ html{scroll-behavior:smooth}
  .about>div.motion-enter.in-view,
  .contact h2.motion-enter.in-view{transform:none}
 }
+
+
+/* Portfolio presentation mockups: show work in its natural medium */
+.visual-owink:before{background:radial-gradient(ellipse at 50% 45%,#536d80 0%,#263d51 48%,#14263a 100%)}
+.visual-property:before{background:linear-gradient(135deg,#d9e0e3 0%,#a8b7c0 46%,#536c7d 100%)}
+.visual-design:before{background:radial-gradient(ellipse at 55% 40%,#657e91 0%,#30495e 52%,#172b40 100%)}
+.phone-mockup{position:absolute;display:block;width:clamp(128px,17vw,205px);aspect-ratio:9/19.5;padding:7px;border-radius:28px;background:linear-gradient(145deg,#f3f5f6,#87929b 25%,#202a34 55%,#090f16);box-shadow:0 28px 55px #07132166, inset 0 0 0 1px #ffffff90;z-index:1}
+.phone-mockup:before{content:"";position:absolute;z-index:3;top:11px;left:50%;transform:translateX(-50%);width:29%;height:12px;border-radius:0 0 9px 9px;background:#111923}
+.phone-screen{height:100%;width:100%;border-radius:22px;overflow:hidden;position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;color:#fff;background-size:cover;background-position:center;padding:15px}
+.phone-screen:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#07132122,#07132188);pointer-events:none}
+.phone-screen>*{position:relative;z-index:1}
+.phone-main{left:34%;top:50%;transform:translate(-50%,-48%) rotate(-7deg)}
+.phone-secondary{left:62%;top:53%;transform:translate(-10%,-50%) rotate(8deg) scale(.86);opacity:.88}
+.screen-owink{background:linear-gradient(155deg,#b9c9d1 0%,#587589 38%,#142a3b 100%)}
+.screen-reel{background:linear-gradient(145deg,#d3b99c,#7b6658 46%,#253b4c)}
+.screen-property{background:linear-gradient(160deg,#d8dfe0 0%,#899da7 38%,#273e50 100%)}
+.phone-screen b{font:800 clamp(18px,2.4vw,28px)/.95 var(--display);letter-spacing:-.07em}
+.phone-screen small{font:6px var(--mono);letter-spacing:1px;margin-top:8px}
+.phone-ui{position:absolute!important;top:15px;left:12px;display:flex;gap:4px}
+.phone-ui i{width:5px;height:5px;border-radius:50%;background:#fff9}
+.play-mark{display:grid;place-items:center;width:34px;height:34px;border:1px solid #ffffffa8;border-radius:50%;font-size:11px;margin-top:18px;padding-left:2px;background:#ffffff20;backdrop-filter:blur(8px)}
+.reel-tag{font:6px var(--mono);letter-spacing:1.2px;margin-bottom:12px}
+.screen-property b{font-size:clamp(14px,1.8vw,22px)}
+.print-mockups{position:absolute;inset:0;display:block;perspective:900px}
+.print-sheet,.print-flyer{position:absolute;display:flex;flex-direction:column;justify-content:space-between;text-align:left;box-shadow:0 24px 42px #07132155}
+.print-sheet{width:38%;height:66%;padding:20px}
+.print-back{left:22%;top:18%;transform:rotate(-10deg);background:#dce4e7;color:#23394b}
+.print-back b{font:800 clamp(22px,3vw,40px)/.88 var(--display);letter-spacing:-.08em}
+.print-front{left:39%;top:12%;transform:rotate(7deg);background:#f1eee8;color:#23394b;z-index:2}
+.print-front b{font:800 clamp(22px,3vw,42px)/.88 var(--display);letter-spacing:-.08em}
+.print-front i{display:block;width:100%;height:27%;background:linear-gradient(135deg,#9bb4c2,#314b60)}
+.print-sheet small,.print-flyer small{font:6px var(--mono);letter-spacing:1px}
+.print-flyer{right:12%;bottom:12%;width:24%;height:44%;padding:14px;background:#9bbbd0;color:#172b40;transform:rotate(12deg);z-index:3}
+.print-flyer b{font:800 clamp(15px,2vw,26px)/.9 var(--display);letter-spacing:-.07em}
+@media(max-width:640px){
+ .phone-mockup{width:clamp(116px,36vw,158px);border-radius:23px;padding:6px}
+ .phone-screen{border-radius:18px}
+ .phone-main{left:35%;top:50%}
+ .phone-secondary{left:61%;top:53%}
+ .phone-screen b{font-size:clamp(17px,5vw,23px)}
+ .screen-property b{font-size:17px}
+ .print-sheet{width:43%;height:62%;padding:13px}
+ .print-back{left:12%;top:20%}
+ .print-front{left:35%;top:13%}
+ .print-flyer{right:7%;bottom:10%;width:27%;height:42%;padding:9px}
+ .print-back b,.print-front b{font-size:clamp(22px,7vw,32px)}
+ .print-flyer b{font-size:clamp(14px,4vw,20px)}
+}
