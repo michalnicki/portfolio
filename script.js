@@ -131,3 +131,55 @@ menuToggle.addEventListener('click',()=>{
  panel.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{panel.classList.remove('visible');menuToggle.setAttribute('aria-expanded','false')}));}
  panel.classList.toggle('visible',!open);
 });
+
+/* Scroll-driven, full-viewport project sequences */
+const videoSection=document.querySelector('.immersive-video');
+const designSection=document.querySelector('.immersive-design');
+const phoneDevice=document.getElementById('phoneDevice');
+const printPoster=document.querySelector('.print-poster');
+const printBrochure=document.querySelector('.print-brochure');
+const printSocial=document.querySelector('.print-social');
+const clipData=[
+ {name:'OWINK',sub:'BRAND CONTENT / VIDEO',count:'01 / 03',tone:'radial-gradient(ellipse at 65% 24%,#b4c6cf 0%,#58778b 38%,#1b354a 78%)'},
+ {name:'PROPERTY',sub:'FILM / DRONE / REAL ESTATE',count:'02 / 03',tone:'radial-gradient(ellipse at 45% 28%,#d9e0e2 0%,#8399a6 42%,#263f52 82%)'},
+ {name:'CAMPAIGN',sub:'ADVERTISING / VIDEO',count:'03 / 03',tone:'radial-gradient(ellipse at 65% 24%,#c9b8a4 0%,#806d5d 42%,#253b4c 82%)'}
+];
+let selectedClip=0;
+document.querySelectorAll('.clip-button').forEach(button=>button.addEventListener('click',()=>{
+ selectedClip=Number(button.dataset.clip);
+ document.querySelectorAll('.clip-button').forEach((item,index)=>item.classList.toggle('is-active',index===selectedClip));
+ const clip=clipData[selectedClip];
+ document.getElementById('screenProject').textContent=clip.name;
+ document.getElementById('screenSubtitle').textContent=clip.sub;
+ document.getElementById('screenCounter').textContent=clip.count;
+ document.querySelector('.phone-screen-live').style.background=clip.tone;
+}));
+function sectionProgress(section){
+ if(!section)return 0;
+ const rect=section.getBoundingClientRect();
+ return clamp(-rect.top/Math.max(section.offsetHeight-window.innerHeight,1));
+}
+function updateImmersive(){
+ if(reduceMotion)return;
+ const vp=window.innerWidth;
+ const mobile=vp<=640;
+ const p=sectionProgress(videoSection);
+ if(phoneDevice){
+  const scale=mobile?(.24+p*1.12):(.28+p*1.2);
+  const rotate=(1-p)*-24;
+  phoneDevice.style.setProperty('--phone-scale',String(scale));
+  phoneDevice.style.setProperty('--phone-rotate',rotate+'deg');
+  phoneDevice.style.left=(mobile?50:58)+(p*(mobile?0:4))+'%';
+  phoneDevice.style.top=(mobile?48:51)+'%';
+ }
+ const d=sectionProgress(designSection);
+ if(printPoster){
+  printPoster.style.transform='translate(-50%,-50%) rotateY('+(-34+d*34)+'deg) rotateZ('+(-12+d*12)+'deg) scale('+(mobile?.58+d*.5:.48+d*.62)+')';
+  printBrochure.style.transform='translate(-50%,-50%) rotateY('+(38-d*38)+'deg) rotateZ('+(12-d*12)+'deg) scale('+(mobile?.54+d*.46:.46+d*.58)+')';
+  printSocial.style.transform='translate(-50%,-50%) rotateY('+(-18+d*18)+'deg) rotateZ('+(9-d*9)+'deg) scale('+(mobile?.52+d*.5:.43+d*.57)+')';
+ }
+}
+const previousScrollUpdate=updateScroll;
+window.addEventListener('scroll',()=>requestAnimationFrame(updateImmersive),{passive:true});
+window.addEventListener('resize',updateImmersive);
+updateImmersive();
