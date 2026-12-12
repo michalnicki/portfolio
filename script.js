@@ -1,46 +1,78 @@
 (()=>{'use strict';
 const q=s=>document.querySelector(s),qa=s=>[...document.querySelectorAll(s)],stage=q('#stage'),journey=q('.journey'),dialog=q('#work-dialog'),pieces=qa('[data-piece]'),controls=qa('.chapter-buttons button'),primary=q('#primary'),secondary=q('#secondary');
 const scenes=[
-{label:'INTRO',k:'INDEPENDENT CREATIVE / 2026',title:'Obraz.<br>Strategia.<br><em>Znaczenie.</em>',lead:'Michał Nicki. Tworzę treści, które łączą kreację, produkcję i marketing.',cta:'Odkryj realizacje',phone:'Every<br>frame<br>matters.',phoneLabel:'CREATIVE PORTFOLIO',sub:'IMAGE / MOTION / DESIGN',bg:'#e9e9e5',glow:'#b8cbd0',ink:'#172a38',accent:'#426e83',muted:'#435867'},
-{label:'VIDEO',k:'01 / VIDEO PRODUCTION',title:'Obraz<br>w <em>ruchu.</em>',lead:'Koncepcja, realizacja i montaż. Od krótkiej formy po produkcję wizerunkową.',cta:'Dalej: grafika',phone:'The story<br>in<br>motion.',phoneLabel:'VERTICAL / 9:16',sub:'REELS / VIDEO / DRONE',bg:'#dae4e7',glow:'#9bb8c5',ink:'#172e40',accent:'#426c85',muted:'#3c596a'},
-{label:'DESIGN',k:'02 / GRAPHIC DESIGN',title:'Więcej<br>niż <em>forma.</em>',lead:'Kreacje reklamowe, komunikacja wizualna, social media i materiały drukowane.',cta:'Dalej: fotografia',phone:'Less.<br>Better.',phoneLabel:'VISUAL COMMUNICATION',sub:'SOCIAL / PRINT / OUTDOOR',bg:'#e8e4d9',glow:'#b7c8c6',ink:'#263b42',accent:'#507777',muted:'#495e61'},
-{label:'PHOTO',k:'03 / PHOTOGRAPHY',title:'Światło.<br>Detal.<br><em>Perspektywa.</em>',lead:'Fotografia produktu, przestrzeni i ludzi. Świadoma kompozycja w każdej skali.',cta:'Dalej: marketing',phone:'Look<br>closer.',phoneLabel:'SELECTED FRAMES',sub:'PRODUCT / PEOPLE / SPACE',bg:'#eef0eb',glow:'#c0d0d0',ink:'#223b46',accent:'#4a7483',muted:'#4b626b'},
-{label:'MARKETING',k:'04 / DIGITAL MARKETING',title:'Kreacja<br>spotyka<br><em>wynik.</em>',lead:'Meta Ads, pozyskiwanie leadów, analiza i automatyzacja działań marketingowych.',cta:'Dalej: kontakt',phone:'Make it<br>count.',phoneLabel:'DIGITAL CAMPAIGNS',sub:'STRATEGY / DATA / IMPACT',bg:'#d5e0e6',glow:'#9bb6c9',ink:'#192f43',accent:'#426d8a',muted:'#38536a'},
-{label:'CONTACT',k:'05 / LET’S TALK',title:'Stwórzmy<br>coś <em>dobrego.</em>',lead:'Szukasz osoby, która łączy produkcję contentu z myśleniem marketingowym? Porozmawiajmy.',cta:'Wróć na początek',phone:'Let’s<br>create.',phoneLabel:'MICHAŁ NICKI',sub:'CREATIVE / MARKETING',bg:'#e4e9e8',glow:'#b3c9ce',ink:'#18303f',accent:'#4d7487',muted:'#425e6e'}
+{label:'INTRO',k:'CREATIVE & MARKETING / 2026',title:'Michał<br><em>Nicki.</em>',lead:'Od pomysłu do obrazu, od obrazu do wyniku. Produkcja treści, fotografia i marketing.',cta:'Odkryj realizacje',bg:'#e9e9e5',glow:'#b8cbd0',ink:'#172a38',accent:'#426e83',muted:'#435867'},
+{label:'FILM / 16:9',k:'01 / HORIZONTAL VIDEO',title:'Myślę<br><em>kadrem.</em>',lead:'Film wizerunkowy, storytelling, montaż i color grading. Szeroki obraz, świadomy rytm.',cta:'Dalej: short form',category:'wide',bg:'#111f2e',glow:'#3c607b',ink:'#f1f3f4',accent:'#a6c9df',muted:'#c1d0d9'},
+{label:'REELS / 9:16',k:'02 / VERTICAL VIDEO',title:'Zatrzymaj<br><em>scroll.</em>',lead:'Krótkie formy tworzone pod platformę, odbiorcę i pierwsze sekundy uwagi.',cta:'Dalej: grafika',category:'vertical',bg:'#dbe5e8',glow:'#b1cad4',ink:'#183044',accent:'#426c85',muted:'#3c596a'},
+{label:'DESIGN',k:'03 / GRAPHIC DESIGN & PRINT',title:'Forma<br>ma <em>cel.</em>',lead:'Od karuzeli social media do billboardu. Spójna komunikacja w różnych skalach i formatach.',cta:'Dalej: fotografia',category:'design',bg:'#e8e4d9',glow:'#b7c8c6',ink:'#263b42',accent:'#507777',muted:'#495e61'},
+{label:'PHOTO',k:'04 / PHOTOGRAPHY',title:'Światło.<br>Detal.<br><em>Perspektywa.</em>',lead:'Produkt, ludzie, przestrzeń i architektura. Fotografia oparta na kompozycji i charakterze.',cta:'Dalej: kampanie',category:'photo',bg:'#142837',glow:'#4d6c7d',ink:'#f3f5f3',accent:'#b9d1db',muted:'#cbd7dc'},
+{label:'PERFORMANCE',k:'05 / DIGITAL MARKETING',title:'Kreacja<br>spotyka<br><em>wynik.</em>',lead:'Meta Ads, pozyskiwanie leadów, analiza i optymalizacja. Estetyka pracuje na konkretny cel.',cta:'Zobacz proces',category:'marketing',bg:'#d5e0e6',glow:'#9bb6c9',ink:'#192f43',accent:'#426d8a',muted:'#38536a'},
+{label:'CASE STUDY',k:'06 / FROM IDEA TO IMPACT',title:'Od idei<br>do <em>efektu.</em>',lead:'Scenariusz, produkcja, montaż i kampania. Jeden proces, wiele kompetencji.',cta:'Dalej: kontakt',category:'case',bg:'#eae9e1',glow:'#bdceca',ink:'#203743',accent:'#4d7480',muted:'#435b64'},
+{label:'CONTACT',k:'07 / LET’S TALK',title:'Stwórzmy<br>coś <em>dobrego.</em>',lead:'Michał Nicki. Creative & Marketing. Dane kontaktowe do uzupełnienia w finalnej wersji.',cta:'Wróć na początek',bg:'#e4e9e8',glow:'#b3c9ce',ink:'#18303f',accent:'#4d7487',muted:'#425e6e'}
 ];
-// Each entry: center x/y (% of stage), rotation Z, scale, opacity, rotation Y.
-// The phone is the continuous anchor; other objects travel around it.
+const last=scenes.length-1, hidden=[108,95,12,.55,0,-12], bgOff=[50,50,0,1.03,0,0], bgOn=[50,50,0,1,1,0];
+// x/y as stage percentages, rotate Z, scale, opacity, rotate Y.
+// Every object has a specific entrance, hero position and exit. The phone exists only in short-form.
+function track(active,enter=hidden,exit=hidden){const arr=Array.from({length:scenes.length},()=>hidden.slice());for(const [k,v] of Object.entries(active)){const n=Number(k);arr[n]=v;if(n>0&&!active[n-1])arr[n-1]=enter;if(n<last&&!active[n+1])arr[n+1]=exit}return arr}
 const D={
- portrait:[[79,45,7,1,1,-7],[101,34,14,.7,0,-12],[108,30,18,.5,0,-15],[105,28,12,.5,0,-10],[101,30,10,.5,0,-5],[80,46,5,.9,1,-5]],
- phone:[[59,57,-12,.94,1,-14],[76,52,10,1.06,1,-10],[86,54,10,.91,1,-13],[76,55,-11,.92,1,10],[82,50,8,1,1,-12],[62,56,-10,.9,1,-11]],
- cinema:[[90,82,8,.72,0,-12],[66,51,-7,1,1,7],[48,86,-16,.6,0,15],[38,92,-20,.5,0,15],[32,93,-10,.4,0,12],[30,95,0,.4,0,0]],
- billboard:[[94,12,-10,.55,0,12],[84,18,-5,.65,0,8],[66,35,-6,.96,1,12],[99,14,10,.65,0,-12],[105,12,10,.5,0,-15],[105,10,8,.4,0,-10]],
- brochure:[[57,98,5,.45,0,8],[55,95,6,.5,0,10],[61,70,-8,.9,1,-13],[39,94,-18,.6,0,15],[35,96,-18,.4,0,15],[30,98,-15,.4,0,15]],
- print:[[100,82,15,.5,0,-10],[99,80,10,.6,0,-15],[77,77,13,.83,1,-8],[102,88,18,.6,0,-15],[105,90,20,.4,0,-10],[107,92,20,.4,0,-10]],
- photoA:[[105,84,12,.4,0,0],[103,81,12,.5,0,-5],[102,75,10,.65,0,-10],[57,54,-13,.96,1,10],[49,85,-18,.6,0,10],[36,96,-18,.4,0,10]],
- photoB:[[105,29,6,.4,0,0],[105,30,6,.5,0,-5],[103,30,4,.65,0,-10],[70,45,3,1.05,1,-3],[95,15,12,.6,0,-10],[104,10,15,.4,0,-10]],
- photoC:[[105,90,15,.4,0,0],[105,90,15,.5,0,-5],[104,88,13,.65,0,-10],[88,62,12,.84,1,-7],[102,85,18,.6,0,-10],[105,91,18,.4,0,-10]],
- metric:[[100,100,10,.4,0,0],[100,100,10,.5,0,0],[100,100,10,.6,0,0],[96,91,8,.65,0,0],[63,53,-5,1.02,1,8],[48,91,-12,.65,0,10]]
+cinemaBack:track({1:bgOn},bgOff,bgOff),photoBack:track({4:bgOn},bgOff,bgOff),
+portrait:track({0:[74,49,3,1,1,-5],7:[75,50,-3,.94,1,5]},[90,22,-8,.65,0,12],[103,30,10,.72,0,-12]),
+cinema:track({1:[70,50,-3,1,1,-9]},[104,53,8,.75,0,-15],[58,63,-8,.63,0,13]),
+phone:track({2:[71,51,-8,1.05,1,-12]},[79,68,17,.66,0,-20],[104,36,14,.62,0,-10]),
+reel:track({2:[83,53,9,.88,1,7]},[106,45,17,.65,0,-12],[108,76,15,.55,0,-15]),
+billboard:track({3:[69,34,-4,1,1,12]},[107,20,10,.65,0,-10],[101,10,-10,.6,0,12]),
+brochure:track({3:[60,69,-8,.97,1,-13]},[55,100,10,.65,0,12],[38,97,-15,.6,0,10]),
+print:track({3:[83,69,12,.91,1,-7]},[106,80,15,.6,0,-10],[103,95,17,.65,0,-12]),
+photoA:track({4:[55,52,-9,.85,1,11]},[45,98,-16,.6,0,16],[47,93,-16,.6,0,12]),
+photoB:track({4:[72,49,1,1,1,-4]},[104,36,7,.65,0,-15],[101,18,12,.7,0,-10]),
+photoC:track({4:[88,60,8,.85,1,-9]},[109,74,16,.6,0,-14],[109,87,18,.6,0,-12]),
+metric:track({5:[71,50,-2,1.02,1,4]},[101,72,8,.7,0,-8],[102,23,10,.67,0,-12]),
+process:track({6:[70,51,0,1,1,0]},[96,87,7,.7,0,-10],[102,65,10,.65,0,-12])
 };
 const M={
- portrait:[[65,70,7,1,1,-7],[99,67,14,.65,0,-12],[105,65,18,.5,0,-15],[105,63,12,.5,0,-10],[101,65,10,.5,0,-5],[66,70,5,.92,1,-5]],
- phone:[[36,72,-12,.96,1,-14],[68,70,9,1.02,1,-10],[76,70,10,.87,1,-13],[62,71,-10,.94,1,10],[77,69,8,.93,1,-12],[36,72,-10,.94,1,-11]],
- cinema:[[91,95,8,.65,0,-12],[44,70,-6,1,1,7],[12,98,-16,.6,0,15],[8,99,-20,.5,0,15],[8,99,-10,.4,0,12],[5,99,0,.4,0,0]],
- billboard:[[90,44,-10,.55,0,12],[90,45,-5,.65,0,8],[43,61,-5,.93,1,12],[100,44,10,.65,0,-12],[105,42,10,.5,0,-15],[105,42,8,.4,0,-10]],
- brochure:[[25,99,5,.45,0,8],[25,98,6,.5,0,10],[36,78,-8,.83,1,-13],[5,98,-18,.6,0,15],[5,98,-18,.4,0,15],[5,99,-15,.4,0,15]],
- print:[[100,95,15,.5,0,-10],[99,95,10,.6,0,-15],[64,83,13,.73,1,-8],[102,95,18,.6,0,-15],[105,95,20,.4,0,-10],[107,96,20,.4,0,-10]],
- photoA:[[105,94,12,.4,0,0],[103,94,12,.5,0,-5],[102,94,10,.65,0,-10],[24,70,-13,.91,1,10],[9,95,-18,.6,0,10],[5,98,-18,.4,0,10]],
- photoB:[[105,49,6,.4,0,0],[105,49,6,.5,0,-5],[103,49,4,.65,0,-10],[48,64,3,.97,1,-3],[95,45,12,.6,0,-10],[104,44,15,.4,0,-10]],
- photoC:[[105,94,15,.4,0,0],[105,94,15,.5,0,-5],[104,94,13,.65,0,-10],[80,75,12,.85,1,-7],[102,95,18,.6,0,-10],[105,95,18,.4,0,-10]],
- metric:[[100,99,10,.4,0,0],[100,99,10,.5,0,0],[100,99,10,.6,0,0],[96,98,8,.65,0,0],[40,71,-5,1,1,8],[8,98,-12,.65,0,10]]
+cinemaBack:track({1:bgOn},bgOff,bgOff),photoBack:track({4:bgOn},bgOff,bgOff),
+portrait:track({0:[63,68,4,1,1,-5],7:[59,70,-3,.92,1,5]},[96,57,-8,.65,0,12],[107,62,10,.72,0,-12]),
+cinema:track({1:[52,68,-3,1,1,-7]},[105,68,8,.75,0,-15],[33,87,-8,.63,0,13]),
+phone:track({2:[42,69,-9,1,1,-12]},[75,88,17,.66,0,-20],[102,59,14,.62,0,-10]),
+reel:track({2:[72,70,9,.91,1,7]},[106,65,17,.65,0,-12],[108,85,15,.55,0,-15]),
+billboard:track({3:[48,59,-4,.93,1,12]},[106,50,10,.65,0,-10],[106,45,-10,.6,0,12]),
+brochure:track({3:[38,76,-8,.89,1,-13]},[29,99,10,.65,0,12],[8,97,-15,.6,0,10]),
+print:track({3:[73,77,12,.82,1,-7]},[106,87,15,.6,0,-10],[103,95,17,.65,0,-12]),
+photoA:track({4:[24,72,-9,.94,1,11]},[8,98,-16,.6,0,16],[8,95,-16,.6,0,12]),
+photoB:track({4:[53,68,1,1,1,-4]},[106,55,7,.65,0,-15],[101,48,12,.7,0,-10]),
+photoC:track({4:[80,76,8,.85,1,-9]},[109,82,16,.6,0,-14],[109,92,18,.6,0,-12]),
+metric:track({5:[52,70,-2,1,1,4]},[103,83,8,.7,0,-8],[105,56,10,.67,0,-12]),
+process:track({6:[51,70,0,1,1,0]},[96,90,7,.7,0,-10],[102,75,10,.65,0,-12])
 };
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');let active=-1,manual=0,raf=0;const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),mix=(a,b,t)=>a+(b-a)*t,ease=t=>t*t*(3-2*t);
 function rgb(h){return [1,3,5].map(i=>parseInt(h.slice(i,i+2),16))}
 function color(a,b,t){const x=rgb(a),y=rgb(b);return 'rgb('+x.map((v,i)=>Math.round(mix(v,y[i],t))).join(',')+')'}
-function setCopy(i){if(i===active)return;active=i;const s=scenes[i];q('#kicker').textContent=s.k;q('#headline').innerHTML=s.title;q('#lead').textContent=s.lead;primary.innerHTML=s.cta+' <span>↘</span>';primary.dataset.go=String((i+1)%scenes.length);secondary.hidden=i===0||i===5;q('#phone-label').textContent=s.phoneLabel;q('#phone-title').innerHTML=s.phone;q('#phone-sub').textContent=s.sub;q('#chapter-num').textContent=String(i+1).padStart(2,'0');q('#chapter-name').textContent=s.label;qa('.phone-media').forEach((el,j)=>el.classList.toggle('active',i===j));controls.forEach((el,j)=>j===i?el.setAttribute('aria-current','step'):el.removeAttribute('aria-current'))}
-function render(){const range=Math.max(1,journey.offsetHeight-stage.clientHeight),p=reduced.matches?manual/5:clamp(-journey.getBoundingClientRect().top/range,0,1),v=p*5,i=Math.min(4,Math.floor(v)),raw=v-i,t=ease(clamp(raw,0,1)),a=scenes[i],b=scenes[i+1],mobile=innerWidth<=700,table=mobile?M:D;setCopy(Math.round(v));for(const [prop,key] of [['surface','bg'],['glow','glow'],['ink','ink'],['accent','accent'],['muted','muted']])stage.style.setProperty('--'+prop,color(a[key],b[key],t));stage.style.setProperty('--stroke','rgba(32,54,69,.15)');pieces.forEach(el=>{const states=table[el.dataset.piece],x=states[i].map((n,j)=>mix(n,states[i+1][j],t));el.style.opacity=String(x[4]);el.style.transform='translate3d('+x[0]*stage.clientWidth/100+'px,'+x[1]*stage.clientHeight/100+'px,0) translate(-50%,-50%) rotateY('+x[5]+'deg) rotateZ('+x[2]+'deg) scale('+x[3]+')'});q('#progress').style.width=p*100+'%'}
+function setCopy(i){if(i===active)return;active=i;const s=scenes[i];stage.dataset.chapter=String(i);q('#kicker').textContent=s.k;q('#headline').innerHTML=s.title;q('#lead').textContent=s.lead;primary.innerHTML=s.cta+' <span>↘</span>';primary.dataset.go=String((i+1)%scenes.length);secondary.hidden=!s.category;secondary.innerHTML='Zobacz prace <span>↗</span>';q('#phone-label').textContent='SHORT FORM / 9:16';q('#phone-title').innerHTML='Made for<br>the scroll.';q('#phone-sub').textContent='REELS / SOCIAL / MOTION';qa('.phone-media').forEach((el,j)=>el.classList.toggle('active',j===2));q('#chapter-num').textContent=String(i+1).padStart(2,'0');q('#chapter-name').textContent=s.label;controls.forEach((el,j)=>j===i?el.setAttribute('aria-current','step'):el.removeAttribute('aria-current'))}
+const steps=['Scenariusz','Nagrania','Montaż','Kreacja','Kampania','Wyniki'];
+let stepPrev=-1;
+function render(){const range=Math.max(1,journey.offsetHeight-stage.clientHeight),p=reduced.matches?manual/last:clamp(-journey.getBoundingClientRect().top/range,0,1),v=p*last,i=Math.min(last-1,Math.floor(v)),raw=v-i,t=ease(clamp(raw,0,1)),a=scenes[i],b=scenes[i+1],mobile=innerWidth<=700,table=mobile?M:D;setCopy(Math.round(v));for(const [prop,key] of [['surface','bg'],['glow','glow'],['ink','ink'],['accent','accent'],['muted','muted']])stage.style.setProperty('--'+prop,color(a[key],b[key],t));stage.style.setProperty('--stroke',color(a.ink,b.ink,t).replace('rgb(','rgba(').replace(')',',.15)'));pieces.forEach(el=>{const states=table[el.dataset.piece];if(!states)return;const x=states[i].map((n,j)=>mix(n,states[i+1][j],t));el.style.opacity=String(x[4]);el.style.visibility=x[4]<.005?'hidden':'visible';el.style.transform='translate3d('+x[0]*stage.clientWidth/100+'px,'+x[1]*stage.clientHeight/100+'px,0) translate(-50%,-50%) rotateY('+x[5]+'deg) rotateZ('+x[2]+'deg) scale('+x[3]+')'});const marketProgress=reduced.matches?1:clamp((v-4.45)/.55,0,1);q('#chartLine').style.strokeDashoffset=String(100*(1-marketProgress));q('#cpl').textContent=String(Math.round(30*marketProgress));const step=reduced.matches?5:Math.floor(clamp((v-5.45)/1.02,0,.9999)*6);if(step!==stepPrev){stepPrev=step;q('#process-num').textContent=String(step+1).padStart(2,'0')+' / 06';q('#process-title').textContent=steps[step];qa('.process-step').forEach((e,j)=>{e.classList.toggle('done',j<=step);e.classList.toggle('current',j===step)})}q('#progress').style.width=p*100+'%'}
 function request(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;render()})}
-function go(i){i=clamp(Number(i),0,5);if(dialog.open)dialog.close();if(reduced.matches){manual=i;render();return}const range=Math.max(1,journey.offsetHeight-stage.clientHeight);window.scrollTo({top:window.scrollY+journey.getBoundingClientRect().top+range*i/5,behavior:'smooth'})}
-document.addEventListener('click',e=>{const el=e.target.closest('[data-go]');if(el){e.preventDefault();go(el.dataset.go)}});function openIndex(){if(typeof dialog.showModal==='function')dialog.showModal();else dialog.setAttribute('open','')}q('#index-open').addEventListener('click',openIndex);secondary.addEventListener('click',openIndex);q('#dialog-close').addEventListener('click',()=>dialog.close());dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()}});
+function go(i){i=clamp(Number(i),0,last);if(dialog.open)dialog.close();if(reduced.matches){manual=i;render();return}const range=Math.max(1,journey.offsetHeight-stage.clientHeight);window.scrollTo({top:window.scrollY+journey.getBoundingClientRect().top+range*i/last,behavior:'smooth'})}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-go]');if(el){e.preventDefault();go(el.dataset.go)}});
+const projects=Array.isArray(window.PORTFOLIO_PROJECTS)?window.PORTFOLIO_PROJECTS:[],cats=[['all','Wszystkie'],['wide','Wideo 16:9'],['vertical','Wideo 9:16'],['design','Grafika'],['photo','Fotografia'],['marketing','Kampanie'],['case','Case study']];let filter='all';
+function node(tag,cls,content){const e=document.createElement(tag);if(cls)e.className=cls;if(content!=null)e.textContent=content;return e}
+function safeUrl(s,local=false){try{const u=new URL(s,location.href);return u.protocol==='https:'||(local&&u.origin===location.origin)?u:null}catch{return null}}
+function poster(el,p){const u=p.poster?safeUrl(p.poster,true):null;if(u)el.style.backgroundImage='url('+JSON.stringify(u.href)+')'}
+function clearMedia(){q('#detail-media').replaceChildren()}
+function showIndex(){clearMedia();q('#gallery-index').hidden=false;q('#gallery-detail').hidden=true;q('#dialog-title').textContent='Indeks prac.';drawGallery()}
+function drawGallery(){const f=q('#gallery-filters'),grid=q('#gallery-grid');f.replaceChildren();grid.replaceChildren();cats.forEach(([id,label])=>{const b=node('button','',label);b.type='button';b.setAttribute('aria-pressed',String(filter===id));b.onclick=()=>{filter=id;drawGallery()};f.append(b)});projects.filter(p=>filter==='all'||p.category===filter).forEach(p=>{const b=node('button','gallery-item');b.type='button';const cover=node('div','gallery-cover');poster(cover,p);cover.append(node('span','',p.type==='demo'?'PODGLĄD DEMO':'OTWÓRZ ↗'));b.append(cover,node('b','',p.title),node('small','',p.subtitle||''));b.onclick=()=>showDetail(p);grid.append(b)});if(!grid.children.length)grid.append(node('p','dialog-note','Materiały w tej kategorii zostaną dodane.'))}
+function getEmbed(p){const u=safeUrl(p.url||'');if(p.type==='embed')return p.embedUrl?safeUrl(p.embedUrl):null;if(!u)return null;const host=u.hostname.toLowerCase(),path=u.pathname;
+if(p.type==='youtube'&&(host==='youtu.be'||['www.youtube.com','youtube.com','m.youtube.com'].includes(host))){const id=host==='youtu.be'?path.split('/')[1]:u.searchParams.get('v')||path.match(/^\/(?:shorts|embed|live)\/([\w-]+)/)?.[1];if(id&&/^[\w-]{11}$/.test(id))return new URL('https://www.youtube-nocookie.com/embed/'+id)}
+if(p.type==='instagram'&&['instagram.com','www.instagram.com'].includes(host)){const m=path.match(/^\/(p|reel|tv)\/([\w-]+)/);if(m)return new URL('https://www.instagram.com/'+m[1]+'/'+m[2]+'/embed/')}
+if(p.type==='facebook'&&['facebook.com','www.facebook.com','m.facebook.com','fb.watch'].includes(host)){const kind=p.embedKind==='post'?'post':'video';const x=new URL('https://www.facebook.com/plugins/'+kind+'.php');x.searchParams.set('href',u.href);x.searchParams.set('show_text','false');return x}return null}
+function showDetail(p){q('#gallery-index').hidden=true;q('#gallery-detail').hidden=false;q('#dialog-title').textContent='Realizacja.';q('#detail-title').textContent=p.title;q('#detail-description').textContent=p.description||'';clearMedia();const target=q('#detail-media'),links=q('#detail-links');links.replaceChildren();const original=p.url?safeUrl(p.url):null;let media=null;
+if(p.type==='demo'){media=node('div','demo-media');poster(media,p);media.append(node('span','','MATERIAŁ ZASTĘPCZY'))}
+else if(p.type==='image'&&p.src&&safeUrl(p.src,true)){media=node('img');media.src=safeUrl(p.src,true).href;media.alt=p.title}
+else if(p.type==='video'&&p.src&&safeUrl(p.src,true)){media=node('video');media.src=safeUrl(p.src,true).href;media.controls=true;media.playsInline=true;media.preload='metadata';if(p.poster&&safeUrl(p.poster,true))media.poster=safeUrl(p.poster,true).href}
+else{const embed=getEmbed(p);if(embed){media=node('iframe');media.src=embed.href;media.title=p.title;media.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';media.allowFullscreen=true;media.referrerPolicy='strict-origin-when-cross-origin';if(p.type==='embed')media.setAttribute('sandbox','allow-scripts allow-same-origin allow-presentation')}else if(p.poster&&safeUrl(p.poster,true)){media=node('img');media.src=safeUrl(p.poster,true).href;media.alt=p.title}}
+if(media){if(p.aspect==='vertical')media.classList.add('vertical-media');target.append(media)}else target.append(node('p','embed-note','Podgląd niedostępny. Otwórz oryginalną publikację, jeśli jest dostępna.'));
+if(original){const a=node('a','','Otwórz oryginalną publikację ↗');a.href=original.href;a.target='_blank';a.rel='noopener noreferrer';links.append(a)}if(media&&media.tagName==='IFRAME')links.append(node('p','dialog-note','Jeśli zewnętrzny odtwarzacz nie działa, skorzystaj z odnośnika do oryginału.'));q('#gallery-back').focus()}
+function openIndex(category='all'){filter=category;showIndex();if(!dialog.open)dialog.showModal();q('#dialog-close').focus()}
+q('#index-open').addEventListener('click',()=>openIndex());secondary.addEventListener('click',()=>openIndex(scenes[active]?.category||'all'));q('#dialog-close').addEventListener('click',()=>dialog.close());q('#gallery-back').addEventListener('click',showIndex);dialog.addEventListener('close',clearMedia);dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()}});
 function motion(){document.body.classList.toggle('no-motion',reduced.matches);manual=Math.max(0,active);render()}window.addEventListener('scroll',request,{passive:true});window.addEventListener('resize',request,{passive:true});if(reduced.addEventListener)reduced.addEventListener('change',motion);motion();
 })();

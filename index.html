@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
-<script src="script.js" defer></script>
+<script src="projects.js" defer></script><script src="script.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#chapter-controls">Przejdź do nawigacji</a>
@@ -17,15 +17,17 @@
  <header class="masthead">
   <a class="brand" href="#top" data-go="0">MN<span>.</span></a>
   <div class="mast-label">MICHAŁ NICKI <span> / </span> PORTFOLIO</div>
-  <button class="contact-nav" data-go="5">Kontakt <span>↗</span></button>
+  <button class="contact-nav" data-go="7">Kontakt <span>↗</span></button>
  </header>
  <div class="type-layer">
   <p class="kicker" id="kicker">INDEPENDENT CREATIVE / 2026</p>
-  <h1 id="headline">Obraz.<br>Strategia.<br><em>Znaczenie.</em></h1>
-  <p class="lead" id="lead">Michał Nicki. Tworzę treści, które łączą kreację, produkcję i marketing.</p>
+  <h1 id="headline">Michał<br><em>Nicki.</em></h1>
+  <p class="lead" id="lead">Creative &amp; Marketing. Od pomysłu do obrazu, od obrazu do wyniku.</p>
   <div class="actions"><button id="primary" data-go="1">Odkryj realizacje <span>↘</span></button><button id="secondary" class="ghost" hidden>Indeks prac <span>↗</span></button></div>
  </div>
  <div class="world" aria-hidden="true">
+  <div class="piece cinema-back" data-piece="cinemaBack"><div></div></div>
+  <div class="piece photo-back" data-piece="photoBack"><div></div></div>
   <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
   <div class="piece portrait" data-piece="portrait">
    <div class="portrait-art"><svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="portrait-bg" x2="1" y2="1"><stop stop-color="#b2c4cd"/><stop offset="1" stop-color="#455a68"/></linearGradient></defs><rect width="300" height="400" fill="url(#portrait-bg)"/><circle cx="156" cy="142" r="67" fill="#d0dbe0" opacity=".8"/><path d="M22 400Q20 257 98 228Q155 254 213 226Q282 250 300 400Z" fill="#263e50"/><path d="M97 177Q85 95 138 75Q209 50 224 133L209 166Q190 94 119 136Z" fill="#4a6374"/><path d="M-20 305L300 78" stroke="#f8f8f8" stroke-opacity=".16" stroke-width="2"/></svg><span>PORTRET / DO PODMIANY</span></div>
@@ -40,19 +42,21 @@
    </div></div>
    <div class="phone-side"></div>
   </div>
-  <div class="piece cinema" data-piece="cinema"><div class="cinema-image"><span>FILM / 01</span><div class="cinema-play">▷</div><b>IN<br>MOTION.</b><small>00:00 / PREVIEW</small></div><div class="object-caption"><b>VIDEO PRODUCTION</b><span>16:9 / DEMO FRAME</span></div></div>
+  <div class="piece cinema" data-piece="cinema"><div class="cinema-image"><div class="cinema-letterbox"></div><div class="cinema-info"><span>01 / MOTION PICTURE</span><small>16:9 — DESIGN PREVIEW</small></div><div class="cinema-play">▷</div><div class="cinema-bottom"><b>THE ART<br>OF MOTION.</b><span>01:24<br>DEMO FRAME</span></div></div><div class="cinema-stand"></div></div>
+  <div class="piece vertical-reel" data-piece="reel"><div class="reel-frame"></div><div class="reel-label"><span>02 / SHORT FORM</span><b>Made for<br>the scroll.</b></div></div>
   <div class="piece billboard" data-piece="billboard"><div class="billboard-frame"><div class="billboard-face"><span>OUTDOOR / VISUAL CONCEPT</span><b>GO<br><i>BEYOND.</i></b><small>A CAMPAIGN IN SPACE.</small></div></div><div class="billboard-pole"></div></div>
   <div class="piece brochure" data-piece="brochure"><div class="page left-page"><small>VOL. 01 / STUDIO</small><b>Made<br>to<br>matter.</b><div class="brochure-photo"></div><span>EDITORIAL / BRAND DESIGN</span></div><div class="page right-page"><div class="brochure-photo"></div><b>Form follows<br>meaning.</b><i></i><i></i><i></i><span>02 / 03</span></div></div>
   <div class="piece print" data-piece="print"><div class="print-face"><small>VISUAL SYSTEM / 01</small><b>LESS.<br>BETTER.</b><div class="print-circle"></div><span>DESIGN FOR CLARITY.</span></div></div>
   <div class="piece photo photo-a" data-piece="photoA"><div class="photo-image"></div><div class="object-caption"><b>01 / FORM</b><span>DEMO</span></div></div>
   <div class="piece photo photo-b" data-piece="photoB"><div class="photo-image"></div><div class="object-caption"><b>02 / SPACE</b><span>DEMO</span></div></div>
   <div class="piece photo photo-c" data-piece="photoC"><div class="photo-image"></div><div class="object-caption"><b>03 / DETAIL</b><span>DEMO</span></div></div>
-  <div class="piece metric" data-piece="metric"><div class="metric-head"><span>CAMPAIGN ANALYSIS</span><span>01 / META</span></div><div class="metric-value"><small>KOSZT POZYSKANIA LEADA</small><b>30<span> zł</span></b></div><div class="metric-rule"></div><div class="metric-lines"><span>CREATIVE</span><i></i><span>AUDIENCE</span><i></i><span>OPTIMISATION</span><i></i></div><small class="metric-note">WYNIK WYBRANEJ KAMPANII / UKŁAD DEMO</small></div>
+  <div class="piece metric" data-piece="metric"><div class="metric-head"><span>CAMPAIGN ANALYSIS</span><span>01 / META</span></div><div class="metric-value"><small>KOSZT POZYSKANIA LEADA</small><b><span id="cpl">30</span><small> zł</small></b></div><div class="metric-rule"></div><div class="chart-area"><svg viewBox="0 0 360 130" preserveAspectRatio="none"><defs><linearGradient id="chartFill" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#75a4bd" stop-opacity=".42"/><stop offset="1" stop-color="#75a4bd" stop-opacity="0"/></linearGradient></defs><path class="chart-grid" d="M0 25H360 M0 60H360 M0 95H360 M0 129H360"/><path class="chart-fill" d="M0 110 L36 105 72 112 108 78 144 87 180 65 216 72 252 37 288 45 324 23 360 8 V130H0Z"/><path id="chartLine" pathLength="100" d="M0 110 L36 105 72 112 108 78 144 87 180 65 216 72 252 37 288 45 324 23 360 8"/></svg><div class="chart-axis"><span>START</span><span>OPTYMALIZACJA</span><span>CEL</span></div></div><small class="metric-note">WYKRES ILUSTRACYJNY / BEZ DANYCH ŹRÓDŁOWYCH</small></div>
+  <div class="piece process" data-piece="process"><div class="process-top"><span>CAMPAIGN / BEHIND THE WORK</span><span>01 — 06</span></div><div class="process-preview"><div class="process-image"></div><div class="process-preview-caption"><span id="process-num">01 / 06</span><b id="process-title">Scenariusz</b></div></div><div class="process-steps"><div class="process-step" data-step="0"><span>01</span><b>Scenariusz</b></div><div class="process-step" data-step="1"><span>02</span><b>Nagrania</b></div><div class="process-step" data-step="2"><span>03</span><b>Montaż</b></div><div class="process-step" data-step="3"><span>04</span><b>Kreacja</b></div><div class="process-step" data-step="4"><span>05</span><b>Kampania</b></div><div class="process-step" data-step="5"><span>06</span><b>Wyniki</b></div></div></div>
  </div>
  <footer class="rail" id="chapter-controls">
-  <div class="chapter-readout"><span id="chapter-num">01</span><i>/</i>06 <span class="chapter-name" id="chapter-name">INTRO</span></div>
+  <div class="chapter-readout"><span id="chapter-num">01</span><i>/</i>08 <span class="chapter-name" id="chapter-name">INTRO</span></div>
   <nav class="chapter-buttons" aria-label="Przejdź do rozdziału">
-   <button data-go="0" aria-label="Wprowadzenie" aria-current="step"><span></span></button><button data-go="1" aria-label="Wideo"><span></span></button><button data-go="2" aria-label="Grafika"><span></span></button><button data-go="3" aria-label="Fotografia"><span></span></button><button data-go="4" aria-label="Marketing"><span></span></button><button data-go="5" aria-label="Kontakt"><span></span></button>
+   <button data-go="0" aria-label="Wprowadzenie" aria-current="step"><span></span></button><button data-go="1" aria-label="Wideo 16:9"><span></span></button><button data-go="2" aria-label="Wideo 9:16"><span></span></button><button data-go="3" aria-label="Grafika i DTP"><span></span></button><button data-go="4" aria-label="Fotografia"><span></span></button><button data-go="5" aria-label="Kampanie"><span></span></button><button data-go="6" aria-label="Case study"><span></span></button><button data-go="7" aria-label="Kontakt"><span></span></button>
   </nav>
   <div class="rail-right"><span class="demo-label">DESIGN PREVIEW</span><button id="index-open">Indeks prac <span>↗</span></button></div>
  </footer>
@@ -60,9 +64,9 @@
 </div>
 </main>
 <dialog id="work-dialog" aria-labelledby="dialog-title">
- <div class="dialog-top"><div><p class="kicker">SELECTED WORK / DESIGN PREVIEW</p><h2 id="dialog-title">Indeks prac.</h2></div><button id="dialog-close" aria-label="Zamknij indeks">×</button></div>
- <p class="dialog-note">Podgląd układu. Materiały wizualne i dane kontaktowe zostaną uzupełnione po zatwierdzeniu projektu.</p>
- <div class="work-list"><button data-go="1"><span>01</span><b>Video production</b><span>↗</span></button><button data-go="2"><span>02</span><b>Graphic design & outdoor</b><span>↗</span></button><button data-go="3"><span>03</span><b>Photography</b><span>↗</span></button><button data-go="4"><span>04</span><b>Digital marketing</b><span>↗</span></button></div>
+<div class="dialog-top"><div><p class="kicker">SELECTED WORK / DESIGN PREVIEW</p><h2 id="dialog-title">Indeks prac.</h2></div><button id="dialog-close" aria-label="Zamknij indeks">×</button></div>
+<div id="gallery-index"><p class="dialog-note">Niezależna biblioteka realizacji. Obecnie widoczne są wyłącznie przykładowe kompozycje; materiały autora zostaną dodane po zatwierdzeniu projektu.</p><div class="gallery-filters" aria-label="Kategorie prac" id="gallery-filters"></div><div class="gallery-grid" id="gallery-grid"></div></div>
+<div id="gallery-detail" hidden><button class="back-to-gallery" id="gallery-back">← Wszystkie prace</button><div id="detail-media"></div><h3 id="detail-title"></h3><p id="detail-description"></p><div id="detail-links"></div></div>
 </dialog>
 <noscript><div class="noscript">Michał Nicki — fotografia, wideo, grafika, marketing. Włącz JavaScript, aby zobaczyć interaktywną narrację.</div></noscript>
 </body></html>

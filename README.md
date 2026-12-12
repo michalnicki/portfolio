@@ -1,14 +1,11 @@
-# Michał Nicki — Portfolio
+# Michał Nicki — creative & marketing portfolio
 
-Lekka, responsywna strona portfolio w czystym HTML, CSS i JavaScript.
+Scroll-led responsive design preview, hosted with GitHub Pages.
 
-## Pliki
-- `index.html` — struktura strony
-- `style.css` — wygląd, układ responsywny i animacje
-- `script.js` — przewijanie, animacje wejścia i interakcje projektów
+## Structure
+Eight chapters: introduction, horizontal video, vertical video, graphic design/print, photography, marketing, case study, contact. Native scroll interpolation, separate mobile composition, chapter shortcuts and reduced-motion controls.
 
-## Uruchomienie
-Otwórz `index.html` w przeglądarce lub opublikuj repozytorium przez GitHub Pages / Cloudflare Pages.
+## Media library
+`projects.js` contains replaceable demo entries. Supported types: demo, image, video, youtube, instagram, facebook, embed, link. Set `url` to the original public publication for an external fallback; only set `embedUrl` when the external site explicitly supports iframe embedding. Use `src` for approved files, `poster` for authorized previews, and `aspect: "vertical"` for 9:16. External frames load only when a project is opened and are removed on closing.
 
-## Etap obecny
-To fundament wizualny. Zastępcze kompozycje w sekcji realizacji i placeholder portretu nie są finalnymi materiałami. Następny etap to selekcja i osadzenie prawdziwych zdjęć oraz filmów, uzupełnienie opisów i danych kontaktowych.
+Demo stock photos and illustrative charts are not the author's work. Do not publish as a final recruitment portfolio until the author approves the layout, supplies actual project media, verifies usage rights, and adds contact details. Test each real external embed; some sites block framing.
