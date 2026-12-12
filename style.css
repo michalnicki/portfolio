@@ -21,3 +21,7 @@
 .profile{min-height:0;padding:85px 7vw 25px}.profile-top>span{font-size:6px}.profile-main{grid-template-columns:1fr;gap:35px;padding:55px 0}.profile h2{font-size:clamp(42px,10vw,60px)}.profile-copy p{font-size:12px}.skills span{font-size:7px;padding:8px}.profile-bottom{font-size:6px;letter-spacing:.8px}.contact{min-height:78svh;padding:85px 7vw 22px}.contact h2{font-size:clamp(62px,15vw,88px)}.contact>p:not(.eyebrow){font-size:12px}.footer-bottom{font-size:6px;letter-spacing:.7px}.footer-bottom span:last-child{display:none}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* Native scroll-story states. Static content remains readable if JavaScript is unavailable. */
+.object{transition:opacity .12s linear;will-change:transform,opacity}
+html.story-ready .object{opacity:0}
