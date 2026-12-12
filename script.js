@@ -1,86 +1,98 @@
 (() => {
- const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
- const progress=$("#progress"), section=$(".experience"), stage=$(".experience-sticky");
- const scenes=[
-  {type:"VIDEO PRODUCTION",eyebrow:"RUCHOMY OBRAZ",title:"Historie,<br>które zostają<br><em>w ruchu.</em>",description:"Od koncepcji i nagrania po montaż. Obraz dopasowany do odbiorcy i kanału.",foot:"MONTAŻ · COLOR GRADING · STORYTELLING"},
-  {type:"OUTDOOR & CAMPAIGN",eyebrow:"KREACJA W PRZESTRZENI",title:"Projekt, który<br>wychodzi poza<br><em>ekran.</em>",description:"Banery, billboardy i plakaty. Jedna idea, wiele formatów i punktów styku z odbiorcą.",foot:"KONCEPCJA · KEY VISUAL · OUTDOOR"},
-  {type:"GRAPHIC DESIGN",eyebrow:"SYSTEM WIZUALNY",title:"Forma, która<br>porządkuje<br><em>komunikację.</em>",description:"Broszury, karuzele i materiały B2B. Projektowanie z myślą o hierarchii i czytelności.",foot:"SOCIAL MEDIA · PRINT · B2B"},
-  {type:"PHOTOGRAPHY",eyebrow:"ŚWIATŁO I KOMPOZYCJA",title:"Zatrzymać<br>to, co warte<br><em>uwagi.</em>",description:"Fotografia produktowa, wizerunkowa, przestrzenna i nieruchomościowa.",foot:"PRODUCT · EDITORIAL · REAL ESTATE"},
-  {type:"DIGITAL MARKETING",eyebrow:"KREACJA SPOTYKA WYNIK",title:"Dobry obraz.<br>Jasny cel.<br><em>Mierzalny efekt.</em>",description:"Kampanie Meta Ads, generowanie leadów i optymalizacja komunikacji.",foot:"META ADS · LEAD GENERATION · ANALYTICS"}
- ];
- let current=-1;
- function setScene(i){
-  if(i===current)return;current=i;
-  const s=scenes[i];
-  $("#sceneNumber").textContent=String(i+2).padStart(2,"0")+" / 06";
-  $("#sceneType").textContent=s.type;
-  $("#sceneEyebrow").textContent=s.eyebrow;
-  $("#sceneTitle").innerHTML=s.title;
-  $("#sceneDescription").textContent=s.description;
-  $("#sceneFoot").textContent=s.foot;
- }
- function initStory(){
-  const gsap=window.gsap, ST=window.ScrollTrigger;
-  if(!gsap||!ST){
-   const objects=$$(".object");objects.forEach((o,i)=>{o.style.opacity=i<2?1:0});
-   window.addEventListener("scroll",()=>{
-    const r=section.getBoundingClientRect(),p=Math.min(1,Math.max(0,-r.top/(section.offsetHeight-innerHeight)));
-    progress.style.width=(scrollY/(document.documentElement.scrollHeight-innerHeight)*100)+"%";
-    $("#sceneProgress").style.width=(p*100)+"%";
-   },{passive:true});return;
+  "use strict";
+  const $ = (selector, root = document) => root.querySelector(selector);
+  const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+  const section = $(".experience");
+  const progressBar = $("#progress");
+  const sceneProgress = $("#sceneProgress");
+  const sceneNumber = $("#sceneNumber");
+  const sceneType = $("#sceneType");
+  const sceneEyebrow = $("#sceneEyebrow");
+  const sceneTitle = $("#sceneTitle");
+  const sceneDescription = $("#sceneDescription");
+  const sceneFoot = $("#sceneFoot");
+  const menuButton = $(".menu");
+  const nav = $(".nav nav");
+  const scenes = [
+    {type:"VIDEO PRODUCTION",eyebrow:"RUCHOMY OBRAZ",title:"Historie,<br>które zostają<br><em>w ruchu.</em>",description:"Od koncepcji i nagrania po montaż. Obraz dopasowany do odbiorcy i kanału.",foot:"MONTAŻ · COLOR GRADING · STORYTELLING"},
+    {type:"OUTDOOR & CAMPAIGN",eyebrow:"KREACJA W PRZESTRZENI",title:"Projekt, który<br>wychodzi poza<br><em>ekran.</em>",description:"Banery, billboardy i plakaty. Jedna idea, wiele formatów i punktów styku z odbiorcą.",foot:"KONCEPCJA · KEY VISUAL · OUTDOOR"},
+    {type:"GRAPHIC DESIGN",eyebrow:"SYSTEM WIZUALNY",title:"Forma, która<br>porządkuje<br><em>komunikację.</em>",description:"Broszury, karuzele i materiały B2B. Projektowanie z myślą o hierarchii i czytelności.",foot:"SOCIAL MEDIA · PRINT · B2B"},
+    {type:"PHOTOGRAPHY",eyebrow:"ŚWIATŁO I KOMPOZYCJA",title:"Zatrzymać<br>to, co warte<br><em>uwagi.</em>",description:"Fotografia produktowa, wizerunkowa, przestrzenna i nieruchomościowa.",foot:"PRODUCT · EDITORIAL · REAL ESTATE"},
+    {type:"DIGITAL MARKETING",eyebrow:"KREACJA SPOTYKA WYNIK",title:"Dobry obraz.<br>Jasny cel.<br><em>Mierzalny efekt.</em>",description:"Kampanie Meta Ads, generowanie leadów i optymalizacja komunikacji.",foot:"META ADS · LEAD GENERATION · ANALYTICS"}
+  ];
+  const groups = [
+    {start:0.00,end:0.22,items:[[".video-one",-10,-3,-9,0.88],[".video-two",13,5,8,0.68]]},
+    {start:0.18,end:0.42,items:[[".object-billboard",-5,0,-4,0.92],[".object-poster",23,3,7,0.76]]},
+    {start:0.38,end:0.62,items:[[".object-brochure",-7,0,3,0.88],[".object-carousel",15,2,-7,0.86]]},
+    {start:0.58,end:0.82,items:[[".photo-a",-23,-2,-9,0.78],[".photo-b",0,0,1,1],[".photo-c",23,-2,9,0.78]]},
+    {start:0.78,end:1.01,items:[[".object-dashboard",0,0,-3,0.96]]}
+  ];
+  const objects = $$(".object");
+  function smooth(value){const t=Math.max(0,Math.min(1,value));return t*t*(3-2*t);}
+  function visibility(progress,start,end){
+    const fade=0.055;
+    return Math.min(smooth((progress-start)/fade),1-smooth((progress-(end-fade))/fade));
   }
-  gsap.registerPlugin(ST);
-  const video=$$(".object-video"), billboard=$$(".object-billboard"), poster=$$(".object-poster"), brochure=$$(".object-brochure"), carousel=$$(".object-carousel"), photos=$$(".object-photo"), dashboard=$$(".object-dashboard");
-  const tl=gsap.timeline({defaults:{ease:"power2.inOut"},scrollTrigger:{trigger:section,start:"top top",end:"bottom bottom",scrub:1.15,pin:stage,anticipatePin:1,invalidateOnRefresh:true,onUpdate:self=>{
-   const p=self.progress;$("#sceneProgress").style.width=(p*100)+"%";
-   setScene(Math.min(4,Math.floor(p*5)));
-  }}});
-  gsap.set(video,{autoAlpha:1,scale:.72});
-  gsap.set(billboard,{autoAlpha:0,scale:.25,xPercent:18,rotationY:-35});
-  gsap.set(poster,{autoAlpha:0,scale:.2,xPercent:50,rotationY:-50});
-  gsap.set(brochure,{autoAlpha:0,scale:.25,xPercent:30,rotationY:40});
-  gsap.set(carousel,{autoAlpha:0,scale:.2,xPercent:-35,rotationZ:-22});
-  gsap.set(photos,{autoAlpha:0,scale:.2,yPercent:35,rotationZ:12});
-  gsap.set(dashboard,{autoAlpha:0,scale:.22,xPercent:35,rotationY:35});
-  tl.addLabel("video",0)
-    .to(video[0],{xPercent:-24,yPercent:-8,rotationZ:4,rotationY:18,scale:.88,duration:.65},0)
-    .to(video[1],{xPercent:22,yPercent:12,rotationZ:-5,scale:.72,duration:.65},0)
-    .to(video,{autoAlpha:0,scale:.3,yPercent:-25,duration:.35},.8)
-    .addLabel("outdoor",1)
-    .to(billboard,{autoAlpha:1,scale:1,xPercent:0,rotationY:-10,rotationZ:-3,duration:.8},1)
-    .to(poster,{autoAlpha:1,scale:.72,xPercent:48,rotationY:-20,rotationZ:8,duration:.8},1.15)
-    .to(billboard,{xPercent:-18,yPercent:-12,scale:.76,rotationZ:3,duration:.65},1.85)
-    .to(poster,{autoAlpha:0,scale:.3,xPercent:100,rotationY:25,duration:.35},1.9)
-    .to(billboard,{autoAlpha:0,scale:.3,xPercent:-60,duration:.35},2.05)
-    .addLabel("design",2)
-    .to(brochure,{autoAlpha:1,scale:.82,xPercent:-5,rotationY:-12,rotationZ:3,duration:.75},2)
-    .to(carousel,{autoAlpha:1,scale:.82,xPercent:15,rotationZ:-7,duration:.75},2.15)
-    .to(brochure,{xPercent:-35,yPercent:12,scale:.65,rotationY:18,duration:.6},2.85)
-    .to(carousel,{autoAlpha:0,scale:.35,xPercent:70,rotationZ:18,duration:.35},2.9)
-    .to(brochure,{autoAlpha:0,scale:.28,xPercent:-90,duration:.35},3.05)
-    .addLabel("photo",3)
-    .to(photos,{autoAlpha:1,scale:.9,yPercent:0,rotationZ:0,stagger:.08,duration:.8},3)
-    .to(photos[0],{xPercent:-22,yPercent:-8,rotationZ:-8,scale:.75,duration:.65},3.8)
-    .to(photos[1],{xPercent:0,yPercent:4,rotationZ:2,scale:1.02,duration:.65},3.8)
-    .to(photos[2],{xPercent:24,yPercent:-6,rotationZ:8,scale:.75,duration:.65},3.8)
-    .to(photos,{autoAlpha:0,scale:.25,yPercent:-40,duration:.35},4.05)
-    .addLabel("marketing",4)
-    .to(dashboard,{autoAlpha:1,scale:1,xPercent:0,rotationY:-8,rotationZ:-3,duration:.8},4)
-    .to(dashboard,{scale:.92,rotationY:7,rotationZ:2,yPercent:-5,duration:.7},4.75);
-  ST.refresh();
- }
- initStory();
- window.addEventListener("scroll",()=>{
-  const max=document.documentElement.scrollHeight-innerHeight;
-  if(progress)progress.style.width=(max>0?scrollY/max*100:0)+"%";
- },{passive:true});
- const menu=$(".menu"),nav=$(".nav nav");
- menu?.addEventListener("click",()=>{
-  const opened=nav.classList.toggle("open");menu.setAttribute("aria-expanded",String(opened));
- });
- nav?.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>nav.classList.remove("open")));
- if(window.matchMedia("(prefers-reduced-motion: reduce)").matches){
-  // Keep the story readable while removing scroll-scrubbed movement.
-  document.documentElement.classList.add("reduced-motion");
- }
+  function setScene(index){
+    const i=Math.max(0,Math.min(scenes.length-1,index));
+    if(sceneNumber.dataset.scene===String(i))return;
+    sceneNumber.dataset.scene=String(i);
+    const s=scenes[i];
+    sceneNumber.textContent=String(i+2).padStart(2,"0")+" / 06";
+    sceneType.textContent=s.type;
+    sceneEyebrow.textContent=s.eyebrow;
+    sceneTitle.innerHTML=s.title;
+    sceneDescription.textContent=s.description;
+    sceneFoot.textContent=s.foot;
+  }
+  function render(){
+    if(!section)return;
+    const rect=section.getBoundingClientRect();
+    const scrollable=Math.max(1,section.offsetHeight-window.innerHeight);
+    const p=Math.max(0,Math.min(1,-rect.top/scrollable));
+    if(progressBar){
+      const range=document.documentElement.scrollHeight-window.innerHeight;
+      progressBar.style.width=(range>0?window.scrollY/range*100:0)+"%";
+    }
+    if(sceneProgress)sceneProgress.style.width=(p*100)+"%";
+    setScene(Math.min(scenes.length-1,Math.floor(p*scenes.length)));
+    objects.forEach(o=>{o.style.opacity="0";o.style.pointerEvents="none";});
+    groups.forEach(group=>{
+      const alpha=visibility(p,group.start,group.end);
+      group.items.forEach(([selector,x,y,rotation,scale])=>{
+        const el=$(selector);
+        if(!el)return;
+        const drift=Math.sin(p*Math.PI*2)*2;
+        el.style.opacity=String(alpha);
+        el.style.pointerEvents=alpha>0.9?"auto":"none";
+        el.style.transform="translate(calc(-50% + "+(x+drift)+"vw), calc(-50% + "+y+"vh)) rotateY("+(rotation*1.5)+"deg) rotateZ("+rotation+"deg) scale("+scale+")";
+      });
+    });
+  }
+  let frame=0;
+  function requestRender(){
+    if(frame)return;
+    frame=window.requestAnimationFrame(()=>{frame=0;render();});
+  }
+  if(section){
+    document.documentElement.classList.add("story-ready");
+    render();
+    window.addEventListener("scroll",requestRender,{passive:true});
+    window.addEventListener("resize",requestRender,{passive:true});
+    window.addEventListener("orientationchange",requestRender,{passive:true});
+  }
+  if(menuButton&&nav){
+    menuButton.setAttribute("aria-expanded","false");
+    menuButton.addEventListener("click",()=>{
+      const opened=nav.classList.toggle("open");
+      menuButton.setAttribute("aria-expanded",String(opened));
+      menuButton.setAttribute("aria-label",opened?"Zamknij menu":"Otwórz menu");
+    });
+    nav.querySelectorAll("a").forEach(link=>link.addEventListener("click",()=>{
+      nav.classList.remove("open");
+      menuButton.setAttribute("aria-expanded","false");
+      menuButton.setAttribute("aria-label","Otwórz menu");
+    }));
+  }
+  if(window.matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("reduced-motion");
 })();
