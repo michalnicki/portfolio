@@ -13,19 +13,61 @@ const scenes=[
  {label:'03 / IMPACT',word:'IMPACT',caption:'Niech treść spełnia swoją rolę.'}
 ];
 let activeScene=-1;
+const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp=(v,min=0,max=1)=>Math.min(Math.max(v,min),max);
+const mapRange=(v,a,b)=>clamp((v-a)/(b-a));
+let rafPending=false;
 function updateScroll(){
  const root=document.documentElement;
+ const y=window.scrollY;
  const max=root.scrollHeight-window.innerHeight;
- progress.style.width=(max>0?window.scrollY/max*100:0)+'%';
+ if(progress)progress.style.width=(max>0?y/max*100:0)+'%';
  const story=document.querySelector('.scroll-story');
- if(!story)return;
- const rect=story.getBoundingClientRect();
- const total=story.offsetHeight-window.innerHeight;
- const travelled=Math.min(Math.max(-rect.top,0),Math.max(total,1));
- if(storyProgress)storyProgress.style.width=(travelled/Math.max(total,1)*100)+'%';
+ if(story){
+  const rect=story.getBoundingClientRect();
+  const total=story.offsetHeight-window.innerHeight;
+  const travelled=Math.min(Math.max(-rect.top,0),Math.max(total,1));
+  if(storyProgress)storyProgress.style.width=(travelled/Math.max(total,1)*100)+'%';
+ }
+ if(!reduceMotion){
+  const hero=document.querySelector('.hero');
+  if(hero){
+   const p=clamp(y/Math.max(hero.offsetHeight,1));
+   const copy=hero.querySelector('.hero-copy');
+   const portrait=hero.querySelector('.hero-portrait');
+   if(copy)copy.style.setProperty('--hero-shift',(p*-34)+'px');
+   if(portrait)portrait.style.setProperty('--hero-shift',(p*58)+'px');
+  }
+  document.querySelectorAll('.manifesto-line,.manifesto-note,.section-head,.cap-heading,.about>div,.contact h2').forEach(el=>{
+   const r=el.getBoundingClientRect();
+   const center=r.top+r.height*.5;
+   const p=clamp((window.innerHeight-center)/(window.innerHeight*.85));
+   const distance=(.5-p)*24;
+   el.style.setProperty('--motion-y',distance.toFixed(1)+'px');
+   el.style.setProperty('--motion-opacity',String(.72+mapRange(p,.05,.75)*.28));
+  });
+  document.querySelectorAll('.project').forEach((el,i)=>{
+   const r=el.getBoundingClientRect();
+   const p=clamp((window.innerHeight-r.top)/(window.innerHeight+r.height));
+   el.style.setProperty('--card-y',((.5-p)*24)+'px');
+   el.style.setProperty('--card-scale',String(.99+mapRange(p,.15,.85)*.01));
+   const visual=el.querySelector('.project-visual');
+   if(visual){
+    visual.style.setProperty('--image-y',((.5-p)*-34)+'px');
+    visual.style.setProperty('--image-scale',String(1.04+mapRange(p,.1,.9)*.035));
+   }
+  });
+  document.querySelectorAll('.cap-item').forEach((el,i)=>{
+   const r=el.getBoundingClientRect();
+   const p=clamp((window.innerHeight-r.top)/(window.innerHeight+r.height));
+   el.style.setProperty('--row-x',((1-mapRange(p,.15,.7))*22)+'px');
+  });
+ }
+ rafPending=false;
 }
-window.addEventListener('scroll',updateScroll,{passive:true});
-window.addEventListener('resize',updateScroll);
+function requestScrollUpdate(){if(!rafPending){rafPending=true;requestAnimationFrame(updateScroll)}}
+window.addEventListener('scroll',requestScrollUpdate,{passive:true});
+window.addEventListener('resize',requestScrollUpdate);
 updateScroll();
 
 const sceneObserver=new IntersectionObserver(entries=>{
@@ -46,10 +88,21 @@ const sceneObserver=new IntersectionObserver(entries=>{
 },{rootMargin:'-38% 0px -38% 0px',threshold:0});
 storySteps.forEach(step=>sceneObserver.observe(step));
 
-const revealObserver=new IntersectionObserver(entries=>{
- entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('is-visible');revealObserver.unobserve(entry.target)}});
-},{threshold:.12});
-document.querySelectorAll('.reveal').forEach(el=>revealObserver.observe(el));
+/* Staggered entrances across the full page, not just the process section */
+const motionTargets=[
+ ...document.querySelectorAll('.manifesto-line,.manifesto-note,.section-head,.project,.cap-heading,.cap-item,.about>div,.contact h2')
+];
+motionTargets.forEach((el,i)=>{
+ el.classList.add('motion-enter');
+ if(el.classList.contains('cap-item'))el.style.transitionDelay=(i%4)*90+'ms';
+ else if(el.classList.contains('project'))el.style.transitionDelay=(i%2)*120+'ms';
+});
+const motionObserver=new IntersectionObserver(entries=>{
+ entries.forEach(entry=>{
+  if(entry.isIntersecting){entry.target.classList.add('in-view');motionObserver.unobserve(entry.target)}
+ });
+},{threshold:.12,rootMargin:'0px 0px -6% 0px'});
+motionTargets.forEach(el=>motionObserver.observe(el));
 
 const modal=document.getElementById('projectModal');
 const projectData={
