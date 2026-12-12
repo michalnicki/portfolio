@@ -203,3 +203,24 @@ html{scroll-behavior:smooth}
  .photo-feature-art b{font-size:clamp(38px,11vw,56px)}
 }
 @media(prefers-reduced-motion:reduce){.phone-device,.print-object{transition:none!important}}
+
+
+/* Responsive corrections for immersive portfolio scenes */
+@media(max-width:640px){
+ .video-sticky,.design-sticky{min-height:100svh}
+ .video-copy{top:9%;left:7vw;width:86%}
+ .video-copy h3,.design-copy h3{max-width:100%;font-size:clamp(36px,9.5vw,48px)}
+ .video-copy>p:last-child,.design-copy>p:last-child{max-width:270px}
+ .phone-scene{inset:29% 0 10%}
+ .phone-device{left:50%;top:43%;width:min(50vw,230px);height:min(39vh,360px)}
+ .video-controls{left:7vw;bottom:4%;width:86%;z-index:10}
+ .clip-switcher{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ .clip-button{min-width:0;padding:8px 5px}
+ .clip-button span{font-size:10px;overflow-wrap:anywhere}
+ .video-note{max-width:100%;line-height:1.45}
+ .design-copy{top:9%;left:7vw;width:86%}
+ .print-stage{inset:30% 0 8%}
+ .print-poster{width:43vw;height:39vh;left:45%;top:49%}
+ .print-brochure{width:39vw;height:35vh;left:69%;top:52%}
+ .print-social{width:32vw;height:29vh;left:25%;top:55%}
+}
