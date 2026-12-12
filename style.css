@@ -52,3 +52,22 @@ html{scroll-behavior:smooth}
  .hero-copy,.hero-portrait,.manifesto-line,.manifesto-note,.section-head,.cap-heading,.about>div,.contact h2,.project,.cap-item{transform:none!important;opacity:1!important}
  .motion-enter{opacity:1;transform:none!important;transition:none!important}
 }
+
+/* Keep the continuous scroll offsets after entrance animations complete */
+.manifesto-line.motion-enter.in-view,
+.manifesto-note.motion-enter.in-view,
+.section-head.motion-enter.in-view,
+.cap-heading.motion-enter.in-view,
+.about>div.motion-enter.in-view,
+.contact h2.motion-enter.in-view{
+ transform:translate3d(0,var(--motion-y),0);
+ opacity:var(--motion-opacity);
+}
+@media(max-width:640px){
+ .manifesto-line.motion-enter.in-view,
+ .manifesto-note.motion-enter.in-view,
+ .section-head.motion-enter.in-view,
+ .cap-heading.motion-enter.in-view,
+ .about>div.motion-enter.in-view,
+ .contact h2.motion-enter.in-view{transform:none}
+}
