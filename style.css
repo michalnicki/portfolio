@@ -84,3 +84,38 @@
   .work-feature .work-image, .work-image, .work-wide .work-image { height: 225px; }
   .work-caption h3 { font-size: 14px; }
 }
+
+
+/* Mobile hero: prevent heading and visual elements from being clipped */
+@media (max-width: 480px) {
+  .hero {
+    width: 100%;
+    max-width: 100%;
+    overflow: hidden;
+  }
+  .hero-copy {
+    min-width: 0;
+    width: 100%;
+  }
+  .hero h1 {
+    max-width: 100%;
+    font-size: clamp(35px, 9.5vw, 45px);
+    line-height: 1.08;
+    letter-spacing: -2px;
+    overflow-wrap: break-word;
+  }
+  .hero-lead {
+    max-width: 100%;
+  }
+  .hero-visual {
+    min-width: 0;
+    width: 100%;
+  }
+  .floating-note {
+    right: 0;
+    max-width: 48%;
+  }
+  .vertical-label {
+    right: 0;
+  }
+}
