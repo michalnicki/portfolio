@@ -26,7 +26,7 @@ document.addEventListener('error',e=>{const img=e.target;if(!(img instanceof HTM
 for(const img of [q('#tablet-image'),q('#tablet-other')])img.addEventListener('load',()=>{if(img.src.includes('/maxresdefault.jpg')&&img.naturalWidth<640)img.src=img.src.replace('/maxresdefault.jpg','/mqdefault.jpg')});
 function assignImage(img,src){if(img.getAttribute('src')===src)return;img.dataset.fallback='0';img.src=src}
 // Actual photos and preview videos are requested on demand rather than preloaded as a whole library.
-// The same ordered photos exist on the album pages before takeoff.
+// Each page holds a separate stack, sharing a single photo-sized slot.
 const albumSlots=[q('#album-left'),q('#album-right')];albumSlots.forEach(e=>e.classList.add('album-print'));
 for(let i=2;i<landscapes.length;i++){const img=document.createElement('img');img.className='album-print';img.loading='lazy';img.src=landscapes[i].src;img.alt=landscapes[i].title;q(i%2===0?'.album-page.left':'.album-page.right').append(img);albumSlots.push(img)}
 for(let i=0;i<landscapes.length;i++){const p=landscapes[i],source=albumSlots[i];source.dataset.albumIndex=String(i);const f=document.createElement('div');f.className='floating-photo';f.style.aspectRatio=p.width+'/'+p.height;const img=document.createElement('img');img.dataset.src=p.src;img.alt='';img.loading='lazy';f.append(img);floating.append(f)}
@@ -57,15 +57,19 @@ function setActive(i){if(active===i)return;if(active===1&&i!==1)stopFilm();if(ac
 function go(i,part=.22,behavior='smooth'){i=clamp(Number(i),0,scenes.length-1);const target=i===0&&part===0?0:starts[i]+timing[i]*clamp(part,0,.98),range=Math.max(1,journey.offsetHeight-stage.clientHeight);window.scrollTo({top:window.scrollY+journey.getBoundingClientRect().top+range*target/total,behavior:reduced.matches?'auto':behavior})}
 function frameIndex(p,n){return Math.min(n-1,Math.floor(clamp(p,0,.999999)*n))}
 function setCamera(p){const i=frameIndex(p,portraits.length);if(i!==lastCamera){lastCamera=i;assignImage(q('#camera-image'),portraits[i].src);q('#camera-image').alt=portraits[i].title;q('#camera-count').textContent=String(i+1).padStart(2,'0')+' / '+String(portraits.length).padStart(2,'0')}const z=reduced.matches?1:mix(.94,1.04,ease(p));q('.camera-body').style.transform='scale('+z+')';q('.camera-body').dataset.zoom=z.toFixed(3)}
+function albumDeparture(i){return .08+i*(.58/Math.max(1,landscapes.length-1))}
 function setAlbum(p){
-const book=q('.album'),r=floating.getBoundingClientRect(),pages=albumSlots;
+const book=q('.album'),r=floating.getBoundingClientRect();
 book.style.setProperty('--flip','0');
+// A page reveals its next print at the exact moment the top print leaves.
+// Hidden prints retain the same slot geometry, including their original aspect ratios.
+const left=albumSlots.findIndex((_,i)=>i%2===0&&p<=albumDeparture(i)),right=albumSlots.findIndex((_,i)=>i%2===1&&p<=albumDeparture(i));
+albumSlots.forEach((source,j)=>{const top=j===left||j===right;source.dataset.top=String(top);source.style.visibility=top?'visible':'hidden';source.style.opacity='1'});
 floats.forEach((el,j)=>{
-const source=pages[j],origin=imageRect(source),start=.09+j*(.57/Math.max(1,floats.length-1)),duration=.32,u=(p-start)/duration,v=clamp(u),show=!reduced.matches&&u>0&&u<1;
-source.style.visibility=!reduced.matches&&u>0?'hidden':'visible';source.style.opacity='1';
+const source=albumSlots[j],origin=imageRect(source),start=albumDeparture(j),duration=.34,u=(p-start)/duration,v=clamp(u),show=!reduced.matches&&u>0&&u<1;
 const img=el.querySelector('img');if(show&&!img.hasAttribute('src'))img.src=source.getAttribute('src');
-const ox=origin.left+origin.width/2-r.left,oy=origin.top+origin.height/2-r.top,size=Math.min(r.width*.29,r.height*.38,380),startScale=origin.width/Math.max(1,size),scale=mix(startScale,1.10,ease(v)),xEnd=r.width*[.23,.74,.43,.65][j%4],x=mix(ox,clamp(xEnd,size*.58,r.width-size*.58),ease(v)),y=mix(oy,-size*.7,ease(v));
-el.style.width=size+'px';el.style.opacity=show?'1':'0';el.style.visibility=show?'visible':'hidden';el.style.transform='translate('+x+'px,'+y+'px) translate(-50%,-50%) rotate('+mix(0,[-9,7,-5,9][j%4],v)+'deg) scale('+scale+')';
+const ox=origin.left+origin.width/2-r.left,oy=origin.top+origin.height/2-r.top,edge=r.width*[.29,.74,.43,.65][j%4],startWidth=Math.max(1,origin.width),endWidth=Math.min(r.width*.30,r.height*.40,400),size=mix(startWidth,endWidth,ease(v)),x=mix(ox,clamp(edge,endWidth*.57,r.width-endWidth*.57),ease(v)),y=mix(oy,-Math.max(size,origin.height),ease(v));
+el.style.width=size+'px';el.style.opacity=show?'1':'0';el.style.visibility=show?'visible':'hidden';el.style.transform='translate('+x+'px,'+y+'px) translate(-50%,-50%) rotate('+mix(0,[-9,7,-5,9][j%4],v)+'deg)';
 });
 }
 function setGallery(kind,p){const vertical=kind==='portrait',arr=vertical?portraitHighlights:highlights,i=frameIndex(p,arr.length),photo=q(vertical?'#portrait-photo':'#full-photo'),counter=q(vertical?'#portrait-counter':'#photo-counter'),prev=q(vertical?'#portrait-prev':'#photo-prev'),next=q(vertical?'#portrait-next':'#photo-next');if(i!==(vertical?lastPortrait:lastPhoto)){if(vertical)lastPortrait=i;else lastPhoto=i;assignImage(photo,arr[i].src);photo.alt=arr[i].title;photo.closest('.photo-full').querySelector('.full-background').style.backgroundImage='url('+JSON.stringify(arr[i].src)+')';counter.textContent=String(i+1).padStart(2,'0')+' / '+String(arr.length).padStart(2,'0');prev.disabled=i===0;next.disabled=i===arr.length-1}photo.style.opacity='1'}
@@ -98,7 +102,7 @@ morph.style.visibility='hidden';
 if(n===1||next===1)animateFilm(n===1?local:0);if(n===2||next===2){animateReels(n===2?local:0);focusMockup(2,n===2?local:0)}if(n===3||next===3){animatePrint(n===3?local:0);focusMockup(3,n===3?local:0)}if(n===8||next===8)animateOrganic(n===8?local:0);stage.dataset.immersed=String(innerWidth<=760&&!reduced.matches&&immersion(n,local)>.75);
 if(n===4||next===4)setCamera(n===4?local:0);if(n===5||next===5)setGallery('portrait',n===5?local:0);if(n===6||next===6)setAlbum(n===6?local:0);if(n===7||next===7)setGallery('landscape',n===7?local:0);if(n===9||next===9)setCase(n===9?local:0);if(n===10||next===10)animateTechnology(n===10?local:0);
 if(n===4&&trans>0&&trans<1&&!reduced.matches)morphBetween('#camera-image','#portrait-photo',trans);
-if(n===6&&trans>0&&trans<1&&!reduced.matches)morphBetween('#album-left','#full-photo',trans);
+// Album prints have exited; the next, distinct gallery appears via the normal scene crossfade.
 if(trans>0&&!reduced.matches){const out=scenes[n].querySelector('.visual'),incoming=scenes[next].querySelector('.visual');if(out&&![4,6].includes(n))out.style.transform='translateY('+(-14*u)+'svh)';if(incoming&&![4,6].includes(n))incoming.style.transform='translateY('+((n===1?52:24)*(1-u))+'svh)';}
 const mp=n===8?(reduced.matches?1:ease(clamp(local/.40))):n>8?1:0;const activeDays=177*mp,leadMilestones=[[0,0],[90,36],[137,52],[177,94]],segment=Math.min(2,Math.max(0,leadMilestones.findIndex(([day])=>day>=activeDays)-1)),[d0,l0]=leadMilestones[segment],[d1,l1]=leadMilestones[segment+1];q('#lead-count').textContent=String(Math.round(mix(l0,l1,clamp((activeDays-d0)/(d1-d0)))));q('.chart-line').style.strokeDashoffset=String(100*(1-mp));q('.chart-area').style.opacity=String(mp*.65);
 q('#progress').style.width=(t/total*100)+'%'}

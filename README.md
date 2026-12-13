@@ -20,3 +20,6 @@ Main is the approved baseline; this branch is test-only and cannot deploy GitHub
 
 ## Campaign results
 Owner-provided Ads Manager export screenshot: 94 reported contacts (90 form contacts and 4 other contacts). Aggregate non-overlapping date intervals, inclusive: 2026-04-02–2026-06-30 (90 days, 36 leads); 2026-07-03–2026-08-18 (47 days, 16 leads); 2026-10-05–2026-11-13 (40 days, 42 leads). Total 177 calendar days within campaign date ranges, not independently verified daily delivery. Chart connects aggregate endpoints, not daily observations. No campaign names or screenshot published. Any AppSheet demo must use a separate copy and synthetic data, with production automations and integrations disconnected; do not expose the live reservation application.
+
+## Album stack choreography
+One visible print per page, independent alternating left/right stacks. A departing print reveals the next print on its own page, never transfers to the opposite page, and exits above the viewport. The flight uses the exact same image URL as the outgoing print. Distinct fullscreen gallery follows via scene crossfade. All seven departures are covered by regression tests.
