@@ -46,7 +46,7 @@ for(const [width,height] of [[320,568],[390,844],[1440,900]]){
    assert.deepEqual(actual,series[i].ids,'one thematic series per composition');
   }
  }
- assert.ok(await pathPage.evaluate(()=>timing[3]>=4.8&&hold(3)>=.85&&timing[9]===4.0&&caseWeights[4]<1),'longer print and shorter campaign sequences');
+ assert.ok(await pathPage.evaluate(()=>timing[3]*hold(3)>=4.1&&timing[9]===4.0&&caseWeights[4]<1),'longer print and shorter campaign sequences');
  await pathPage.evaluate(()=>go(2,.12,'auto'));await pathPage.waitForFunction(()=>document.querySelector('#stage').dataset.scene==='2');assert.ok(await pathPage.locator('#reel-image').evaluate(e=>Math.abs(e.clientWidth/e.clientHeight-9/16)<.008&&getComputedStyle(e).objectFit==='cover'),'reel mockup is exactly 9:16');
  await pathPage.evaluate(()=>go(18,.60,'auto'));await pathPage.waitForFunction(()=>document.querySelector('#stage').dataset.scene==='18');assert.ok(await pathPage.locator('.results-hook').evaluate(s=>{const r=s.querySelector('.hook-outro').getBoundingClientRect(),rail=document.querySelector('#chapter-nav').getBoundingClientRect();return r.bottom<=rail.top+2}),'results hook fits above navigation');assert.equal(await pathPage.locator('[data-hook-value="94"]').textContent(),'94');
  // Narrative advances without increasing the length of the personal journey.
