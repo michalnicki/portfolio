@@ -270,39 +270,64 @@ function mobileReadingHeight(reading,W,H,cw){
  flowKicker.textContent=oldK;flowCaption.textContent=oldC;flowCta.hidden=oldHidden;
  mobileFlowMeasure={key,height};return height;
 }
-const mobileTypeMotion={
- origin:[[0,.50,.29,.88],[.40,.50,.37,1],[1,.50,.40,.96]],
- '13-0':[[0,.50,.40,.88],[.40,.08,.23,1],[1,.50,.40,.96]],
- '13-1':[[0,.50,.40,.91],[.32,.90,.30,1],[.70,.10,.34,1],[1,.50,.40,.96]],
- '13-2':[[0,.50,.40,.86],[.48,.50,.53,1.04],[1,.50,.40,.96]],
- breakthrough:[[0,.50,.40,.32],[.36,.50,.34,1],[1,.50,.40,1]],
- '16-0':[[0,.50,.40,.045],[.18,.50,.40,.26],[.55,.50,.40,.96],[.85,.50,.40,1],[1,.50,.40,1]],
- '16-1':[[0,.50,.40,.88],[.45,.90,.27,1],[1,.50,.40,.96]],
- '16-2':[[0,.50,.40,.84],[.48,.10,.53,1],[1,.50,.40,.96]],
- 'style-long':[[0,.50,.40,.95],[.34,.10,.23,1],[.66,.90,.52,1.03],[1,.50,.40,.96]],
- '17-0':[[0,.50,.40,.9],[.50,.50,.20,1.04],[1,.50,.40,.96]],
- '17-1':[[0,.50,.40,.88],[.40,.10,.36,1.02],[1,.50,.40,.96]],
- '17-2':[[0,.50,.40,.86],[.42,.90,.46,1],[1,.50,.40,.96]],
- next:[[0,.50,.40,.90],[.55,.50,.40,1],[1,.50,.40,1]]
+// Portrait art direction: independent photo, typography and narration tracks.
+// Only a few carefully selected headlines overlap photography. Captions never do.
+const mobileTypeStyles={
+ origin:'film', '13-0':'rise', '13-1':'split', '13-2':'wipe',
+ breakthrough:'number', '16-0':'mask', '16-1':'wipe', '16-2':'split',
+ 'style-long':'travel', '17-0':'outline', '17-1':'rise', '17-2':'film', next:'film'
 };
 function renderMobileFlow(cue,part,capPart,reading,W,H,upper,lower){
- const margin=W*.055,cw=W-2*margin;
+ const margin=W*.055,cw=W-2*margin,available=lower-upper;
  reading.style.width=cw+'px';reading.style.maxWidth='none';reading.style.right='auto';reading.style.bottom='auto';
- // Reserve the largest caption once per viewport; text replacement cannot cause a layout jump.
- const maxH=mobileReadingHeight(reading,W,H,cw),available=lower-upper;
- const capY=Math.max(upper+available*.48,Math.min(upper+available*.65,lower-maxH));
+ const maxH=mobileReadingHeight(reading,W,H,cw);
+ const capY=Math.max(upper,Math.min(upper+available*.76,lower-maxH));
  const safeCapY=Math.max(upper,Math.min(capY,lower-reading.offsetHeight));
  reading.style.left=margin+'px';reading.style.top=safeCapY+'px';reading.style.opacity='1';
- const tw=cw,bandH=Math.max(1,safeCapY-upper-20),[ax,ay,z]=flowKeyframe(mobileTypeMotion[cue.key],reduced.matches?.55:part);
+ const area=Math.max(1,safeCapY-upper-12),titleBand=Math.min(area*.43,Math.max(98,W*.34));
+ const photoTop=upper+titleBand+12,photoBottom=safeCapY-9;
+ const style=mobileTypeStyles[cue.key],motion=reduced.matches?1:part;
+ flowCanvas.dataset.typeEffect=style;
+ flowCanvas.style.setProperty('--photo-top',photoTop+'px');
+ flowCanvas.style.setProperty('--photo-bottom',(H-photoBottom)+'px');
+ flowCanvas.style.setProperty('--caption-start',safeCapY+'px');
+ flowCanvas.style.setProperty('--reading-focus','0');
+ flowCanvas.dataset.photoTop=photoTop.toFixed(2);flowCanvas.dataset.photoBottom=photoBottom.toFixed(2);
+ const overlay=style==='film'||style==='number'||style==='travel';
+ const titleRoom=cue.kind==='mask'?area:overlay?Math.min(area,titleBand+Math.min(68,area*.19)):titleBand-4;
+ const tw=cw;
  flowTitle.style.width=tw+'px';flowTitle.style.left='0px';flowTitle.style.top='0px';
- const th=flowTitle.offsetHeight,limit=Math.min(1,bandH/Math.max(1,th)),scale=z*limit;
- const x=margin+(cw-tw*scale)*ax,y=upper+Math.max(0,bandH-th*scale)*ay;
+ const th=flowTitle.offsetHeight;
+ let limit=Math.min(1,titleRoom/Math.max(1,th)),scale=limit,x=margin,y=upper+Math.max(0,(titleBand-th*limit)*.32);
+ const enter=ease(clamp(motion/.32)),late=ease(clamp((motion-.30)/.45));
+ if(style==='mask'){
+  scale=limit*flowKeyframe([[0,.045],[.18,.26],[.55,.96],[1,1]],motion)[0];
+  x=(W-tw*scale)/2;y=upper+(area-th*scale)*.43;
+ }else if(style==='number'){
+  scale=limit*mix(.32,1,enter);x=(W-tw*scale)/2;y=upper+(titleRoom-th*scale)*.34;
+ }else if(style==='film'){
+  // Full-width title approaches the image, rather than oscillating up and down.
+  scale=limit*mix(.86,1,enter);x=(W-tw*scale)/2;y=upper+Math.max(0,titleRoom-th*scale)*(.14+.72*late);
+ }else if(style==='travel'){
+  // Same title crosses three photo passages, on one continuous, shallow path.
+  scale=limit*.96;x=margin+(cw-tw*scale)*(.12+.76*motion);y=upper+Math.max(0,titleRoom-th*scale)*mix(.1,.78,ease(motion));
+ }else{
+  // Lock the title composition once the individual line animation has settled.
+  x=(W-tw*scale)/2;y=upper+Math.max(0,titleBand-th*scale)*.35;
+ }
  flowTitle.style.transform='translate3d('+x.toFixed(2)+'px,'+y.toFixed(2)+'px,0) scale('+scale.toFixed(4)+')';
- flowTitle.style.setProperty('--type-shift',String(reduced.matches?0:Math.sin(part*Math.PI)));
- flowTitle.style.opacity='1';
- // A small lighting cue makes narration foreground, without moving or hiding it.
- const focus=reduced.matches?0:ease(clamp((capPart-.42)/.25));
- flowCanvas.style.setProperty('--reading-focus',String(focus));flowCanvas.dataset.titleScale=scale.toFixed(4);
+ flowTitle.style.opacity='1';flowCanvas.dataset.titleScale=scale.toFixed(4);
+ // Different treatments per chapter: counter-moving lines, vertical rise, wipe and outline.
+ const e1=reduced.matches?1:ease(clamp(motion/.22)),e2=reduced.matches?1:ease(clamp((motion-.065)/.25));
+ flowCanvas.style.setProperty('--line-one',String(e1));flowCanvas.style.setProperty('--line-two',String(e2));
+ flowTitle.style.setProperty('--type-shift','0');
+ // Photograph track is physically clipped before narration. For the rare overlay
+ // scenes a full-width graduated veil provides contrast, not a text box.
+ const titleEnd=y+th*scale,overlap=Math.max(0,titleEnd-photoTop);
+ flowCanvas.style.setProperty('--title-shade-end',Math.min(photoBottom,titleEnd+34)+'px');
+ flowCanvas.style.setProperty('--title-shade-core',Math.max(photoTop,titleEnd+5)+'px');
+ flowCanvas.style.setProperty('--title-shade',overlay&&overlap>0?'1':'0');
+ return {top:photoTop,bottom:photoBottom};
 }
 function renderIndividual(t,alpha){
  const on=alpha>.001;flowCanvas.style.visibility=on?'visible':'hidden';flowCanvas.style.opacity=String(alpha);flowCanvas.setAttribute('aria-hidden',String(!on));flowCanvas.inert=!on;if(!on)return;
@@ -316,13 +341,13 @@ function renderIndividual(t,alpha){
    frame.node.style.visibility=visible?'visible':'hidden';frame.node.style.left='0px';frame.node.style.width=g.w+'%';frame.node.style.height=(g.h*H)+'px';frame.node.style.transform='translate3d('+g.x.toFixed(2)+'px,'+g.y.toFixed(2)+'px,0) scale('+g.scale.toFixed(4)+') rotate('+g.angle.toFixed(2)+'deg)';frame.node.style.opacity=String(g.opacity);frame.node.style.clipPath=g.clip?'inset(0 '+g.clip+'% 0 0)':'none';frame.img.style.transform='scale('+g.zoom.toFixed(4)+')';frame.img.style.objectFit=g.fit;
    frame.node.dataset.visible=String(visible);frame.node.dataset.motion=frame.motion;
  }
- if(flowLastTitle!==cue.key){flowTitle.innerHTML=cue.html;flowLastTitle=cue.key;}
+ const titleVariant=cue.key+(mobile?'-mobile':'-desktop');if(flowLastTitle!==titleVariant){flowTitle.innerHTML=mobile&&cue.kind!=='mask'&&cue.kind!=='number'?cue.html.split(/<br\s*\/?>/i).map((line,i)=>'<span class="flow-line flow-line-'+(i+1)+'">'+line+'</span>').join(''):cue.html;flowLastTitle=titleVariant;}
  if(flowLastCaption!==captionIndex){flowKicker.textContent=cap.kicker;flowCaption.textContent=cap.body;flowLastCaption=captionIndex;}
  flowCta.hidden=cue.key!=='next';
  // Caption is a separate moving object. Keep it legible and inside chrome.
  const reading=q('#flow-reading'),header=q('.header'),rail=q('#chapter-nav'),stageRect=stage.getBoundingClientRect();
  const upper=header.getBoundingClientRect().bottom-stageRect.top+12,lower=rail.getBoundingClientRect().top-stageRect.top-14,gap=12,margin=W*(mobile?.055:.045);
- if(mobile){renderMobileFlow(cue,part,capPart,reading,W,H,upper,lower);flowCanvas.dataset.world=world.toFixed(4);return;}
+ if(mobile){const band=renderMobileFlow(cue,part,capPart,reading,W,H,upper,lower);for(const frame of flowFrames){const g=flowPhotoPose(frame,world,W,H,true),height=g.h*H,bh=Math.max(1,band.bottom-band.top),center=(g.y+height/2)/H,scale=Math.min(g.scale,bh*.95/Math.max(1,height));const y=band.top+center*bh-height/2;frame.node.style.transform='translate3d('+g.x.toFixed(2)+'px,'+y.toFixed(2)+'px,0) scale('+scale.toFixed(4)+') rotate('+g.angle.toFixed(2)+'deg)';const visible=g.visible&&cue.kind!=='mask'&&band.top<y+height/2+height*scale/2&&band.bottom>y+height/2-height*scale/2;frame.node.style.visibility=visible?'visible':'hidden';frame.node.dataset.visible=String(visible);}flowCanvas.dataset.world=world.toFixed(4);return;}
  flowCanvas.style.setProperty('--reading-focus','0');
  const cw=Math.min(W-2*margin,cue.kind==='mask'?W*.56:W*.39);
  reading.style.width=cw+'px';reading.style.maxWidth='none';reading.style.right='auto';reading.style.bottom='auto';

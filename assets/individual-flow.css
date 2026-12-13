@@ -81,3 +81,41 @@
  .individual-flow[data-kind=number] .flow-title{font-size:clamp(68px,23vw,110px)}
  .individual-flow[data-kind=mask] .flow-title{font-size:clamp(64px,23vw,100px)}
 }
+
+/* Mobile editorial composition: images never extend behind the prose.
+   No panels, no collision-driven jumps; the shared canvas is unchanged. */
+@media(max-width:760px){
+ .individual-flow .flow-photo-track{clip-path:inset(var(--photo-top,0px) 0 var(--photo-bottom,0px) 0);filter:none}
+ .individual-flow .flow-edge-shade{background:none}
+ .individual-flow .flow-edge-shade::before{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,.92) 0,rgba(0,0,0,.92) var(--title-shade-core,0px),transparent var(--title-shade-end,0px));opacity:var(--title-shade,0);pointer-events:none}
+ .individual-flow .flow-reading{padding:7px 0 0;background:none!important;box-shadow:none;border:0;text-align:left}
+ .individual-flow .flow-reading::before{display:none!important}
+ .individual-flow .flow-reading .eyebrow{font-size:10px;line-height:1.35;opacity:1;color:#e9dfd1;margin-bottom:7px}
+ .individual-flow #flow-caption{font-size:clamp(15px,4vw,18px);font-weight:550;line-height:1.43;color:#fff;text-shadow:0 1px 2px #0005}
+ .individual-flow .flow-title{font-size:clamp(33px,10.5vw,64px);line-height:.98;color:#fff;letter-spacing:-.06em;overflow-wrap:normal}
+ .individual-flow .flow-title em{color:var(--flow-accent);transform:none!important}
+ .individual-flow .flow-line{display:block;position:relative;transform-origin:left center}
+ .individual-flow[data-type-effect=split] .flow-line-1{translate:calc((var(--line-one,1) - 1)*16vw) 0;opacity:calc(.70 + .30*var(--line-one,1))}
+ .individual-flow[data-type-effect=split] .flow-line-2{translate:calc((1 - var(--line-two,1))*16vw) 0;opacity:calc(.70 + .30*var(--line-two,1))}
+ .individual-flow[data-type-effect=rise] .flow-line-1{translate:0 calc((1 - var(--line-one,1))*-25px);opacity:calc(.72 + .28*var(--line-one,1))}
+ .individual-flow[data-type-effect=rise] .flow-line-2{translate:0 calc((1 - var(--line-two,1))*28px);opacity:calc(.72 + .28*var(--line-two,1))}
+ .individual-flow[data-type-effect=wipe] .flow-line-1{clip-path:inset(0 calc((1 - var(--line-one,1))*80%) 0 0)}
+ .individual-flow[data-type-effect=wipe] .flow-line-2{clip-path:inset(0 0 0 calc((1 - var(--line-two,1))*80%))}
+ .individual-flow[data-type-effect=outline] .flow-line-1{color:#fff;-webkit-text-stroke:calc((1 - var(--line-one,1))*1px) #fff;opacity:calc(.70 + .30*var(--line-one,1));translate:0 calc((1 - var(--line-one,1))*-16px)}
+ .individual-flow[data-type-effect=outline] .flow-line-2{translate:0 calc((1 - var(--line-two,1))*13px)}
+ .individual-flow[data-type-effect=film] .flow-title,.individual-flow[data-type-effect=travel] .flow-title,.individual-flow[data-type-effect=number] .flow-title{text-shadow:0 3px 16px #000,0 1px 4px #000}
+ .individual-flow[data-kind=number] .flow-title{font-size:clamp(76px,25vw,155px)}
+ .individual-flow[data-kind=mask] .flow-title{font-size:clamp(76px,24vw,145px);line-height:.86;color:transparent}
+ .individual-flow[data-kind=mask] .flow-title em{color:transparent!important}
+ .individual-flow[data-kind=mask] .flow-reading{text-align:center}
+ .individual-flow[data-kind=mask] .flow-edge-shade{display:none}
+ .individual-flow[data-kind=mask]{background:#000!important}
+}
+@media(max-width:760px) and (max-height:690px){
+ .individual-flow .flow-title,.individual-flow[data-kind=kinetic] .flow-title,.individual-flow[data-kind=outline] .flow-title,.individual-flow[data-title-key="style-long"] .flow-title{font-size:clamp(29px,9.3vw,49px)}
+ .individual-flow[data-kind=number] .flow-title{font-size:clamp(68px,23vw,110px)}
+ .individual-flow[data-kind=mask] .flow-title{font-size:clamp(64px,23vw,100px)}
+ .individual-flow #flow-caption{font-size:clamp(14px,3.8vw,16px);line-height:1.37}
+ .individual-flow .flow-reading .eyebrow{font-size:9px;margin-bottom:5px}
+}
+@media(max-width:760px) and (prefers-reduced-motion:reduce){.individual-flow .flow-line{translate:none!important;clip-path:none!important;opacity:1!important}}
