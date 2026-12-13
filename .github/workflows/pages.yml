@@ -47,9 +47,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          test "$(gh api repos/michalnicki/portfolio/actions/runs/49133686902 --jq .head_sha)" = "8c7ecddbf2ed434e91738e2d7af18fe00d5cbf0d"
-          gh run watch 49133686902 --repo michalnicki/portfolio --exit-status --interval 5
-          test "$(gh api repos/michalnicki/portfolio/actions/runs/49133686902 --jq .conclusion)" = "success"
+          test "$(gh api repos/michalnicki/portfolio/actions/runs/49134970683 --jq .head_sha)" = "7a842487bdece5e4fd0acbd28737f0ddbc0ef1c1"
+          gh run watch 49134970683 --repo michalnicki/portfolio --exit-status --interval 5
+          test "$(gh api repos/michalnicki/portfolio/actions/runs/49134970683 --jq .conclusion)" = "success"
       - uses: actions/configure-pages@v5
         with:
           enablement: true
@@ -66,7 +66,7 @@ jobs:
           test -s /tmp/portfolio-site/v2/assets/site.css
           test -s /tmp/portfolio-site/v2/assets/site.js
           # Publish V3 independently; keep the approved V2 commit unchanged.
-          git fetch --no-tags --depth=1 origin 8c7ecddbf2ed434e91738e2d7af18fe00d5cbf0d
+          git fetch --no-tags --depth=1 origin 7a842487bdece5e4fd0acbd28737f0ddbc0ef1c1
           mkdir -p /tmp/portfolio-site/v3
           git archive FETCH_HEAD index.html assets | tar -x -C /tmp/portfolio-site/v3
           test -s /tmp/portfolio-site/v3/index.html
@@ -131,7 +131,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 8c7ecddbf2ed434e91738e2d7af18fe00d5cbf0d
+          ref: 7a842487bdece5e4fd0acbd28737f0ddbc0ef1c1
       - name: Verify published V3 code matches tested source
         run: |
           python3 - <<'PY'
