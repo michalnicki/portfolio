@@ -55,9 +55,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          test "$(gh api repos/michalnicki/portfolio/actions/runs/49157154297 --jq .head_sha)" = "9971532a9e6ca0de55fc469a8703b34b6173637c"
-          gh run watch 49157154297 --repo michalnicki/portfolio --exit-status --interval 5
-          test "$(gh api repos/michalnicki/portfolio/actions/runs/49157154297 --jq .conclusion)" = "success"
+          test "$(gh api repos/michalnicki/portfolio/actions/runs/49159928028 --jq .head_sha)" = "edfec77fdc16a81814b6c11cc1214a6fccb76c7b"
+          gh run watch 49159928028 --repo michalnicki/portfolio --exit-status --interval 5
+          test "$(gh api repos/michalnicki/portfolio/actions/runs/49159928028 --jq .conclusion)" = "success"
       - uses: actions/configure-pages@v5
         with:
           enablement: true
@@ -81,7 +81,7 @@ jobs:
           test -s /tmp/portfolio-site/v3/assets/site.css
           test -s /tmp/portfolio-site/v3/assets/site.js
           # Publish V4 alongside the immutable V2 and V3 reference builds.
-          git fetch --no-tags --depth=1 origin 9971532a9e6ca0de55fc469a8703b34b6173637c
+          git fetch --no-tags --depth=1 origin edfec77fdc16a81814b6c11cc1214a6fccb76c7b
           mkdir -p /tmp/portfolio-site/v4
           git archive FETCH_HEAD index.html assets | tar -x -C /tmp/portfolio-site/v4
           test -s /tmp/portfolio-site/v4/index.html
@@ -180,13 +180,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 9971532a9e6ca0de55fc469a8703b34b6173637c
+          ref: edfec77fdc16a81814b6c11cc1214a6fccb76c7b
       - name: Verify published V4 code matches tested source
         run: |
           python3 - <<'PY'
           import hashlib, pathlib, time, urllib.request
           base = 'https://michalnicki.github.io/portfolio/v4/'
-          files = ['index.html', 'assets/site.css', 'assets/site.js', 'assets/portrait-michal.webp']
+          files = ['index.html', 'assets/site.css', 'assets/site.js', 'assets/mobile-art.css', 'assets/portrait-michal.webp']
           files += [str(p) for p in pathlib.Path('assets/media').glob('story-*.webp')]
           for attempt in range(6):
               failed = []
