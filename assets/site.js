@@ -89,6 +89,7 @@ function setGallery(kind,p){const vertical=kind==='portrait',arr=vertical?portra
 // Build the seven panels once. Scrolling only updates transforms, reveal values and playback state.
 const dialog=q('#library');
 const caseRoot=q('#case-image'),caseFrame=q('.process-frame');
+if(typeof ResizeObserver==='function')new ResizeObserver(()=>{const h=caseRoot.clientHeight;if(h>0)caseFrame.style.setProperty('--case-media-height',h+'px')}).observe(caseRoot);
 const casePanels=steps.map((d,i)=>{const panel=document.createElement('div');panel.className='case-panel';panel.dataset.panel=String(i);panel.innerHTML=d.body;panel.setAttribute('aria-hidden','true');panel.inert=true;caseRoot.append(panel);return panel});
 let casePlaying=-1,casePrefetched=false;
 function stopCasePreview(){casePanels.forEach(panel=>panel.querySelectorAll('video').forEach(v=>v.pause()));casePlaying=-1}
@@ -145,7 +146,7 @@ wire.setAttribute('viewBox','0 0 '+bounds.width+' '+bounds.height);const d=cente
 let k=0,passed=0;nodes.forEach((el,i)=>{if(i>0)passed+=Math.hypot(centers[i][0]-centers[i-1][0],centers[i][1]-centers[i-1][1]);if(distance>=passed-.01)k=i});nodes.forEach((el,i)=>el.dataset.state=i<k?'done':i===k?'active':'waiting');q('.pipeline-status').textContent=['01 / NOWY LEAD','02 / MAKE ODBIERA SYGNAŁ','03 / E-MAIL WYSŁANY','04 / ZESPÓŁ POWIADOMIONY','05 / KONTAKT Z KLIENTEM'][k];
 }
 function fitHeroName(){const name=q('.hero-name'),spans=[...name.children],available=name.clientWidth;if(!available)return;const mobile=innerWidth<=760;for(const s of spans){s.style.fontSize='100px';const width=Math.max(1,s.scrollWidth);s.style.fontSize=Math.min(mobile?stage.clientHeight*.125:stage.clientHeight*.27,(mobile?available:available*.39)*100/width)+'px'}const hero=q('.hero'),end=name.offsetTop+name.offsetHeight;hero.style.setProperty('--portrait-height',Math.max(1,stage.clientHeight-end-8)+'px')}
-function resize(){caseFrame.style.setProperty('--case-media-height',Math.max(150,stage.clientHeight*(innerWidth<=760?.58:.62))+'px');journey.style.height=Math.round((total*.78+1)*stage.clientHeight)+'px';fitHeroName();schedule()}
+function resize(){caseFrame.style.setProperty('--case-media-height',Math.max(150,caseRoot.clientHeight)+'px');journey.style.height=Math.round((total*.78+1)*stage.clientHeight)+'px';fitHeroName();schedule()}
 qa('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go,Number(b.dataset.go)===0?0:.18)));
 qa('.case-step').forEach(b=>b.addEventListener('click',()=>go(9,((Number(b.dataset.step)+.5)/steps.length)*hold(9))));
 for(const [kind,scene] of [['portrait',5],['photo',7]])for(const [action,d] of [['prev',-1],['next',1]])q('#'+kind+'-'+action).addEventListener('click',()=>{const index=kind==='portrait'?lastPortrait:lastPhoto,arr=kind==='portrait'?portraitHighlights:highlights;go(scene,((clamp(index+d,0,arr.length-1)+.5)/arr.length)*hold(scene))});
