@@ -41,6 +41,13 @@ jobs:
           mkdir -p /tmp/portfolio-site
           cp index.html /tmp/portfolio-site/
           cp -r assets /tmp/portfolio-site/
+          # Publish only a V2 commit that passed the independent preview tests.
+          git fetch --no-tags --depth=1 origin 53e541918b9e8bc9e9d1467f3d348bdd875a32e3
+          mkdir -p /tmp/portfolio-site/v2
+          git archive FETCH_HEAD index.html assets | tar -x -C /tmp/portfolio-site/v2
+          test -s /tmp/portfolio-site/v2/index.html
+          test -s /tmp/portfolio-site/v2/assets/site.css
+          test -s /tmp/portfolio-site/v2/assets/site.js
       - uses: actions/upload-pages-artifact@v3
         with:
           path: /tmp/portfolio-site
