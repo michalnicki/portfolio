@@ -1,14 +1,14 @@
 name: Test and deploy portfolio
 on:
   push:
-    branches: [main]
+    branches: [main, v2-immersive]
   workflow_dispatch:
 permissions:
   contents: read
   pages: write
   id-token: write
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   build:
@@ -33,18 +33,30 @@ jobs:
         with:
           name: viewport-screenshots
           path: qa/
-      - uses: actions/configure-pages@v5
+      - name: Save independent V2 preview
+        if: github.ref_name == 'v2-immersive'
+        uses: actions/upload-artifact@v4
+        with:
+          name: v2-static-preview
+          path: |
+            index.html
+            assets/
+      - if: github.ref_name == 'main'
+        uses: actions/configure-pages@v5
         with:
           enablement: true
       - name: Stage production files only
+        if: github.ref_name == 'main'
         run: |
           mkdir -p /tmp/portfolio-site
           cp index.html /tmp/portfolio-site/
           cp -r assets /tmp/portfolio-site/
-      - uses: actions/upload-pages-artifact@v3
+      - if: github.ref_name == 'main'
+        uses: actions/upload-pages-artifact@v3
         with:
           path: /tmp/portfolio-site
   deploy:
+    if: github.ref_name == 'main'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

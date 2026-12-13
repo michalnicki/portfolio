@@ -11,3 +11,6 @@ Single sticky-stage timeline design preview. 12 visual beats / 9 navigation chap
 
 ## Photo content curation
 When real media is supplied, use distinct portrait and landscape collections with enough varied projects. Avoid repeating a photo across floating previews and fullscreen highlights except the one matching frame needed for the continuous zoom transition. Retain original aspect ratios. Do not treat demo photos as the author's work. Keep the technology chapter in the same light blue-gray/navy visual system; use approved screenshots of the public-facing projects when available.
+
+## V2 experiment (v2-immersive)
+Main is the approved baseline; this branch is test-only and cannot deploy GitHub Pages. Mobile choreography introduces copy, then hands the viewport to the art; individual print objects and the phone receive a focus beat, with nonfocused objects fading before the zoom. Existing aspect-ratio rules, galleries, two YouTube sources and original links remain. Organic social, copy/script samples and tool names extend the content plan without inventing results. Only approved materials may replace placeholders. Preview is a CI artifact, not a second production website.
