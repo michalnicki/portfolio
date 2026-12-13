@@ -119,3 +119,15 @@
  .individual-flow .flow-reading .eyebrow{font-size:9px;margin-bottom:5px}
 }
 @media(max-width:760px) and (prefers-reduced-motion:reduce){.individual-flow .flow-line{translate:none!important;clip-path:none!important;opacity:1!important}}
+
+/* Preview: one reading cluster, ordered photos below it; no extra containers. */
+@media(max-width:760px){
+ .individual-flow .flow-reading{padding:0 0 5px}
+ .individual-flow .flow-title{text-shadow:none}
+ .individual-flow .flow-photo img{object-fit:contain}
+ .individual-flow .flow-photo[data-role=support] img{object-fit:contain}
+ .individual-flow .flow-edge-shade{display:none}
+ .individual-flow .flow-title em{color:var(--flow-accent)}
+ .individual-flow[data-kind=mask] .flow-title em{color:transparent!important}
+ .individual-flow[data-kind=mask] .flow-reading{text-align:center}
+}

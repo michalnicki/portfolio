@@ -177,7 +177,7 @@ function addFlowPhoto(id,center,role,layout,slot=0,motion='drift'){
  const item=byId(id);if(!item)throw Error('Missing Individual photo '+id);
  const node=document.createElement('figure');node.className='flow-photo';node.dataset.photoId=id;node.dataset.role=role;
  const img=document.createElement('img');img.alt=item.title;img.decoding='async';node.append(img);flowTrack.append(node);
- flowFrames.push({id,item,node,img,center,role,layout,slot,motion});
+ flowFrames.push({id,item,node,img,center,role,layout,slot,motion,passage:flowCaptions.length});
 }
 function flowTitleCue(start,end,key,html,kind,theme,path){flowTitles.push({start,end,key,html,kind,theme,path});}
 function flowCaptionCue(start,end,kicker,body){flowCaptions.push({start,end,kicker,body});}
@@ -277,69 +277,71 @@ const mobileTypeStyles={
  breakthrough:'number', '16-0':'mask', '16-1':'wipe', '16-2':'split',
  'style-long':'travel', '17-0':'outline', '17-1':'rise', '17-2':'film', next:'film'
 };
+// Portrait reading comes first. The image track uses the same narrative cue as
+// the prose, but its own ordered photographic cuts. Never mix neighbouring stories.
 function renderMobileFlow(cue,part,capPart,reading,W,H,upper,lower){
  const margin=W*.055,cw=W-2*margin,available=lower-upper;
  reading.style.width=cw+'px';reading.style.maxWidth='none';reading.style.right='auto';reading.style.bottom='auto';
- const maxH=mobileReadingHeight(reading,W,H,cw);
- const capY=Math.max(upper,Math.min(upper+available*.76,lower-maxH));
+ const maxH=mobileReadingHeight(reading,W,H,cw),style=mobileTypeStyles[cue.key],motion=reduced.matches?1:part;
+ const special=style==='mask'||style==='number';
+ const titleBand=Math.max(60,Math.min(available*.30,W*.34,available-maxH-60));
+ const capY=special?Math.max(upper,lower-maxH):upper+titleBand+8;
  const safeCapY=Math.max(upper,Math.min(capY,lower-reading.offsetHeight));
+ const photoTop=special?upper+Math.min(available*.26,W*.36):Math.min(lower-32,safeCapY+maxH+12),photoBottom=special?safeCapY-9:lower;
  reading.style.left=margin+'px';reading.style.top=safeCapY+'px';reading.style.opacity='1';
- const area=Math.max(1,safeCapY-upper-12),titleBand=Math.min(area*.43,Math.max(98,W*.34));
- const photoTop=upper+titleBand+12,photoBottom=safeCapY-9;
- const style=mobileTypeStyles[cue.key],motion=reduced.matches?1:part;
- flowCanvas.dataset.typeEffect=style;
- flowCanvas.style.setProperty('--photo-top',photoTop+'px');
- flowCanvas.style.setProperty('--photo-bottom',(H-photoBottom)+'px');
- flowCanvas.style.setProperty('--caption-start',safeCapY+'px');
- flowCanvas.style.setProperty('--reading-focus','0');
- flowCanvas.dataset.photoTop=photoTop.toFixed(2);flowCanvas.dataset.photoBottom=photoBottom.toFixed(2);
- const overlay=style==='film'||style==='number'||style==='travel';
- const titleRoom=cue.kind==='mask'?area:overlay?Math.min(area,titleBand+Math.min(68,area*.19)):titleBand-4;
- const tw=cw;
- flowTitle.style.width=tw+'px';flowTitle.style.left='0px';flowTitle.style.top='0px';
- const th=flowTitle.offsetHeight;
- let limit=Math.min(1,titleRoom/Math.max(1,th)),scale=limit,x=margin,y=upper+Math.max(0,(titleBand-th*limit)*.32);
- const enter=ease(clamp(motion/.32)),late=ease(clamp((motion-.30)/.45));
- if(style==='mask'){
-  scale=limit*flowKeyframe([[0,.045],[.18,.26],[.55,.96],[1,1]],motion)[0];
-  x=(W-tw*scale)/2;y=upper+(area-th*scale)*.43;
- }else if(style==='number'){
-  scale=limit*mix(.32,1,enter);x=(W-tw*scale)/2;y=upper+(titleRoom-th*scale)*.34;
- }else if(style==='film'){
-  // Full-width title approaches the image, rather than oscillating up and down.
-  scale=limit*mix(.86,1,enter);x=(W-tw*scale)/2;y=upper+Math.max(0,titleRoom-th*scale)*(.14+.72*late);
- }else if(style==='travel'){
-  // Same title crosses three photo passages, on one continuous, shallow path.
-  scale=limit*.96;x=margin+(cw-tw*scale)*(.12+.76*motion);y=upper+Math.max(0,titleRoom-th*scale)*mix(.1,.78,ease(motion));
- }else{
-  // Lock the title composition once the individual line animation has settled.
-  x=(W-tw*scale)/2;y=upper+Math.max(0,titleBand-th*scale)*.35;
- }
- flowTitle.style.transform='translate3d('+x.toFixed(2)+'px,'+y.toFixed(2)+'px,0) scale('+scale.toFixed(4)+')';
- flowTitle.style.opacity='1';flowCanvas.dataset.titleScale=scale.toFixed(4);
- // Different treatments per chapter: counter-moving lines, vertical rise, wipe and outline.
+ flowCanvas.dataset.typeEffect=style;flowCanvas.dataset.photoTop=photoTop.toFixed(2);flowCanvas.dataset.photoBottom=photoBottom.toFixed(2);
+ flowCanvas.style.setProperty('--photo-top',photoTop+'px');flowCanvas.style.setProperty('--photo-bottom',(H-photoBottom)+'px');flowCanvas.style.setProperty('--caption-start',safeCapY+'px');flowCanvas.style.setProperty('--reading-focus','0');
+ flowTitle.style.width=cw+'px';flowTitle.style.left='0px';flowTitle.style.top='0px';
+ const th=flowTitle.offsetHeight,titleRoom=style==='mask'?Math.max(1,safeCapY-upper-12):titleBand-4,limit=Math.min(1,titleRoom/Math.max(1,th)),enter=ease(clamp(motion/.32));
+ let scale=limit,x=margin,y=upper+Math.max(0,(titleBand-th*limit)*.20);
+ if(style==='mask'){scale=limit*flowKeyframe([[0,.045],[.18,.26],[.55,.96],[1,1]],motion)[0];x=(W-cw*scale)/2;y=upper+(titleRoom-th*scale)*.43;}
+ else if(style==='number'){scale=limit*mix(.32,1,enter);x=(W-cw*scale)/2;y=upper+Math.max(0,titleRoom-th*scale)*.34;}
+ else if(style==='travel'){scale=limit*.96;x=margin+(cw-cw*scale)*ease(motion);y=upper+Math.max(0,titleBand-th*scale)*.24;}
+ else if(style==='film'){scale=limit*mix(.91,1,enter);y=upper+Math.max(0,titleBand-th*scale)*.18;}
+ flowTitle.style.transform='translate3d('+x.toFixed(2)+'px,'+y.toFixed(2)+'px,0) scale('+scale.toFixed(4)+')';flowTitle.style.opacity='1';flowCanvas.dataset.titleScale=scale.toFixed(4);
  const e1=reduced.matches?1:ease(clamp(motion/.22)),e2=reduced.matches?1:ease(clamp((motion-.065)/.25));
- flowCanvas.style.setProperty('--line-one',String(e1));flowCanvas.style.setProperty('--line-two',String(e2));
- flowTitle.style.setProperty('--type-shift','0');
- // Photograph track is physically clipped before narration. For the rare overlay
- // scenes a full-width graduated veil provides contrast, not a text box.
- const titleEnd=y+th*scale,overlap=Math.max(0,titleEnd-photoTop);
- flowCanvas.style.setProperty('--title-shade-end',Math.min(photoBottom,titleEnd+34)+'px');
- flowCanvas.style.setProperty('--title-shade-core',Math.max(photoTop,titleEnd+5)+'px');
- flowCanvas.style.setProperty('--title-shade',overlay&&overlap>0?'1':'0');
+ flowCanvas.style.setProperty('--line-one',String(e1));flowCanvas.style.setProperty('--line-two',String(e2));flowTitle.style.setProperty('--type-shift','0');
+ flowCanvas.style.setProperty('--title-shade','0');
  return {top:photoTop,bottom:photoBottom};
+}
+function renderMobilePhotos(captionIndex,capPart,band,W,H,mask){
+ const group=flowFrames.filter(f=>f.passage===captionIndex),motion=group[0]?.motion||'drift';
+ const pairing=['fan','horizontal','contact','depth'].includes(motion),batch=pairing?2:1,steps=Math.max(1,Math.ceil(group.length/batch));
+ const step=Math.min(steps-1,Math.floor(capPart*steps)),phase=clamp(capPart*steps-step);
+ const chosen=group.slice(step*batch,(step+1)*batch),pad=W*.055,gutter=8,bh=Math.max(1,band.bottom-band.top),bw=W-2*pad;
+ for(const frame of flowFrames){
+  const k=chosen.indexOf(frame),visible=!mask&&k>=0;
+  frame.node.style.visibility=visible?'visible':'hidden';frame.node.dataset.visible=String(visible);
+  if(!visible)continue;
+  if(!frame.img.getAttribute('src'))frame.img.src=frame.item.src;
+  const paired=chosen.length===2,wide=paired?(bw-gutter)*.57:bw;
+  const boxW=paired?(k===0?wide:bw-gutter-wide):bw,boxH=bh*(paired?.84:.98);
+  const x0=paired?pad+(k===0?0:wide+gutter):pad;
+  const y0=band.top+(bh-boxH)*(paired?(k===0?.12:.88):.5);
+  const arrive=reduced.matches?1:ease(clamp(phase/.20)),leave=reduced.matches?0:ease(clamp((phase-.82)/.18)),drift=1-arrive-leave;
+  let x=x0,y=y0,scale=1,angle=0,zoom=1,clip=0;
+  if(motion==='horizontal')x+=W*.11*drift*(k===0?-1:1);
+  else if(motion==='fan'){y+=bh*.11*drift*(k===0?-1:1);angle=(k===0?-2:2)*drift;}
+  else if(motion==='contact'){y+=bh*.08*drift;scale=mix(.92,1,arrive);}
+  else if(motion==='reveal'){clip=(1-arrive)*60;}
+  else if(motion==='zoom'||motion==='depth'||motion==='portrait'){scale=mix(.91,1,arrive);zoom=mix(1,1.10,ease(phase));}
+  else if(motion==='opening'||motion==='feature'||motion==='closing'){scale=mix(.94,1,arrive);zoom=mix(1,1.06,ease(phase));}
+  else y+=bh*.08*drift;
+  frame.node.style.width=boxW+'px';frame.node.style.height=boxH+'px';frame.node.style.left='0px';frame.node.style.transform='translate3d('+x.toFixed(2)+'px,'+y.toFixed(2)+'px,0) scale('+scale.toFixed(4)+') rotate('+angle.toFixed(2)+'deg)';
+  frame.node.style.opacity=String(reduced.matches?1:.50+.50*Math.min(arrive,1-leave));frame.node.style.clipPath=clip?'inset(0 '+clip+'% 0 0)':'none';frame.img.style.transform='scale('+zoom.toFixed(4)+')';frame.img.style.objectFit='contain';
+ }
 }
 function renderIndividual(t,alpha){
  const on=alpha>.001;flowCanvas.style.visibility=on?'visible':'hidden';flowCanvas.style.opacity=String(alpha);flowCanvas.setAttribute('aria-hidden',String(!on));flowCanvas.inert=!on;if(!on)return;
  const W=stage.clientWidth,H=stage.clientHeight,mobile=W<=760,world=clamp(worldAt(t),0,worldAt(flowEnd)-.00001);
  const cue=flowTitles.find(c=>world<c.end)||flowTitles.at(-1),part=clamp((world-cue.start)/(cue.end-cue.start)),captionIndex=flowCaptions.findIndex(c=>world<c.end),cap=flowCaptions[Math.max(0,captionIndex)],capPart=clamp((world-cap.start)/(cap.end-cap.start));
  const theme=flowColors[cue.theme],prior=flowColors[flowTitles[Math.max(0,flowTitles.indexOf(cue)-1)].theme],blend=cue.kind==='mask'?1:ease(clamp(part/.20)),spec=typeDirections[cue.key];
- flowCanvas.style.setProperty('--flow-bg',cue.kind==='mask'?'#000000':color(prior[0],theme[0],blend));flowCanvas.style.setProperty('--flow-accent',theme[1]);flowCanvas.dataset.kind=cue.kind;flowCanvas.dataset.titleKey=cue.key;flowCanvas.style.setProperty('--flow-phase',String(part));stage.style.setProperty('--stage-ink','#f6f1e9');
+ flowCanvas.style.setProperty('--flow-bg',cue.kind==='mask'?'#000000':color(prior[0],theme[0],blend));flowCanvas.style.setProperty('--flow-accent',theme[1]);flowCanvas.dataset.kind=cue.kind;flowCanvas.dataset.titleKey=cue.key;flowCanvas.dataset.passage=String(captionIndex);flowCanvas.style.setProperty('--flow-phase',String(part));stage.style.setProperty('--stage-ink','#f6f1e9');
  for(const frame of flowFrames){
-   const g=flowPhotoPose(frame,world,W,H,mobile),visible=g.visible&&cue.kind!=='mask';
+   const g=flowPhotoPose(frame,world,W,H,mobile),visible=g.visible&&cue.kind!=='mask'&&frame.passage===captionIndex;
    if(g.near&&!frame.img.getAttribute('src'))frame.img.src=frame.item.src;
    frame.node.style.visibility=visible?'visible':'hidden';frame.node.style.left='0px';frame.node.style.width=g.w+'%';frame.node.style.height=(g.h*H)+'px';frame.node.style.transform='translate3d('+g.x.toFixed(2)+'px,'+g.y.toFixed(2)+'px,0) scale('+g.scale.toFixed(4)+') rotate('+g.angle.toFixed(2)+'deg)';frame.node.style.opacity=String(g.opacity);frame.node.style.clipPath=g.clip?'inset(0 '+g.clip+'% 0 0)':'none';frame.img.style.transform='scale('+g.zoom.toFixed(4)+')';frame.img.style.objectFit=g.fit;
-   frame.node.dataset.visible=String(visible);frame.node.dataset.motion=frame.motion;
+   frame.node.dataset.visible=String(visible);frame.node.dataset.motion=frame.motion;frame.node.dataset.passage=String(frame.passage);
  }
  const titleVariant=cue.key+(mobile?'-mobile':'-desktop');if(flowLastTitle!==titleVariant){flowTitle.innerHTML=mobile&&cue.kind!=='mask'&&cue.kind!=='number'?cue.html.split(/<br\s*\/?>/i).map((line,i)=>'<span class="flow-line flow-line-'+(i+1)+'">'+line+'</span>').join(''):cue.html;flowLastTitle=titleVariant;}
  if(flowLastCaption!==captionIndex){flowKicker.textContent=cap.kicker;flowCaption.textContent=cap.body;flowLastCaption=captionIndex;}
@@ -347,7 +349,7 @@ function renderIndividual(t,alpha){
  // Caption is a separate moving object. Keep it legible and inside chrome.
  const reading=q('#flow-reading'),header=q('.header'),rail=q('#chapter-nav'),stageRect=stage.getBoundingClientRect();
  const upper=header.getBoundingClientRect().bottom-stageRect.top+12,lower=rail.getBoundingClientRect().top-stageRect.top-14,gap=12,margin=W*(mobile?.055:.045);
- if(mobile){const band=renderMobileFlow(cue,part,capPart,reading,W,H,upper,lower);for(const frame of flowFrames){const g=flowPhotoPose(frame,world,W,H,true),height=g.h*H,bh=Math.max(1,band.bottom-band.top),center=(g.y+height/2)/H,scale=Math.min(g.scale,bh*.95/Math.max(1,height));const y=band.top+center*bh-height/2;frame.node.style.transform='translate3d('+g.x.toFixed(2)+'px,'+y.toFixed(2)+'px,0) scale('+scale.toFixed(4)+') rotate('+g.angle.toFixed(2)+'deg)';const visible=g.visible&&cue.kind!=='mask'&&band.top<y+height/2+height*scale/2&&band.bottom>y+height/2-height*scale/2;frame.node.style.visibility=visible?'visible':'hidden';frame.node.dataset.visible=String(visible);}flowCanvas.dataset.world=world.toFixed(4);return;}
+ if(mobile){const band=renderMobileFlow(cue,part,capPart,reading,W,H,upper,lower);renderMobilePhotos(captionIndex,capPart,band,W,H,cue.kind==='mask');flowCanvas.dataset.world=world.toFixed(4);return;}
  flowCanvas.style.setProperty('--reading-focus','0');
  const cw=Math.min(W-2*margin,cue.kind==='mask'?W*.56:W*.39);
  reading.style.width=cw+'px';reading.style.maxWidth='none';reading.style.right='auto';reading.style.bottom='auto';

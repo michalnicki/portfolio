@@ -1,7 +1,7 @@
 name: Test and deploy portfolio
 on:
   push:
-    branches: [v4-dual]
+    branches: [v4-dual, v4-individual-direction-preview]
   workflow_dispatch:
 permissions:
   contents: read
@@ -34,7 +34,7 @@ jobs:
           name: viewport-screenshots
           path: qa/
       - name: Save independent V4 preview
-        if: github.ref_name == 'v4-dual'
+        if: github.ref_name == 'v4-dual' || github.ref_name == 'v4-individual-direction-preview'
         uses: actions/upload-artifact@v4
         with:
           name: v4-static-preview
