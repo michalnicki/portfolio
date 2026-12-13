@@ -50,3 +50,6 @@ Three actual reels (information, community, sales) appear together before a sepa
 
 ## V3 storytelling branch
 V2 remains untouched. V3 uses a curated five-reel journey and separate six-image portrait/LCD/fullscreen sets, eight landscape album prints and six landscape fullscreen highlights. All 70 photos and all ten reels remain in the library. Case-study scroll covers goal, edit, creative tests and results; the direct full case contains all seven stages. The introductory film scene restores seven years behind the lens, connecting creative production, design, marketing and technology. No new duplicate source files. Target ~30 viewport heights instead of ~47.5; verify on real devices.
+
+## V3 personal narrative
+New origin scene (actual 2019 boat photo) and reordered journey: personal origin, photography, film, design, marketing, technology, contact. Curated 31 photos from the 42-photo archive plus the origin image, with 26 separate animation selections and 102 library images; preserve native framing. Foreground effects reuse pixels from the displayed photograph only during the reveal, then show its unchanged original. The photography and film narrative is based on Michał's own account; no invented client/location identities. V2 unchanged. Rebalanced scroll timing, and regression tests cover order, real origin image, depth reveal and the complete library.
