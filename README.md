@@ -35,3 +35,6 @@ Print art uses layout zoom instead of scaling a cached 640px compositing layer; 
 
 ## Opel case motion sequence
 Seven stages, including business objective, modular script, actual raw clips, animated illustrative editing timeline, four authentic hook-only video cuts, campaign structure and results. The script's original A1/A2/A3 ordering differs from the exported advertisement filenames; reported metrics follow the Ads Manager creative identifiers. Hook previews are muted, stop at the trimmed hook endpoint, and link to full versions on click. Media is loaded on approach and paused when inactive. The scene uses persistent panels, no inner scroll container. Timeline depiction is an illustrative reconstruction, not a CapCut screen capture.
+
+## Creative dwell and AppSheet demo
+The creative comparison has 2.4× the scroll allocation of a normal case stage, persistent variant names above all four videos, and a user-triggered hook replay. The real AppSheet demo loads only on user click in an app-sized iframe; desktop browser and mobile shortcut links are available as fallbacks. Application access, public sharing and write permissions remain controlled in AppSheet; automated browser tests use a local response fixture and do not verify production data isolation or anonymous access.
