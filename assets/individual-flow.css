@@ -30,3 +30,23 @@
 @media(max-width:760px){.flow-title{font-size:clamp(34px,11vw,70px);letter-spacing:-.06em;line-height:.91}.flow-reading{left:6%;right:6%;bottom:60px;max-width:none}#flow-caption{font-size:clamp(11px,3.65vw,16px);line-height:1.37}.flow-reading .eyebrow{font-size:9px;margin-bottom:5px}.individual-flow[data-kind=long] .flow-title{font-size:clamp(42px,13vw,76px)}.individual-flow[data-kind=kinetic] .flow-title{font-size:clamp(43px,13vw,82px)}.individual-flow[data-kind=outline] .flow-title{font-size:clamp(38px,12vw,70px);-webkit-text-stroke:1px #f4ede2}.individual-flow[data-kind=mask] .flow-title{font-size:clamp(68px,24vw,145px)}.individual-flow[data-kind=number] .flow-title{font-size:clamp(86px,26vw,170px)}.flow-cta{font-size:12px;padding:8px 14px;margin-top:8px}.flow-photo[data-role=support] img{object-fit:cover}.flow-edge-shade{background:linear-gradient(180deg,#0008 0%,transparent 15%,transparent 65%,#0009 85%,#000b)}}
 @media(max-width:760px) and (max-height:690px){.flow-title{font-size:clamp(29px,9.5vw,52px)}.individual-flow[data-kind=long] .flow-title,.individual-flow[data-kind=kinetic] .flow-title{font-size:clamp(34px,11.5vw,57px)}.individual-flow[data-kind=mask] .flow-title{font-size:clamp(66px,22vw,105px)}.individual-flow[data-kind=outline] .flow-title{font-size:clamp(32px,10vw,54px)}#flow-caption{font-size:clamp(11px,3.4vw,14px)}.flow-reading{bottom:58px}}
 @media(prefers-reduced-motion:reduce){.flow-title em{transform:none!important}.flow-title,.flow-photo{will-change:auto}}
+
+/* Distinct filmic choreography. The photo mask URL is absolute, and the source is preloaded. */
+.flow-photo{transform-origin:center;box-shadow:none;will-change:transform,opacity}
+.flow-photo img{transform-origin:center;will-change:transform}
+.flow-title{transform-origin:top left;will-change:transform;font-weight:800;text-wrap:pretty;overflow-wrap:normal;line-height:.96}
+.flow-reading{position:absolute;box-sizing:border-box;padding:12px 15px 13px;border-left:2px solid var(--flow-accent);background:linear-gradient(100deg,#080b11e8,#080b11c0 76%,#080b11a0);border-radius:0 6px 6px 0;backdrop-filter:blur(8px);will-change:top,left;pointer-events:none;color:#f8f4ec}
+.flow-reading .eyebrow{opacity:1;color:var(--flow-accent);font-weight:500;line-height:1.25}
+#flow-caption{font-size:clamp(16px,1.38vw,22px);line-height:1.45;font-weight:500;color:#fff;text-shadow:none;max-width:none}
+.individual-flow[data-kind=mask] .flow-reading{margin:0;text-align:center;border:0;background:none;backdrop-filter:none;padding:8px 10px 0}
+.individual-flow[data-kind=mask] #flow-caption{color:#f5eee4}
+.individual-flow[data-kind=mask] .flow-title{background-color:#b88a5b;background-image:linear-gradient(125deg,#fff3 0%,#fff0 40%,#fff2 100%),var(--flow-mask);background-position:50% 48%;background-blend-mode:screen,normal;filter:brightness(1.28) saturate(1.1);text-shadow:none;line-height:.86}
+.individual-flow[data-kind=mask] .flow-title em{-webkit-text-fill-color:transparent;color:transparent}
+.individual-flow[data-kind=number] .flow-title{font-size:clamp(90px,18vw,290px)}
+.individual-flow[data-kind=outline] .flow-title{color:#ffffff0d;-webkit-text-stroke:1.6px #fff}
+.individual-flow[data-title-key="style-long"] .flow-title{font-size:clamp(48px,8.6vw,134px)}
+.individual-flow[data-title-key="13-1"] .flow-title em{transform:translateX(calc(var(--type-shift)*8vw))}
+.individual-flow[data-title-key="17-1"] .flow-title em{transform:translateY(calc((1 - var(--type-shift))*-10px))}
+@media(max-width:760px){.flow-reading{padding:9px 11px 10px;backdrop-filter:none}.flow-reading .eyebrow{font-size:10px}#flow-caption{font-size:clamp(12px,3.8vw,16px);line-height:1.38}.flow-title{line-height:.94}.individual-flow[data-title-key="style-long"] .flow-title{font-size:clamp(37px,12vw,70px)}.individual-flow[data-kind=mask] .flow-title{font-size:clamp(76px,25vw,145px)}.individual-flow[data-kind=number] .flow-title{font-size:clamp(88px,25vw,155px)}}
+@media(max-width:760px) and (max-height:690px){#flow-caption{font-size:clamp(12px,3.5vw,14px)}.flow-reading{padding:8px 9px}.individual-flow[data-kind=mask] .flow-title{font-size:clamp(64px,23vw,100px)}}
+@media(prefers-reduced-motion:reduce){.flow-photo img{transform:none!important}.flow-reading{will-change:auto}}
