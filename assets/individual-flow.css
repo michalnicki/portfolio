@@ -131,3 +131,26 @@
  .individual-flow[data-kind=mask] .flow-title em{color:transparent!important}
  .individual-flow[data-kind=mask] .flow-reading{text-align:center}
 }
+
+/* Preview: the composition is authored; the type animates within that composition. */
+@media(min-width:761px){
+ .individual-flow .flow-reading{padding:0;border:0;border-radius:0;background:none;backdrop-filter:none;box-shadow:none}
+ .individual-flow .flow-reading .eyebrow{font-size:clamp(10px,1vw,15px);letter-spacing:.13em}
+ .individual-flow #flow-caption{font-size:clamp(16px,1.65vw,25px);line-height:1.45}
+ .individual-flow .flow-title{font-size:clamp(42px,5.9vw,100px);line-height:.96;letter-spacing:-.06em;text-shadow:none;color:#f5eee4;overflow-wrap:normal}
+ .individual-flow[data-kind=outline] .flow-title{color:#f5eee4;-webkit-text-stroke:0}
+ .individual-flow[data-kind=number] .flow-title{font-size:clamp(76px,10.4vw,175px)}
+ .individual-flow[data-kind=mask] .flow-title{font-size:clamp(96px,16vw,240px);color:transparent;line-height:.84}
+ .individual-flow .flow-line{display:block;position:relative;transform-origin:left center}
+ .individual-flow .flow-title em{transform:none!important}
+ .individual-flow[data-type-effect=split] .flow-line-1{translate:calc((var(--line-one,1) - 1)*2vw) 0}
+ .individual-flow[data-type-effect=split] .flow-line-2{translate:calc((1 - var(--line-two,1))*2vw) 0}
+ .individual-flow[data-type-effect=wipe] .flow-line-1{clip-path:inset(0 calc((1 - var(--line-one,1))*90%) 0 0)}
+ .individual-flow[data-type-effect=wipe] .flow-line-2{clip-path:inset(0 0 0 calc((1 - var(--line-two,1))*90%))}
+ .individual-flow[data-type-effect=outline] .flow-line-1{-webkit-text-stroke:calc((1 - var(--line-one,1))*1px) #f5eee4;color:rgba(245,238,228,var(--line-one,1))}
+ .individual-flow[data-type-effect=rotate] .flow-line-2{transform:rotate(calc((1 - var(--line-two,1))*-3deg));transform-origin:left center}
+ .individual-flow .flow-edge-shade{display:none}
+ .individual-flow .flow-photo{box-shadow:none}
+ .individual-flow[data-composition=center] .flow-reading{text-align:center;margin:0}
+}
+@media(min-width:761px) and (prefers-reduced-motion:reduce){.individual-flow .flow-line{transform:none!important;translate:none!important;clip-path:none!important}}

@@ -331,53 +331,80 @@ function renderMobilePhotos(captionIndex,capPart,band,W,H,mask){
   frame.node.style.opacity=String(reduced.matches?1:.50+.50*Math.min(arrive,1-leave));frame.node.style.clipPath=clip?'inset(0 '+clip+'% 0 0)':'none';frame.img.style.transform='scale('+zoom.toFixed(4)+')';frame.img.style.objectFit='contain';
  }
 }
+// Authored compositions, not a collision solver. Each cue has one intentional
+// anchor; lettering evolves inside it and imagery occupies its own field.
+const desktopDirection={
+ origin:['left','grow','single'],
+ '13-0':['right','rotate','triptych'],
+ '13-1':['left','split','diptych'],
+ '13-2':['left','wipe','triptych'],
+ breakthrough:['left','number','single'],
+ '16-0':['center','mask','none'],
+ '16-1':['right','wipe','diptych'],
+ '16-2':['left','rotate','triptych'],
+ 'style-long':['left','grow','single'],
+ '17-0':['left','outline','triptych'],
+ '17-1':['right','split','diptych'],
+ '17-2':['left','grow','single'],
+ next:['left','grow','single']
+};
+function renderDesktopDirection(cue,part,capPart,captionIndex,reading,W,H,upper,lower){
+ const [side,effect,layout]=desktopDirection[cue.key],center=side==='center',right=side==='right',margin=W*.055,available=lower-upper;
+ const group=flowFrames.filter(f=>f.passage===captionIndex),batch=layout==='triptych'?3:layout==='diptych'?2:1,steps=Math.max(1,Math.ceil(group.length/batch)),step=Math.min(steps-1,Math.floor(capPart*steps)),phase=clamp(capPart*steps-step),chosen=group.slice(step*batch,(step+1)*batch);
+ const textW=center?W*.86:W*.39,textX=center?(W-textW)/2:right?W-margin-textW:margin;
+ const imgX=right?margin:W*.50,imgW=right?W*.45:W-margin-imgX;
+ reading.style.width=textW+'px';reading.style.left=textX+'px';reading.style.right='auto';reading.style.bottom='auto';reading.style.maxWidth='none';reading.style.opacity='1';
+ const ch=reading.offsetHeight,captionY=lower-ch-available*.05;
+ reading.style.top=captionY+'px';
+ flowCanvas.dataset.typeEffect=effect;flowCanvas.dataset.composition=side;
+ flowTitle.style.width=textW+'px';flowTitle.style.left='0px';flowTitle.style.top='0px';
+ const th=flowTitle.offsetHeight,room=Math.max(1,captionY-upper-30),fit=Math.min(1,room/Math.max(1,th)),p=reduced.matches?1:part;
+ const enter=ease(clamp(p/.30)),settle=ease(clamp((p-.28)/.42));
+ let s=fit,angle=0;
+ if(effect==='mask'){s=fit*flowKeyframe([[0,.045],[.18,.26],[.55,.96],[1,1]],p)[0];}
+ else if(effect==='number')s=fit*mix(.25,1,enter);
+ else if(effect==='grow')s=fit*mix(.68,1,enter);
+ else if(effect==='rotate'){s=fit*mix(.88,1,enter);angle=-5*(1-enter);}
+ const x=center?(W-textW*s)/2:textX,y=upper+Math.max(0,room-th*s)*.43;
+ flowTitle.style.transform='translate3d('+x.toFixed(2)+'px,'+y.toFixed(2)+'px,0) scale('+s.toFixed(4)+') rotate('+angle.toFixed(2)+'deg)';
+ flowTitle.style.opacity='1';flowCanvas.dataset.titleScale=s.toFixed(4);
+ flowCanvas.style.setProperty('--line-one',String(enter));flowCanvas.style.setProperty('--line-two',String(reduced.matches?1:ease(clamp((p-.07)/.30))));flowTitle.style.setProperty('--type-shift','0');
+ flowCanvas.style.setProperty('--reading-focus','0');
+ // Curated sequences of one hero and supporting frames: the photo field never
+ // covers either text anchor, even when the previous image is leaving.
+ for(const frame of flowFrames){
+  const k=chosen.indexOf(frame),visible=!center&&k>=0;
+  frame.node.style.visibility=visible?'visible':'hidden';frame.node.dataset.visible=String(visible);
+  if(!visible)continue;
+  if(!frame.img.getAttribute('src'))frame.img.src=frame.item.src;
+  const n=chosen.length,gap=12,areaH=available*.90;
+  let fw=imgW,fh=areaH,fx=imgX,fy=upper+available*.05;
+  if(n===2){fw=(imgW-gap)*(.5+(k===0?.08:-.08));fx=k===0?imgX:imgX+(imgW-gap)*.58+gap;fh=areaH*(k===0?.91:.71);fy+=areaH*(k===0?0:.19);}
+  if(n===3){fw=k===0?imgW*.57-gap:imgW*.43;fx=k===0?imgX:imgX+imgW*.57;fh=k===0?areaH:areaH*.48;fy+=k===2?areaH*.52:0;}
+  const incoming=reduced.matches?1:ease(clamp(phase/.20)),outgoing=reduced.matches?0:ease(clamp((phase-.84)/.16)),drift=1-incoming-outgoing;
+  let zoom=1,clip=0,offset=0;
+  if(frame.motion==='horizontal')offset=drift*Math.min(12,gap/2);
+  if(['depth','zoom','portrait','feature','opening','closing'].includes(frame.motion))zoom=mix(1,1.08,ease(phase));
+  if(frame.motion==='reveal')clip=(1-incoming)*45;
+  frame.node.style.width=fw+'px';frame.node.style.height=fh+'px';frame.node.style.left='0px';frame.node.style.transform='translate3d('+fx.toFixed(2)+'px,'+(fy+offset).toFixed(2)+'px,0)';
+  frame.node.style.opacity=String(reduced.matches?1:.75+.25*Math.min(incoming,1-outgoing));frame.node.style.clipPath=clip?'inset(0 '+clip+'% 0 0)':'none';frame.img.style.transform='scale('+zoom.toFixed(4)+')';frame.img.style.objectFit='contain';
+ }
+}
 function renderIndividual(t,alpha){
  const on=alpha>.001;flowCanvas.style.visibility=on?'visible':'hidden';flowCanvas.style.opacity=String(alpha);flowCanvas.setAttribute('aria-hidden',String(!on));flowCanvas.inert=!on;if(!on)return;
  const W=stage.clientWidth,H=stage.clientHeight,mobile=W<=760,world=clamp(worldAt(t),0,worldAt(flowEnd)-.00001);
  const cue=flowTitles.find(c=>world<c.end)||flowTitles.at(-1),part=clamp((world-cue.start)/(cue.end-cue.start)),captionIndex=flowCaptions.findIndex(c=>world<c.end),cap=flowCaptions[Math.max(0,captionIndex)],capPart=clamp((world-cap.start)/(cap.end-cap.start));
- const theme=flowColors[cue.theme],prior=flowColors[flowTitles[Math.max(0,flowTitles.indexOf(cue)-1)].theme],blend=cue.kind==='mask'?1:ease(clamp(part/.20)),spec=typeDirections[cue.key];
+ const theme=flowColors[cue.theme],prior=flowColors[flowTitles[Math.max(0,flowTitles.indexOf(cue)-1)].theme],blend=cue.kind==='mask'?1:ease(clamp(part/.20));
  flowCanvas.style.setProperty('--flow-bg',cue.kind==='mask'?'#000000':color(prior[0],theme[0],blend));flowCanvas.style.setProperty('--flow-accent',theme[1]);flowCanvas.dataset.kind=cue.kind;flowCanvas.dataset.titleKey=cue.key;flowCanvas.dataset.passage=String(captionIndex);flowCanvas.style.setProperty('--flow-phase',String(part));stage.style.setProperty('--stage-ink','#f6f1e9');
- for(const frame of flowFrames){
-   const g=flowPhotoPose(frame,world,W,H,mobile),visible=g.visible&&cue.kind!=='mask'&&frame.passage===captionIndex;
-   if(g.near&&!frame.img.getAttribute('src'))frame.img.src=frame.item.src;
-   frame.node.style.visibility=visible?'visible':'hidden';frame.node.style.left='0px';frame.node.style.width=g.w+'%';frame.node.style.height=(g.h*H)+'px';frame.node.style.transform='translate3d('+g.x.toFixed(2)+'px,'+g.y.toFixed(2)+'px,0) scale('+g.scale.toFixed(4)+') rotate('+g.angle.toFixed(2)+'deg)';frame.node.style.opacity=String(g.opacity);frame.node.style.clipPath=g.clip?'inset(0 '+g.clip+'% 0 0)':'none';frame.img.style.transform='scale('+g.zoom.toFixed(4)+')';frame.img.style.objectFit=g.fit;
-   frame.node.dataset.visible=String(visible);frame.node.dataset.motion=frame.motion;frame.node.dataset.passage=String(frame.passage);
- }
- const titleVariant=cue.key+(mobile?'-mobile':'-desktop');if(flowLastTitle!==titleVariant){flowTitle.innerHTML=mobile&&cue.kind!=='mask'&&cue.kind!=='number'?cue.html.split(/<br\s*\/?>/i).map((line,i)=>'<span class="flow-line flow-line-'+(i+1)+'">'+line+'</span>').join(''):cue.html;flowLastTitle=titleVariant;}
+ for(const frame of flowFrames){frame.node.dataset.passage=String(frame.passage);frame.node.dataset.motion=frame.motion;if(frame.passage===captionIndex&&!frame.img.getAttribute('src'))frame.img.src=frame.item.src;}
+ const titleVariant=cue.key+(mobile?'-mobile':'-desktop');if(flowLastTitle!==titleVariant){flowTitle.innerHTML=cue.kind!=='mask'&&cue.kind!=='number'?cue.html.split(/<br\s*\/?>/i).map((line,i)=>'<span class="flow-line flow-line-'+(i+1)+'">'+line+'</span>').join(''):cue.html;flowLastTitle=titleVariant;}
  if(flowLastCaption!==captionIndex){flowKicker.textContent=cap.kicker;flowCaption.textContent=cap.body;flowLastCaption=captionIndex;}
  flowCta.hidden=cue.key!=='next';
- // Caption is a separate moving object. Keep it legible and inside chrome.
  const reading=q('#flow-reading'),header=q('.header'),rail=q('#chapter-nav'),stageRect=stage.getBoundingClientRect();
- const upper=header.getBoundingClientRect().bottom-stageRect.top+12,lower=rail.getBoundingClientRect().top-stageRect.top-14,gap=12,margin=W*(mobile?.055:.045);
- if(mobile){const band=renderMobileFlow(cue,part,capPart,reading,W,H,upper,lower);renderMobilePhotos(captionIndex,capPart,band,W,H,cue.kind==='mask');flowCanvas.dataset.world=world.toFixed(4);return;}
- flowCanvas.style.setProperty('--reading-focus','0');
- const cw=Math.min(W-2*margin,cue.kind==='mask'?W*.56:W*.39);
- reading.style.width=cw+'px';reading.style.maxWidth='none';reading.style.right='auto';reading.style.bottom='auto';
- const [cx0,cy0,cx1,cy1]=spec.caption,cp=reduced.matches?.5:ease(capPart),ch=reading.offsetHeight;
- let cx=margin+(W-2*margin-cw)*mix(cx0,cx1,cp),cy=upper+Math.max(0,lower-upper-ch)*mix(cy0,cy1,cp);
- if(cue.kind==='mask'||cue.key==='style-long'){cy=lower-ch;cx=cue.kind==='mask'?(W-cw)/2:cx;}
- // Captions enter by their own path, but never disappear or drift under navigation.
- if(!reduced.matches&&cue.kind!=='mask'&&cue.key!=='style-long'){const enter=1-ease(clamp(capPart/.22));cx=clamp(cx+(cx0>.5?1:-1)*enter*W*.09,margin,W-margin-cw);cy=clamp(cy+(cy0>.5?1:-1)*enter*H*.045,upper,lower-ch);}
- reading.style.left=cx+'px';reading.style.top=cy+'px';reading.style.opacity='1';
- // Title can cross the screen, zoom, stop, or leave from a different direction.
- const [ax,ay,z]=flowKeyframe(spec.points,reduced.matches?.56:part);
- const tw=Math.min(W-2*margin,mobile?W*.89:W*spec.width);
- flowTitle.style.width=tw+'px';flowTitle.style.left='0px';flowTitle.style.top='0px';flowTitle.style.setProperty('--type-shift',String(reduced.matches?0:Math.sin(part*Math.PI)));
- let scale=z*spec.size,th=flowTitle.offsetHeight;
- // Keep the text out of the navigation and narration; allow true two-axis compositions.
- scale=Math.min(scale,(W-2*margin)/tw,(lower-upper)/Math.max(1,th));
- let x=margin+(W-2*margin-tw*scale)*ax,y=upper+Math.max(0,lower-upper-th*scale)*ay;
- const capRect={left:cx,right:cx+cw,top:cy,bottom:cy+ch};
- if(flowRectOverlap({left:x,right:x+tw*scale,top:y,bottom:y+th*scale},capRect,gap)){
-   const above=cy-upper-gap,below=lower-(cy+ch)-gap;
-   const useAbove=cue.kind==='mask'||cue.key==='style-long'||above>=below;
-   const room=Math.max(1,useAbove?above:below);
-   scale=Math.min(scale,room/Math.max(1,th));
-   x=margin+(W-2*margin-tw*scale)*ax;
-   y=useAbove?upper+Math.max(0,above-th*scale)*ay:cy+ch+gap+Math.max(0,below-th*scale)*ay;
- }
- flowTitle.style.transform='translate3d('+x.toFixed(2)+'px,'+y.toFixed(2)+'px,0) scale('+scale.toFixed(4)+')';
- flowTitle.style.opacity='1';flowCanvas.dataset.world=world.toFixed(4);flowCanvas.dataset.titleScale=scale.toFixed(4);
+ const upper=header.getBoundingClientRect().bottom-stageRect.top+12,lower=rail.getBoundingClientRect().top-stageRect.top-14;
+ if(mobile){const band=renderMobileFlow(cue,part,capPart,reading,W,H,upper,lower);renderMobilePhotos(captionIndex,capPart,band,W,H,cue.kind==='mask');}
+ else renderDesktopDirection(cue,part,capPart,captionIndex,reading,W,H,upper,lower);
+ flowCanvas.dataset.world=world.toFixed(4);
 }
 function animateResultsHook(p){const s=q('.results-hook'),progress=reduced.matches?1:ease(clamp(p/.57));s.style.setProperty('--hook-progress',String(progress));s.querySelectorAll('[data-hook-value]').forEach((el,i)=>{const a=reduced.matches?1:ease(clamp((p-i*.055)/.45)),num=Number(el.dataset.hookValue);el.textContent=(num*a).toLocaleString('pl-PL',{minimumFractionDigits:i===2?2:0,maximumFractionDigits:i===2?2:0});});}
 function render(){raf=0;const t=timeline(),n=sceneAt(t),raw=clamp((t-starts[n])/timing[n]),next=storyOrder[Math.min(storyOrder.indexOf(n)+1,storyOrder.length-1)],trans=n===next?0:clamp((raw-hold(n))/(1-hold(n))),u=reduced.matches?(trans>.5?1:0):ease(trans),shown=u>=.5?next:n;setActive(shown);stage.style.setProperty('--stage-bg',color(palette[n][0],palette[next][0],u));stage.style.setProperty('--stage-ink',color(palette[n][1],palette[next][1],u));const local=clamp(raw/hold(n));
