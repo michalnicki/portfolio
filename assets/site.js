@@ -168,7 +168,8 @@ const inlineApp=q('#app-inline'),appWindow=q('.app-window'),appLoading=q('.app-l
 function prepareInlineApp(){if(appStarted)return;appStarted=true;appWindow.dataset.state='loading';inlineApp.src=inlineApp.dataset.src;appLoadTimer=setTimeout(()=>{if(appWindow.dataset.state==='loading'){appLoading.querySelector('strong').textContent='AppSheet nadal się ładuje';appLoading.querySelector('p').textContent='Możesz też otworzyć aplikację w osobnej karcie.'}},12000)}
 inlineApp.addEventListener('load',()=>{if(!appStarted)return;clearTimeout(appLoadTimer);appWindow.dataset.state='loaded'});
 function engageApp(on){appWindow.dataset.interactive=String(on);appEngage.hidden=on;appReturn.hidden=!on}
-appEngage.addEventListener('click',()=>engageApp(true));appReturn.addEventListener('click',()=>engageApp(false));document.addEventListener('keydown',e=>{if(e.key==='Escape')engageApp(false)});
+function toggleAppFromControl(on){const y=window.scrollY;engageApp(on);(on?appReturn:appEngage).focus({preventScroll:true});if(Math.abs(window.scrollY-y)>1)window.scrollTo({top:y,behavior:'instant'});schedule()}
+appEngage.addEventListener('click',()=>toggleAppFromControl(true));appReturn.addEventListener('click',()=>toggleAppFromControl(false));document.addEventListener('keydown',e=>{if(e.key==='Escape')engageApp(false)});
 function animateTechnology(p){
 const flow=q('.tech-pipeline'),showcase=q('.tech-showcase'),track=q('.pipeline-track'),wire=q('.pipeline-wire'),nodes=qa('.pipeline-node'),z=reduced.matches?(p>=.62?1:0):ease(clamp((p-.59)/.17)),progress=reduced.matches?1:ease(clamp(p/.56));
 flow.style.opacity=String(1-z);flow.style.visibility=z>.999?'hidden':'visible';flow.inert=z>.5;flow.setAttribute('aria-hidden',String(z>.5));flow.style.transform='translateY('+(-24*z)+'px)';
