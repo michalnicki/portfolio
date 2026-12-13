@@ -270,3 +270,5 @@ dialog{border:0;padding:clamp(18px,4vw,48px);width:min(1200px,calc(100% - 24px))
  .personal-end-copy h2{font-size:clamp(40px,11vw,66px)}
 }
 @media(prefers-reduced-motion:reduce){.story-breakthrough>img,.personal-scene[data-layout="mask"] .personal-copy h2{scale:1}.breakthrough-bottom,.personal-scene[data-layout="kinetic"] .personal-copy h2 em,.personal-scene[data-layout="full-bleed"] .personal-copy h2{translate:none}.personal-scene[data-layout="kinetic"] .personal-copy h2{clip-path:none}.personal-scene[data-layout="kinetic"] .editorial-card{opacity:1;transform:none}}
+
+#dagrasso-post[hidden]{display:none!important}#media iframe.instagram-frame{width:min(100%,540px);height:min(68svh,700px);min-height:220px;max-height:none;aspect-ratio:auto;flex:none;border:0;background:#fff;margin-inline:auto;display:block}
