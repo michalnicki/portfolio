@@ -1,5 +1,5 @@
 # Michał Nicki — portfolio
-Single sticky-stage timeline design preview. Native reversible scroll interpolation; separate visual layers share the same progress value. 10 visual beats / 8 navigation chapters: intro, landscape tablet, reels, print, portrait camera, landscape album, fullscreen photos, performance, process, contact. Only reels has a phone. Local portrait is a full-resolution 954 × 1536 background-removed WebP of the author's supplied image. No duplicate frontend files. Demo assets are marked, noindex retained until final approval. Camera credits shown in the gallery and in the page markup. External embeds load in the library only; original public URL is retained. Browser QA screenshots cover desktop, tablet and phone.
+Single sticky-stage timeline design preview. 12 visual beats / 9 navigation chapters. Separate portrait and landscape full-screen photo sequences; contained device compositions; two user-supplied YouTube embeds; technology chapter; vector camera. Only reels has a phone. Local portrait remains full-resolution. Demo assets marked. No duplicate frontend files. Browser QA tests geometry, gallery navigation and embed source.
 
 ## Mandatory maintenance rules / zasady pracy
 - Edit the existing canonical files in place: index.html, assets/site.css, assets/site.js, tests/browser.cjs and the existing workflow where relevant.
