@@ -23,3 +23,6 @@ Owner-provided Ads Manager export screenshot: 94 reported contacts (90 form cont
 
 ## Album stack choreography
 One visible print per page, independent alternating left/right stacks. A departing print reveals the next print on its own page, never transfers to the opposite page, and exits above the viewport. The flight uses the exact same image URL as the outgoing print. Distinct fullscreen gallery follows via scene crossfade. All seven departures are covered by regression tests.
+
+## Technology and album ending
+Full-viewport vector pipeline first, then independent application showcase within the technology chapter. The scroll-controlled impulse follows Meta Ads → Make → email → team notification → phone contact. AppSheet is not embedded until a safe demo URL and access/write settings are confirmed. The last print on each album page stays visible during the gallery crossfade; earlier prints depart once, revealing their own page's next print.
