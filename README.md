@@ -38,3 +38,6 @@ Seven stages, including business objective, modular script, actual raw clips, an
 
 ## Creative dwell and AppSheet demo
 The creative comparison has 2.4× the scroll allocation of a normal case stage, persistent variant names above all four videos, and a user-triggered hook replay. The real AppSheet demo loads only on user click in an app-sized iframe; desktop browser and mobile shortcut links are available as fallbacks. Application access, public sharing and write permissions remain controlled in AppSheet; automated browser tests use a local response fixture and do not verify production data isolation or anonymous access.
+
+## Live application showcase
+Incomplete agent tools are omitted from public V2 and the library. AppSheet preloads near the end of the case study or on reaching technology, then appears in a full-width application window. Explicit interaction activation protects the page's scroll; a return button restores scroll. The embedded cross-origin application cannot be inspected for internal readiness; iframe load is a navigation signal only. Access and data permissions remain in AppSheet. No production settings modified.
