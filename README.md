@@ -41,3 +41,6 @@ The creative comparison has 2.4× the scroll allocation of a normal case stage, 
 
 ## Live application showcase
 Incomplete agent tools are omitted from public V2 and the library. AppSheet preloads near the end of the case study or on reaching technology, then appears in a full-width application window. Explicit interaction activation protects the page's scroll; a return button restores scroll. The embedded cross-origin application cannot be inspected for internal readiness; iframe load is a navigation signal only. Access and data permissions remain in AppSheet. No production settings modified.
+
+## Expanded portfolio media
+70 unique photos from the supplied source folder, preserving the existing 29 and adding 41 optimized WebP files. Strict portrait and landscape sequences are disjoint; borderline formats appear only in the full library. Eight vertical films use local muted previews and original Drive playback on demand. Tablet order is Ola (Drive), backstage (YouTube), music video (YouTube). Lower-resolution/older exports of the same apparent project are not repeated. The original source files are not changed. AppSheet copy describes the actual reservation workflow; no changes to application permissions or data.
