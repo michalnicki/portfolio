@@ -17,3 +17,6 @@ Main is the approved baseline; this branch is test-only and cannot deploy GitHub
 
 ## First real media batch
 17 owner-supplied photographs, transformed to WebP without cropping, divided by measured original aspect ratio. 2 original portrait-format videos linked to their publicly shared Google Drive previews; local silent 3-second MP4s and posters for scroll preview only. Source originals are not copied into GitHub. Load current preview only while its scene is active; stop it on exit, dialog or hidden tab. Tablet screen uses exact 16:9 and YouTube maxres poster with 16:9 mqdefault fallback. Other demo chapters still need approved content. No sharing permissions changed.
+
+## Campaign results
+Owner-provided Ads Manager export screenshot: 94 reported contacts (90 form contacts and 4 other contacts). Aggregate non-overlapping date intervals, inclusive: 2026-04-02–2026-06-30 (90 days, 36 leads); 2026-07-03–2026-08-18 (47 days, 16 leads); 2026-10-05–2026-11-13 (40 days, 42 leads). Total 177 calendar days within campaign date ranges, not independently verified daily delivery. Chart connects aggregate endpoints, not daily observations. No campaign names or screenshot published. Any AppSheet demo must use a separate copy and synthetic data, with production automations and integrations disconnected; do not expose the live reservation application.
