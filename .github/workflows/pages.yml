@@ -50,6 +50,14 @@ jobs:
           test "$(gh api repos/michalnicki/portfolio/actions/runs/49134970683 --jq .head_sha)" = "7a842487bdece5e4fd0acbd28737f0ddbc0ef1c1"
           gh run watch 49134970683 --repo michalnicki/portfolio --exit-status --interval 5
           test "$(gh api repos/michalnicki/portfolio/actions/runs/49134970683 --jq .conclusion)" = "success"
+      - name: Require successful independent V4 test run
+        timeout-minutes: 8
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(gh api repos/michalnicki/portfolio/actions/runs/49135608407 --jq .head_sha)" = "b6b3e7f327eb15cdd20fda57d23d6050e63180f7"
+          gh run watch 49135608407 --repo michalnicki/portfolio --exit-status --interval 5
+          test "$(gh api repos/michalnicki/portfolio/actions/runs/49135608407 --jq .conclusion)" = "success"
       - uses: actions/configure-pages@v5
         with:
           enablement: true
@@ -72,6 +80,14 @@ jobs:
           test -s /tmp/portfolio-site/v3/index.html
           test -s /tmp/portfolio-site/v3/assets/site.css
           test -s /tmp/portfolio-site/v3/assets/site.js
+          # Publish V4 alongside the immutable V2 and V3 reference builds.
+          git fetch --no-tags --depth=1 origin b6b3e7f327eb15cdd20fda57d23d6050e63180f7
+          mkdir -p /tmp/portfolio-site/v4
+          git archive FETCH_HEAD index.html assets | tar -x -C /tmp/portfolio-site/v4
+          test -s /tmp/portfolio-site/v4/index.html
+          test -s /tmp/portfolio-site/v4/assets/site.css
+          test -s /tmp/portfolio-site/v4/assets/site.js
+
       - uses: actions/upload-pages-artifact@v3
         with:
           path: /tmp/portfolio-site
@@ -149,6 +165,38 @@ jobs:
                           data = response.read()
                       assert hashlib.sha256(data).digest() == hashlib.sha256(pathlib.Path(name).read_bytes()).digest()
                       print('PUBLIC V3 OK', name, flush=True)
+                  except Exception as e:
+                      failed.append((name,str(e)))
+              if not failed:
+                  break
+              if attempt == 5:
+                  raise SystemExit(str(failed))
+              time.sleep(10)
+          PY
+
+  verify-public-v4:
+    needs: deploy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: b6b3e7f327eb15cdd20fda57d23d6050e63180f7
+      - name: Verify published V4 code matches tested source
+        run: |
+          python3 - <<'PY'
+          import hashlib, pathlib, time, urllib.request
+          base = 'https://michalnicki.github.io/portfolio/v4/'
+          files = ['index.html', 'assets/site.css', 'assets/site.js', 'assets/portrait-michal.webp']
+          files += [str(p) for p in pathlib.Path('assets/media').glob('story-*.webp')]
+          for attempt in range(6):
+              failed = []
+              for name in files:
+                  try:
+                      req = urllib.request.Request(base + ('' if name == 'index.html' else name), headers={'Cache-Control':'no-cache','User-Agent':'Portfolio-QA/1.0'})
+                      with urllib.request.urlopen(req, timeout=15) as response:
+                          data = response.read()
+                      assert hashlib.sha256(data).digest() == hashlib.sha256(pathlib.Path(name).read_bytes()).digest()
+                      print('PUBLIC V4 OK', name, flush=True)
                   except Exception as e:
                       failed.append((name,str(e)))
               if not failed:
