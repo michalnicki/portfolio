@@ -14,3 +14,6 @@ When real media is supplied, use distinct portrait and landscape collections wit
 
 ## V2 experiment (v2-immersive)
 Main is the approved baseline; this branch is test-only and cannot deploy GitHub Pages. Mobile choreography introduces copy, then hands the viewport to the art; individual print objects and the phone receive a focus beat, with nonfocused objects fading before the zoom. Existing aspect-ratio rules, galleries, two YouTube sources and original links remain. Organic social, copy/script samples and tool names extend the content plan without inventing results. Only approved materials may replace placeholders. Preview is a CI artifact, not a second production website.
+
+## First real media batch
+17 owner-supplied photographs, transformed to WebP without cropping, divided by measured original aspect ratio. 2 original portrait-format videos linked to their publicly shared Google Drive previews; local silent 3-second MP4s and posters for scroll preview only. Source originals are not copied into GitHub. Load current preview only while its scene is active; stop it on exit, dialog or hidden tab. Tablet screen uses exact 16:9 and YouTube maxres poster with 16:9 mqdefault fallback. Other demo chapters still need approved content. No sharing permissions changed.
