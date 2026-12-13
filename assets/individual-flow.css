@@ -154,3 +154,7 @@
  .individual-flow[data-composition=center] .flow-reading{text-align:center;margin:0}
 }
 @media(min-width:761px) and (prefers-reduced-motion:reduce){.individual-flow .flow-line{transform:none!important;translate:none!important;clip-path:none!important}}
+
+/* Photo-led editorial cut: no cards, no floating blocks. */
+@media(max-width:760px){.individual-flow .flow-reading{padding:0 0 2px}.individual-flow #flow-caption{font-size:clamp(14px,3.8vw,17px);line-height:1.37}.individual-flow .flow-title{font-size:clamp(31px,10.3vw,60px)}.individual-flow[data-kind=mask] .flow-title{font-size:clamp(76px,24vw,145px)}.individual-flow[data-kind=number] .flow-title{font-size:clamp(76px,25vw,155px)}.individual-flow .flow-photo{box-shadow:none}.individual-flow .flow-photo img{object-fit:contain}}
+@media(min-width:761px){.individual-flow[data-composition=poster] .flow-title{font-size:clamp(46px,6.6vw,112px)}.individual-flow[data-composition=poster][data-kind=number] .flow-title{font-size:clamp(92px,13vw,205px)}.individual-flow[data-composition=poster] #flow-caption{max-width:60ch}.individual-flow[data-kind=mask] .flow-title{font-size:clamp(96px,18vw,290px)}}

@@ -282,12 +282,12 @@ const mobileTypeStyles={
 function renderMobileFlow(cue,part,capPart,reading,W,H,upper,lower){
  const margin=W*.055,cw=W-2*margin,available=lower-upper;
  reading.style.width=cw+'px';reading.style.maxWidth='none';reading.style.right='auto';reading.style.bottom='auto';
- const maxH=mobileReadingHeight(reading,W,H,cw),style=mobileTypeStyles[cue.key],motion=reduced.matches?1:part;
+ const style=mobileTypeStyles[cue.key],motion=reduced.matches?1:part;const maxH=reading.offsetHeight;
  const special=style==='mask'||style==='number';
- const titleBand=Math.max(60,Math.min(available*.30,W*.34,available-maxH-60));
- const capY=special?Math.max(upper,lower-maxH):upper+titleBand+8;
+ const titleBand=Math.max(60,Math.min(available*.24,W*.30,available-maxH-72));
+ const capY=Math.max(upper,lower-maxH-4);
  const safeCapY=Math.max(upper,Math.min(capY,lower-reading.offsetHeight));
- const photoTop=special?upper+Math.min(available*.26,W*.36):Math.min(lower-32,safeCapY+maxH+12),photoBottom=special?safeCapY-9:lower;
+ const photoTop=upper+titleBand+8,photoBottom=Math.max(photoTop+1,safeCapY-14);
  reading.style.left=margin+'px';reading.style.top=safeCapY+'px';reading.style.opacity='1';
  flowCanvas.dataset.typeEffect=style;flowCanvas.dataset.photoTop=photoTop.toFixed(2);flowCanvas.dataset.photoBottom=photoBottom.toFixed(2);
  flowCanvas.style.setProperty('--photo-top',photoTop+'px');flowCanvas.style.setProperty('--photo-bottom',(H-photoBottom)+'px');flowCanvas.style.setProperty('--caption-start',safeCapY+'px');flowCanvas.style.setProperty('--reading-focus','0');
@@ -297,8 +297,8 @@ function renderMobileFlow(cue,part,capPart,reading,W,H,upper,lower){
  if(style==='mask'){scale=limit*flowKeyframe([[0,.045],[.18,.26],[.55,.96],[1,1]],motion)[0];x=(W-cw*scale)/2;y=upper+(titleRoom-th*scale)*.43;}
  else if(style==='number'){scale=limit*mix(.32,1,enter);x=(W-cw*scale)/2;y=upper+Math.max(0,titleRoom-th*scale)*.34;}
  else if(style==='travel'){scale=limit*.96;x=margin+(cw-cw*scale)*ease(motion);y=upper+Math.max(0,titleBand-th*scale)*.24;}
- else if(style==='film'){scale=limit*mix(.91,1,enter);y=upper+Math.max(0,titleBand-th*scale)*.18;}
- flowTitle.style.transform='translate3d('+x.toFixed(2)+'px,'+y.toFixed(2)+'px,0) scale('+scale.toFixed(4)+')';flowTitle.style.opacity='1';flowCanvas.dataset.titleScale=scale.toFixed(4);
+ else if(style==='film'){scale=limit*mix(.72,1,enter);y=upper+Math.max(0,titleBand-th*scale)*.18;}
+ const angle=style==='rise'&&!reduced.matches?-3*(1-enter):0;flowTitle.style.transform='translate3d('+x.toFixed(2)+'px,'+y.toFixed(2)+'px,0) scale('+scale.toFixed(4)+') rotate('+angle.toFixed(2)+'deg)';flowTitle.style.opacity='1';flowCanvas.dataset.titleScale=scale.toFixed(4);
  const e1=reduced.matches?1:ease(clamp(motion/.22)),e2=reduced.matches?1:ease(clamp((motion-.065)/.25));
  flowCanvas.style.setProperty('--line-one',String(e1));flowCanvas.style.setProperty('--line-two',String(e2));flowTitle.style.setProperty('--type-shift','0');
  flowCanvas.style.setProperty('--title-shade','0');
@@ -306,18 +306,18 @@ function renderMobileFlow(cue,part,capPart,reading,W,H,upper,lower){
 }
 function renderMobilePhotos(captionIndex,capPart,band,W,H,mask){
  const group=flowFrames.filter(f=>f.passage===captionIndex),motion=group[0]?.motion||'drift';
- const pairing=['fan','horizontal','contact','depth'].includes(motion),batch=pairing?2:1,steps=Math.max(1,Math.ceil(group.length/batch));
- const step=Math.min(steps-1,Math.floor(capPart*steps)),phase=clamp(capPart*steps-step);
- const chosen=group.slice(step*batch,(step+1)*batch),pad=W*.055,gutter=8,bh=Math.max(1,band.bottom-band.top),bw=W-2*pad;
+ const cuts=[];for(let i=0;i<group.length;){const a=group[i],b=group[i+1],pair=['fan','contact','depth'].includes(motion)&&b&&a.item.width<a.item.height&&b.item.width<b.item.height;cuts.push(group.slice(i,i+(pair?2:1)));i+=pair?2:1;}
+ const steps=Math.max(1,cuts.length),step=Math.min(steps-1,Math.floor(capPart*steps)),phase=clamp(capPart*steps-step);
+ const chosen=cuts[step]||[],pad=W*.035,gutter=6,bh=Math.max(1,band.bottom-band.top),bw=W-2*pad;
  for(const frame of flowFrames){
   const k=chosen.indexOf(frame),visible=!mask&&k>=0;
   frame.node.style.visibility=visible?'visible':'hidden';frame.node.dataset.visible=String(visible);
   if(!visible)continue;
   if(!frame.img.getAttribute('src'))frame.img.src=frame.item.src;
-  const paired=chosen.length===2,wide=paired?(bw-gutter)*.57:bw;
-  const boxW=paired?(k===0?wide:bw-gutter-wide):bw,boxH=bh*(paired?.84:.98);
+  const paired=chosen.length===2,wide=paired?(bw-gutter)*.54:bw;
+  const boxW=paired?(k===0?wide:bw-gutter-wide):bw,boxH=bh*(paired?(k===0?.98:.89):1);
   const x0=paired?pad+(k===0?0:wide+gutter):pad;
-  const y0=band.top+(bh-boxH)*(paired?(k===0?.12:.88):.5);
+  const y0=band.top+(bh-boxH)*(paired?(k===0?0:1):.5);
   const arrive=reduced.matches?1:ease(clamp(phase/.20)),leave=reduced.matches?0:ease(clamp((phase-.82)/.18)),drift=1-arrive-leave;
   let x=x0,y=y0,scale=1,angle=0,zoom=1,clip=0;
   if(motion==='horizontal')x+=W*.11*drift*(k===0?-1:1);
@@ -328,44 +328,44 @@ function renderMobilePhotos(captionIndex,capPart,band,W,H,mask){
   else if(motion==='opening'||motion==='feature'||motion==='closing'){scale=mix(.94,1,arrive);zoom=mix(1,1.06,ease(phase));}
   else y+=bh*.08*drift;
   frame.node.style.width=boxW+'px';frame.node.style.height=boxH+'px';frame.node.style.left='0px';frame.node.style.transform='translate3d('+x.toFixed(2)+'px,'+y.toFixed(2)+'px,0) scale('+scale.toFixed(4)+') rotate('+angle.toFixed(2)+'deg)';
-  frame.node.style.opacity=String(reduced.matches?1:.50+.50*Math.min(arrive,1-leave));frame.node.style.clipPath=clip?'inset(0 '+clip+'% 0 0)':'none';frame.img.style.transform='scale('+zoom.toFixed(4)+')';frame.img.style.objectFit='contain';
+  frame.node.style.opacity=String(reduced.matches?1:.78+.22*Math.min(arrive,1-leave));frame.node.style.clipPath=clip?'inset(0 '+clip+'% 0 0)':'none';frame.img.style.transform='scale('+zoom.toFixed(4)+')';frame.img.style.objectFit='contain';
  }
 }
 // Authored compositions, not a collision solver. Each cue has one intentional
 // anchor; lettering evolves inside it and imagery occupies its own field.
 const desktopDirection={
- origin:['left','grow','single'],
+ origin:['poster','grow','single'],
  '13-0':['right','rotate','triptych'],
  '13-1':['left','split','diptych'],
  '13-2':['left','wipe','triptych'],
- breakthrough:['left','number','single'],
+ breakthrough:['poster','number','single'],
  '16-0':['center','mask','none'],
  '16-1':['right','wipe','diptych'],
  '16-2':['left','rotate','triptych'],
- 'style-long':['left','grow','single'],
- '17-0':['left','outline','triptych'],
+ 'style-long':['poster','grow','single'],
+ '17-0':['right','outline','triptych'],
  '17-1':['right','split','diptych'],
  '17-2':['left','grow','single'],
- next:['left','grow','single']
+ next:['poster','grow','single']
 };
 function renderDesktopDirection(cue,part,capPart,captionIndex,reading,W,H,upper,lower){
- const [side,effect,layout]=desktopDirection[cue.key],center=side==='center',right=side==='right',margin=W*.055,available=lower-upper;
+ const [side,effect,layout]=desktopDirection[cue.key],center=side==='center',poster=side==='poster',right=side==='right',margin=W*.045,available=lower-upper;
  const group=flowFrames.filter(f=>f.passage===captionIndex),batch=layout==='triptych'?3:layout==='diptych'?2:1,steps=Math.max(1,Math.ceil(group.length/batch)),step=Math.min(steps-1,Math.floor(capPart*steps)),phase=clamp(capPart*steps-step),chosen=group.slice(step*batch,(step+1)*batch);
- const textW=center?W*.86:W*.39,textX=center?(W-textW)/2:right?W-margin-textW:margin;
- const imgX=right?margin:W*.50,imgW=right?W*.45:W-margin-imgX;
+ const textW=center?W*.90:poster?W*.44:W*.30,textX=center?(W-textW)/2:right?W-margin-textW:margin;
+ const imgX=poster?margin:right?margin:W*.37,imgW=poster?W-2*margin:right?W*.59:W-margin-imgX;
  reading.style.width=textW+'px';reading.style.left=textX+'px';reading.style.right='auto';reading.style.bottom='auto';reading.style.maxWidth='none';reading.style.opacity='1';
- const ch=reading.offsetHeight,captionY=lower-ch-available*.05;
+ const ch=reading.offsetHeight,captionY=lower-ch-available*.025;
  reading.style.top=captionY+'px';
  flowCanvas.dataset.typeEffect=effect;flowCanvas.dataset.composition=side;
  flowTitle.style.width=textW+'px';flowTitle.style.left='0px';flowTitle.style.top='0px';
- const th=flowTitle.offsetHeight,room=Math.max(1,captionY-upper-30),fit=Math.min(1,room/Math.max(1,th)),p=reduced.matches?1:part;
+ const th=flowTitle.offsetHeight,room=Math.max(1,poster?available*.28:captionY-upper-30),fit=Math.min(1,room/Math.max(1,th)),p=reduced.matches?1:part;
  const enter=ease(clamp(p/.30)),settle=ease(clamp((p-.28)/.42));
  let s=fit,angle=0;
  if(effect==='mask'){s=fit*flowKeyframe([[0,.045],[.18,.26],[.55,.96],[1,1]],p)[0];}
  else if(effect==='number')s=fit*mix(.25,1,enter);
  else if(effect==='grow')s=fit*mix(.68,1,enter);
  else if(effect==='rotate'){s=fit*mix(.88,1,enter);angle=-5*(1-enter);}
- const x=center?(W-textW*s)/2:textX,y=upper+Math.max(0,room-th*s)*.43;
+ const x=center?(W-textW*s)/2:textX,y=upper+Math.max(0,room-th*s)*(poster?.12:.43);
  flowTitle.style.transform='translate3d('+x.toFixed(2)+'px,'+y.toFixed(2)+'px,0) scale('+s.toFixed(4)+') rotate('+angle.toFixed(2)+'deg)';
  flowTitle.style.opacity='1';flowCanvas.dataset.titleScale=s.toFixed(4);
  flowCanvas.style.setProperty('--line-one',String(enter));flowCanvas.style.setProperty('--line-two',String(reduced.matches?1:ease(clamp((p-.07)/.30))));flowTitle.style.setProperty('--type-shift','0');
@@ -377,8 +377,8 @@ function renderDesktopDirection(cue,part,capPart,captionIndex,reading,W,H,upper,
   frame.node.style.visibility=visible?'visible':'hidden';frame.node.dataset.visible=String(visible);
   if(!visible)continue;
   if(!frame.img.getAttribute('src'))frame.img.src=frame.item.src;
-  const n=chosen.length,gap=12,areaH=available*.90;
-  let fw=imgW,fh=areaH,fx=imgX,fy=upper+available*.05;
+  const n=chosen.length,gap=10,areaH=poster?Math.max(1,captionY-upper-available*.25-18):available*.96;
+  let fw=imgW,fh=areaH,fx=imgX,fy=poster?upper+available*.25+8:upper+available*.02;
   if(n===2){fw=(imgW-gap)*(.5+(k===0?.08:-.08));fx=k===0?imgX:imgX+(imgW-gap)*.58+gap;fh=areaH*(k===0?.91:.71);fy+=areaH*(k===0?0:.19);}
   if(n===3){fw=k===0?imgW*.57-gap:imgW*.43;fx=k===0?imgX:imgX+imgW*.57;fh=k===0?areaH:areaH*.48;fy+=k===2?areaH*.52:0;}
   const incoming=reduced.matches?1:ease(clamp(phase/.20)),outgoing=reduced.matches?0:ease(clamp((phase-.84)/.16)),drift=1-incoming-outgoing;
