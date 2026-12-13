@@ -93,3 +93,15 @@ dialog{border:0;padding:clamp(18px,4vw,48px);width:min(1200px,calc(100% - 24px))
  .personal-roots .personal-frame{inset:56px 3% 62%}.personal-roots .editorial-rail{inset:36% 4% 39%}.personal-vision .personal-frame{inset:58px 35% 42% 3%}.personal-vision .editorial-rail{inset:61px 3% 43% 61%}.personal-return .personal-frame{inset:61px 28% 48% 6%}.personal-return .editorial-rail{inset:64px 4% 44%}.personal-growth .personal-frame{inset:59px 32% 45% 3%}.personal-growth .editorial-rail{inset:62px 4% 45% 62%}
 }
 @media(prefers-reduced-motion:reduce){.editorial-card{will-change:auto}}
+/* Smaller coherent photo essays: expand two/three supporting images into the space
+   normally occupied by a full five-frame editorial composition. */
+.portrait-full .editorial-rail[data-count="2"] .editorial-card{height:83%;width:23%;top:8%;bottom:auto}
+.portrait-full .editorial-rail[data-count="3"] .editorial-card-3{height:43%;width:23%;left:0;bottom:0}
+@media(max-width:760px){
+ .portrait-full:has(.editorial-rail[data-count="2"]) .full-photo-wrap{inset:64px 7% 42% 5%}
+ .portrait-full .editorial-rail[data-count="2"]{inset:59% 5% 116px}
+ .portrait-full .editorial-rail[data-count="2"] .editorial-card{width:48%;height:100%;top:0;bottom:0}
+ .portrait-full .editorial-rail[data-count="2"] .editorial-card-1{left:0;right:auto}
+ .portrait-full .editorial-rail[data-count="2"] .editorial-card-2{right:0;left:auto}
+ .portrait-full .editorial-rail[data-count="3"] .editorial-card-3{left:12%;width:76%;height:29%}
+}
