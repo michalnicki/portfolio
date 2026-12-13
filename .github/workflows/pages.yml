@@ -1,7 +1,7 @@
 name: Test and deploy portfolio
 on:
   push:
-    branches: [v3-story]
+    branches: [v4-dual]
   workflow_dispatch:
 permissions:
   contents: read
@@ -33,11 +33,11 @@ jobs:
         with:
           name: viewport-screenshots
           path: qa/
-      - name: Save independent V3 preview
-        if: github.ref_name == 'v3-story'
+      - name: Save independent V4 preview
+        if: github.ref_name == 'v4-dual'
         uses: actions/upload-artifact@v4
         with:
-          name: v3-static-preview
+          name: v4-static-preview
           path: |
             index.html
             assets/
