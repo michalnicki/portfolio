@@ -29,3 +29,6 @@ Full-viewport vector pipeline first, then independent application showcase withi
 
 ## Owner-supplied graphics
 Metrohouse billboard (source 6667×3148), three 4:5 social graphics, and the complete 10-page Aurivon B2C brochure. Local optimized WebP, uncropped, ordered booklet pages, full-page reader with navigation and separate zoom link. Source PDF and PNG originals remain on Drive. Social graphics are also discoverable in the social category; they are not described as actual printed flyers. No placeholder art remains in the print composition or organic feed.
+
+## Print sharpness and cover
+Print art uses layout zoom instead of scaling a cached 640px compositing layer; focus translation is converted to zoom-local coordinates. Existing brochure assets are re-rendered from the original PDF at 2.8x (approximately 1670×2360) and the existing billboard asset is replaced at 3600px width. Closed brochure begins with a single front cover. During a page turn the front/back belong to the moving sheet; the next right page is underneath. No new duplicate media files.
