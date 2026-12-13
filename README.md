@@ -32,3 +32,6 @@ Metrohouse billboard (source 6667×3148), three 4:5 social graphics, and the com
 
 ## Print sharpness and cover
 Print art uses layout zoom instead of scaling a cached 640px compositing layer; focus translation is converted to zoom-local coordinates. Existing brochure assets are re-rendered from the original PDF at 2.8x (approximately 1670×2360) and the existing billboard asset is replaced at 3600px width. Closed brochure begins with a single front cover. During a page turn the front/back belong to the moving sheet; the next right page is underneath. No new duplicate media files.
+
+## Opel case motion sequence
+Seven stages, including business objective, modular script, actual raw clips, animated illustrative editing timeline, four authentic hook-only video cuts, campaign structure and results. The script's original A1/A2/A3 ordering differs from the exported advertisement filenames; reported metrics follow the Ads Manager creative identifiers. Hook previews are muted, stop at the trimmed hook endpoint, and link to full versions on click. Media is loaded on approach and paused when inactive. The scene uses persistent panels, no inner scroll container. Timeline depiction is an illustrative reconstruction, not a CapCut screen capture.
