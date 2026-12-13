@@ -39,9 +39,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          test "$(gh api repos/michalnicki/portfolio/actions/runs/49106824261 --jq .head_sha)" = "c964bf4c9f5e1f71497f6bbb12551d089785a110"
-          gh run watch 49106824261 --repo michalnicki/portfolio --exit-status --interval 5
-          test "$(gh api repos/michalnicki/portfolio/actions/runs/49106824261 --jq .conclusion)" = "success"
+          test "$(gh api repos/michalnicki/portfolio/actions/runs/49110627305 --jq .head_sha)" = "39617143bcdb44ac3b0daa046aafb160aaf17fa2"
+          gh run watch 49110627305 --repo michalnicki/portfolio --exit-status --interval 5
+          test "$(gh api repos/michalnicki/portfolio/actions/runs/49110627305 --jq .conclusion)" = "success"
       - uses: actions/configure-pages@v5
         with:
           enablement: true
@@ -51,7 +51,7 @@ jobs:
           cp index.html /tmp/portfolio-site/
           cp -r assets /tmp/portfolio-site/
           # Publish only a V2 commit that passed the independent preview tests.
-          git fetch --no-tags --depth=1 origin c964bf4c9f5e1f71497f6bbb12551d089785a110
+          git fetch --no-tags --depth=1 origin 39617143bcdb44ac3b0daa046aafb160aaf17fa2
           mkdir -p /tmp/portfolio-site/v2
           git archive FETCH_HEAD index.html assets | tar -x -C /tmp/portfolio-site/v2
           test -s /tmp/portfolio-site/v2/index.html
@@ -76,7 +76,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: c964bf4c9f5e1f71497f6bbb12551d089785a110
+          ref: 39617143bcdb44ac3b0daa046aafb160aaf17fa2
       - name: Compare live HTML, CSS, JS and all graphic files to approved source
         run: |
           python3 - <<'PY'
@@ -84,7 +84,8 @@ jobs:
           base = 'https://michalnicki.github.io/portfolio/v2/'
           files = ['index.html', 'assets/site.css', 'assets/site.js', 'assets/portrait-michal.webp']
           files += [str(p) for p in sorted(pathlib.Path('assets/media').glob('*.webp')) if p.name.startswith(('aurivon-b2c-', 'aurivon-zdolnosc', 'beauty-modelki', 'metrohouse-billboard', 'metrohouse-podsumowanie'))]
-          assert len(files) == 18, files
+          files += [str(p) for p in sorted(pathlib.Path('assets/media').glob('opel-*')) if p.suffix in ('.webp', '.mp4')]
+          assert len(files) == 25, files
           for attempt in range(6):
               failures = []
               for name in files:
