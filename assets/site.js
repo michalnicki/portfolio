@@ -256,12 +256,60 @@ function flowPhotoPose(frame,world,W,H,mobile){
 }
 function flowRectOverlap(a,b,gap=12){return a.left<b.right+gap&&a.right>b.left-gap&&a.top<b.bottom+gap&&a.bottom>b.top-gap;}
 let flowLastTitle='',flowLastCaption=-1;
+// Portrait typography uses two reserved reading bands. No collision-driven side switching.
+let mobileFlowMeasure=null;
+function mobileReadingHeight(reading,W,H,cw){
+ const key=[W,H,cw,document.fonts?.status].join('/');
+ if(mobileFlowMeasure?.key===key)return mobileFlowMeasure.height;
+ const oldK=flowKicker.textContent,oldC=flowCaption.textContent,oldHidden=flowCta.hidden;
+ let height=0;
+ for(const cap of flowCaptions){
+  flowKicker.textContent=cap.kicker;flowCaption.textContent=cap.body;flowCta.hidden=cap.kicker!=='KOLEJNY KROK';
+  height=Math.max(height,reading.offsetHeight);
+ }
+ flowKicker.textContent=oldK;flowCaption.textContent=oldC;flowCta.hidden=oldHidden;
+ mobileFlowMeasure={key,height};return height;
+}
+const mobileTypeMotion={
+ origin:[[0,.50,.29,.88],[.40,.50,.37,1],[1,.50,.40,.96]],
+ '13-0':[[0,.50,.40,.88],[.40,.08,.23,1],[1,.50,.40,.96]],
+ '13-1':[[0,.50,.40,.91],[.32,.90,.30,1],[.70,.10,.34,1],[1,.50,.40,.96]],
+ '13-2':[[0,.50,.40,.86],[.48,.50,.53,1.04],[1,.50,.40,.96]],
+ breakthrough:[[0,.50,.40,.32],[.36,.50,.34,1],[1,.50,.40,1]],
+ '16-0':[[0,.50,.40,.045],[.18,.50,.40,.26],[.55,.50,.40,.96],[.85,.50,.40,1],[1,.50,.40,1]],
+ '16-1':[[0,.50,.40,.88],[.45,.90,.27,1],[1,.50,.40,.96]],
+ '16-2':[[0,.50,.40,.84],[.48,.10,.53,1],[1,.50,.40,.96]],
+ 'style-long':[[0,.50,.40,.95],[.34,.10,.23,1],[.66,.90,.52,1.03],[1,.50,.40,.96]],
+ '17-0':[[0,.50,.40,.9],[.50,.50,.20,1.04],[1,.50,.40,.96]],
+ '17-1':[[0,.50,.40,.88],[.40,.10,.36,1.02],[1,.50,.40,.96]],
+ '17-2':[[0,.50,.40,.86],[.42,.90,.46,1],[1,.50,.40,.96]],
+ next:[[0,.50,.40,.90],[.55,.50,.40,1],[1,.50,.40,1]]
+};
+function renderMobileFlow(cue,part,capPart,reading,W,H,upper,lower){
+ const margin=W*.055,cw=W-2*margin;
+ reading.style.width=cw+'px';reading.style.maxWidth='none';reading.style.right='auto';reading.style.bottom='auto';
+ // Reserve the largest caption once per viewport; text replacement cannot cause a layout jump.
+ const maxH=mobileReadingHeight(reading,W,H,cw),available=lower-upper;
+ const capY=Math.max(upper+available*.48,Math.min(upper+available*.65,lower-maxH));
+ const safeCapY=Math.max(upper,Math.min(capY,lower-reading.offsetHeight));
+ reading.style.left=margin+'px';reading.style.top=safeCapY+'px';reading.style.opacity='1';
+ const tw=cw,bandH=Math.max(1,safeCapY-upper-20),[ax,ay,z]=flowKeyframe(mobileTypeMotion[cue.key],reduced.matches?.55:part);
+ flowTitle.style.width=tw+'px';flowTitle.style.left='0px';flowTitle.style.top='0px';
+ const th=flowTitle.offsetHeight,limit=Math.min(1,bandH/Math.max(1,th)),scale=z*limit;
+ const x=margin+(cw-tw*scale)*ax,y=upper+Math.max(0,bandH-th*scale)*ay;
+ flowTitle.style.transform='translate3d('+x.toFixed(2)+'px,'+y.toFixed(2)+'px,0) scale('+scale.toFixed(4)+')';
+ flowTitle.style.setProperty('--type-shift',String(reduced.matches?0:Math.sin(part*Math.PI)));
+ flowTitle.style.opacity='1';
+ // A small lighting cue makes narration foreground, without moving or hiding it.
+ const focus=reduced.matches?0:ease(clamp((capPart-.42)/.25));
+ flowCanvas.style.setProperty('--reading-focus',String(focus));flowCanvas.dataset.titleScale=scale.toFixed(4);
+}
 function renderIndividual(t,alpha){
  const on=alpha>.001;flowCanvas.style.visibility=on?'visible':'hidden';flowCanvas.style.opacity=String(alpha);flowCanvas.setAttribute('aria-hidden',String(!on));flowCanvas.inert=!on;if(!on)return;
  const W=stage.clientWidth,H=stage.clientHeight,mobile=W<=760,world=clamp(worldAt(t),0,worldAt(flowEnd)-.00001);
  const cue=flowTitles.find(c=>world<c.end)||flowTitles.at(-1),part=clamp((world-cue.start)/(cue.end-cue.start)),captionIndex=flowCaptions.findIndex(c=>world<c.end),cap=flowCaptions[Math.max(0,captionIndex)],capPart=clamp((world-cap.start)/(cap.end-cap.start));
  const theme=flowColors[cue.theme],prior=flowColors[flowTitles[Math.max(0,flowTitles.indexOf(cue)-1)].theme],blend=cue.kind==='mask'?1:ease(clamp(part/.20)),spec=typeDirections[cue.key];
- flowCanvas.style.setProperty('--flow-bg',cue.kind==='mask'?'#050505':color(prior[0],theme[0],blend));flowCanvas.style.setProperty('--flow-accent',theme[1]);flowCanvas.dataset.kind=cue.kind;flowCanvas.dataset.titleKey=cue.key;flowCanvas.style.setProperty('--flow-phase',String(part));stage.style.setProperty('--stage-ink','#f6f1e9');
+ flowCanvas.style.setProperty('--flow-bg',cue.kind==='mask'?'#000000':color(prior[0],theme[0],blend));flowCanvas.style.setProperty('--flow-accent',theme[1]);flowCanvas.dataset.kind=cue.kind;flowCanvas.dataset.titleKey=cue.key;flowCanvas.style.setProperty('--flow-phase',String(part));stage.style.setProperty('--stage-ink','#f6f1e9');
  for(const frame of flowFrames){
    const g=flowPhotoPose(frame,world,W,H,mobile),visible=g.visible&&cue.kind!=='mask';
    if(g.near&&!frame.img.getAttribute('src'))frame.img.src=frame.item.src;
@@ -274,7 +322,9 @@ function renderIndividual(t,alpha){
  // Caption is a separate moving object. Keep it legible and inside chrome.
  const reading=q('#flow-reading'),header=q('.header'),rail=q('#chapter-nav'),stageRect=stage.getBoundingClientRect();
  const upper=header.getBoundingClientRect().bottom-stageRect.top+12,lower=rail.getBoundingClientRect().top-stageRect.top-14,gap=12,margin=W*(mobile?.055:.045);
- const cw=Math.min(W-2*margin,mobile?W*.89:cue.kind==='mask'?W*.56:W*.39);
+ if(mobile){renderMobileFlow(cue,part,capPart,reading,W,H,upper,lower);flowCanvas.dataset.world=world.toFixed(4);return;}
+ flowCanvas.style.setProperty('--reading-focus','0');
+ const cw=Math.min(W-2*margin,cue.kind==='mask'?W*.56:W*.39);
  reading.style.width=cw+'px';reading.style.maxWidth='none';reading.style.right='auto';reading.style.bottom='auto';
  const [cx0,cy0,cx1,cy1]=spec.caption,cp=reduced.matches?.5:ease(capPart),ch=reading.offsetHeight;
  let cx=margin+(W-2*margin-cw)*mix(cx0,cx1,cp),cy=upper+Math.max(0,lower-upper-ch)*mix(cy0,cy1,cp);
