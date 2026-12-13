@@ -39,9 +39,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          test "$(gh api repos/michalnicki/portfolio/actions/runs/49119420965 --jq .head_sha)" = "fcddcc432f8143702bdefbeb6e258a0b8a6f50fc"
-          gh run watch 49119420965 --repo michalnicki/portfolio --exit-status --interval 5
-          test "$(gh api repos/michalnicki/portfolio/actions/runs/49119420965 --jq .conclusion)" = "success"
+          test "$(gh api repos/michalnicki/portfolio/actions/runs/49122467717 --jq .head_sha)" = "3602835ece549e635a5843e54cd3c0aa5f7f47f5"
+          gh run watch 49122467717 --repo michalnicki/portfolio --exit-status --interval 5
+          test "$(gh api repos/michalnicki/portfolio/actions/runs/49122467717 --jq .conclusion)" = "success"
       - uses: actions/configure-pages@v5
         with:
           enablement: true
@@ -51,7 +51,7 @@ jobs:
           cp index.html /tmp/portfolio-site/
           cp -r assets /tmp/portfolio-site/
           # Publish only a V2 commit that passed the independent preview tests.
-          git fetch --no-tags --depth=1 origin fcddcc432f8143702bdefbeb6e258a0b8a6f50fc
+          git fetch --no-tags --depth=1 origin 3602835ece549e635a5843e54cd3c0aa5f7f47f5
           mkdir -p /tmp/portfolio-site/v2
           git archive FETCH_HEAD index.html assets | tar -x -C /tmp/portfolio-site/v2
           test -s /tmp/portfolio-site/v2/index.html
@@ -76,7 +76,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: fcddcc432f8143702bdefbeb6e258a0b8a6f50fc
+          ref: 3602835ece549e635a5843e54cd3c0aa5f7f47f5
       - name: Compare live HTML, CSS, JS and all graphic files to approved source
         run: |
           python3 - <<'PY'
@@ -85,7 +85,8 @@ jobs:
           files = ['index.html', 'assets/site.css', 'assets/site.js', 'assets/portrait-michal.webp']
           files += [str(p) for p in sorted(pathlib.Path('assets/media').glob('*.webp')) if p.name.startswith(('aurivon-b2c-', 'aurivon-zdolnosc', 'beauty-modelki', 'metrohouse-billboard', 'metrohouse-podsumowanie'))]
           files += [str(p) for p in sorted(pathlib.Path('assets/media').glob('opel-*')) if p.suffix in ('.webp', '.mp4')]
-          assert len(files) == 27, files
+          files += [str(p) for p in sorted(pathlib.Path('assets/media').glob('*')) if p.name.startswith(('chojnice-info-', 'paulina-sprzedaz-'))]
+          assert len(files) == 31, files
           for attempt in range(6):
               failures = []
               for name in files:
