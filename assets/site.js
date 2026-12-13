@@ -8,7 +8,7 @@ const landscapes=[{src:media.wide,aspect:'landscape'},{src:media.interior,aspect
 const highlights=[landscapes[3],landscapes[0],landscapes[1],landscapes[2]];
 const timing=[1,1.75,1.4,2.1,1.3,2.35,1.8,2.5,1.4,2.2,1.65,.9],starts=[];let total=0;for(const d of timing){starts.push(total);total+=d}
 const chapters=[0,1,2,3,4,4,4,4,5,6,7,8],labels=['INTRO','WIDEO 16:9','SHORT FORM','DESIGN','FOTOGRAFIA','FOTOGRAFIA','FOTOGRAFIA','FOTOGRAFIA','MARKETING','CASE STUDY','TECHNOLOGIA','KONTAKT'];
-const palette=[['#e1e5e3','#203448'],['#111b27','#edf2f4'],['#d7e1e4','#1b3341'],['#e7e3d9','#213d45'],['#c8d1d0','#1a303d'],['#14222e','#f2f4f4'],['#d6dad3','#233b47'],['#14222e','#f2f4f4'],['#dce5e6','#183041'],['#e6e5db','#233b48'],['#101820','#f3f3ef'],['#e2e7e5','#172d3a']];
+const palette=[['#e1e5e3','#203448'],['#111b27','#edf2f4'],['#d7e1e4','#1b3341'],['#e7e3d9','#213d45'],['#c8d1d0','#1a303d'],['#14222e','#f2f4f4'],['#d6dad3','#233b47'],['#14222e','#f2f4f4'],['#dce5e6','#183041'],['#e6e5db','#233b48'],['#dce5e6','#203448'],['#e2e7e5','#172d3a']];
 const steps=[['Scenariusz','Cel, odbiorca i scenariusz dopasowany do formatu.',media.product],['Nagrania','Plan zdjęciowy, kompozycja, światło i dźwięk.',media.wide],['Montaż','Selekcja ujęć, rytm, narracja i color grading.',media.urban],['Kreacja','Dopasowanie materiału do kanału i komunikatu.',media.interior],['Kampania','Konfiguracja emisji, grupa odbiorców i cel.',media.car],['Wyniki','Analiza kosztu, jakości i efektywności działań.',media.wide]];
 const films=['CWLzjTXEm6M','HyZyh1e0Zxk'];
 let raf=0,active=-1,lastCamera=-1,lastReel=-1,lastAlbum=-1,lastPhoto=-1,lastPortrait=-1,lastStep=-1,selectedFilm=0;

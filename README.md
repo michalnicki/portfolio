@@ -8,3 +8,6 @@ Single sticky-stage timeline design preview. 12 visual beats / 9 navigation chap
 - Add new files only for genuinely new functionality or media, not as replacements or duplicates of existing files. Keep production assets minimal; cache invalidation may use query parameters on canonical paths, never duplicate files.
 - Keep phone mockups exclusively in the vertical-video chapter. Preserve the approved project direction unless the owner explicitly requests a change.
 - Run browser tests and verify mobile/desktop layout, interactions, and deployment before claiming a change works. Report unverified visual quality honestly.
+
+## Photo content curation
+When real media is supplied, use distinct portrait and landscape collections with enough varied projects. Avoid repeating a photo across floating previews and fullscreen highlights except the one matching frame needed for the continuous zoom transition. Retain original aspect ratios. Do not treat demo photos as the author's work. Keep the technology chapter in the same light blue-gray/navy visual system; use approved screenshots of the public-facing projects when available.
