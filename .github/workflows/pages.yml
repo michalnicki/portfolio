@@ -42,6 +42,14 @@ jobs:
           test "$(gh api repos/michalnicki/portfolio/actions/runs/49124255758 --jq .head_sha)" = "de831b52a14b77aa7571c0115282168e89e86351"
           gh run watch 49124255758 --repo michalnicki/portfolio --exit-status --interval 5
           test "$(gh api repos/michalnicki/portfolio/actions/runs/49124255758 --jq .conclusion)" = "success"
+      - name: Require successful independent V3 test run
+        timeout-minutes: 8
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(gh api repos/michalnicki/portfolio/actions/runs/49125359923 --jq .head_sha)" = "1ae31fd00cb97fc34ab39a6b13c5bb7af5d75fe2"
+          gh run watch 49125359923 --repo michalnicki/portfolio --exit-status --interval 5
+          test "$(gh api repos/michalnicki/portfolio/actions/runs/49125359923 --jq .conclusion)" = "success"
       - uses: actions/configure-pages@v5
         with:
           enablement: true
@@ -57,6 +65,13 @@ jobs:
           test -s /tmp/portfolio-site/v2/index.html
           test -s /tmp/portfolio-site/v2/assets/site.css
           test -s /tmp/portfolio-site/v2/assets/site.js
+          # Publish V3 independently; keep the approved V2 commit unchanged.
+          git fetch --no-tags --depth=1 origin 1ae31fd00cb97fc34ab39a6b13c5bb7af5d75fe2
+          mkdir -p /tmp/portfolio-site/v3
+          git archive FETCH_HEAD index.html assets | tar -x -C /tmp/portfolio-site/v3
+          test -s /tmp/portfolio-site/v3/index.html
+          test -s /tmp/portfolio-site/v3/assets/site.css
+          test -s /tmp/portfolio-site/v3/assets/site.js
       - uses: actions/upload-pages-artifact@v3
         with:
           path: /tmp/portfolio-site
@@ -107,5 +122,36 @@ jobs:
               print('PUBLIC CHECK attempt', attempt+1, failures, flush=True)
               if attempt == 5:
                   raise SystemExit('Public V2 differs from approved source')
+              time.sleep(10)
+          PY
+
+  verify-public-v3:
+    needs: deploy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 1ae31fd00cb97fc34ab39a6b13c5bb7af5d75fe2
+      - name: Verify published V3 code matches tested source
+        run: |
+          python3 - <<'PY'
+          import hashlib, pathlib, time, urllib.request
+          base = 'https://michalnicki.github.io/portfolio/v3/'
+          files = ['index.html', 'assets/site.css', 'assets/site.js', 'assets/portrait-michal.webp']
+          for attempt in range(6):
+              failed = []
+              for name in files:
+                  try:
+                      req = urllib.request.Request(base + ('' if name == 'index.html' else name), headers={'Cache-Control':'no-cache','User-Agent':'Portfolio-QA/1.0'})
+                      with urllib.request.urlopen(req, timeout=15) as response:
+                          data = response.read()
+                      assert hashlib.sha256(data).digest() == hashlib.sha256(pathlib.Path(name).read_bytes()).digest()
+                      print('PUBLIC V3 OK', name, flush=True)
+                  except Exception as e:
+                      failed.append((name,str(e)))
+              if not failed:
+                  break
+              if attempt == 5:
+                  raise SystemExit(str(failed))
               time.sleep(10)
           PY
