@@ -55,9 +55,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          test "$(gh api repos/michalnicki/portfolio/actions/runs/49151192572 --jq .head_sha)" = "b282ab3dc250cc2ed54a66d68b29f19ac1478fad"
-          gh run watch 49151192572 --repo michalnicki/portfolio --exit-status --interval 5
-          test "$(gh api repos/michalnicki/portfolio/actions/runs/49151192572 --jq .conclusion)" = "success"
+          test "$(gh api repos/michalnicki/portfolio/actions/runs/49151528910 --jq .head_sha)" = "d9fc3bc9cc059526a7162b592ae59ca929ca5015"
+          gh run watch 49151528910 --repo michalnicki/portfolio --exit-status --interval 5
+          test "$(gh api repos/michalnicki/portfolio/actions/runs/49151528910 --jq .conclusion)" = "success"
       - uses: actions/configure-pages@v5
         with:
           enablement: true
@@ -81,7 +81,7 @@ jobs:
           test -s /tmp/portfolio-site/v3/assets/site.css
           test -s /tmp/portfolio-site/v3/assets/site.js
           # Publish V4 alongside the immutable V2 and V3 reference builds.
-          git fetch --no-tags --depth=1 origin b282ab3dc250cc2ed54a66d68b29f19ac1478fad
+          git fetch --no-tags --depth=1 origin d9fc3bc9cc059526a7162b592ae59ca929ca5015
           mkdir -p /tmp/portfolio-site/v4
           git archive FETCH_HEAD index.html assets | tar -x -C /tmp/portfolio-site/v4
           test -s /tmp/portfolio-site/v4/index.html
@@ -180,7 +180,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: b282ab3dc250cc2ed54a66d68b29f19ac1478fad
+          ref: d9fc3bc9cc059526a7162b592ae59ca929ca5015
       - name: Verify published V4 code matches tested source
         run: |
           python3 - <<'PY'
