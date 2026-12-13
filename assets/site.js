@@ -52,7 +52,7 @@ reelVideo.addEventListener('playing',()=>{reelVideo.dataset.ready='true'});reelV
 function animateReels(p){const i=frameIndex(p,reels.length),current=reels[i],rear=q('.rear'),side=q('.side');
 if(i!==lastReel){lastReel=i;assignImage(q('#reel-image'),current.poster);q('#reel-image').alt=current.title;reelVideo.dataset.ready='false';q('#reel-count').textContent=String(i+1).padStart(2,'0')+' / '+String(reels.length).padStart(2,'0');q('#reel-play').setAttribute('aria-label','Otwórz pełną realizację: '+current.title);rear.hidden=reels.length<3;side.hidden=reels.length<2;if(!rear.hidden)assignImage(rear.querySelector('img'),reels[(i+reels.length-1)%reels.length].poster);if(!side.hidden)assignImage(side.querySelector('img'),reels[(i+1)%reels.length].poster)}
 if(active===2&&!reduced.matches&&!q('#library').open&&!document.hidden){if(reelVideo.getAttribute('src')!==current.preview){reelVideo.dataset.ready='false';reelVideo.src=current.preview;reelVideo.play().catch(()=>{reelVideo.dataset.ready='false'})}}else if(reelVideo.hasAttribute('src'))stopReel();
-const m=reduced.matches?0:1,phase=p*reels.length-i,wave=Math.sin(p*Math.PI*2),pulse=Math.sin(Math.PI*clamp(phase));vars(q('.reel-art'),{'phone-y':m*mix(12,-12,p),'phone-r':m*wave*4,'phone-s':mix(1,.88+.1*pulse,m),'rear-x':m*mix(18,0,p),'rear-y':m*mix(48,-45,p),'rear-r':-3-m*wave*3,'rear-s':mix(1,.87+.11*p,m),'side-x':m*mix(-18,0,p),'side-y':m*mix(-45,48,p),'side-r':3+m*wave*3,'side-s':mix(1,.98-.1*p,m)})}
+const m=reduced.matches?0:1,phase=p*reels.length-i,wave=Math.sin(p*Math.PI*2),pulse=Math.sin(Math.PI*clamp(phase));vars(q('.reel-art'),{'phone-y':m*mix(12,-12,p),'phone-r':m*wave*4,'phone-s':mix(1,.88+.1*pulse,m),'rear-x':m*mix(18,78,focusProgress(2,p)),'rear-y':m*mix(48,-45,p),'rear-r':-3-m*wave*3,'rear-s':mix(1,mix(.92,.66,focusProgress(2,p)),m),'side-x':m*mix(-18,-78,focusProgress(2,p)),'side-y':m*mix(-45,48,p),'side-r':3+m*wave*3,'side-s':mix(1,mix(.92,.66,focusProgress(2,p)),m)})}
 const brochurePages=["assets/media/aurivon-b2c-01.webp","assets/media/aurivon-b2c-02.webp","assets/media/aurivon-b2c-03.webp","assets/media/aurivon-b2c-04.webp","assets/media/aurivon-b2c-05.webp","assets/media/aurivon-b2c-06.webp","assets/media/aurivon-b2c-07.webp","assets/media/aurivon-b2c-08.webp","assets/media/aurivon-b2c-09.webp","assets/media/aurivon-b2c-10.webp"];
 const brochureSpreads=[[null,0],[1,2],[3,4],[5,6],[7,8],[9,null]];
 const socialGraphics=[{"id":"metrohouse-podsumowanie","title":"Metrohouse · podsumowanie sprzedaży","src":"assets/media/metrohouse-podsumowanie.webp"},{"id":"aurivon-zdolnosc","title":"Aurivon · zdolność kredytowa","src":"assets/media/aurivon-zdolnosc.webp"},{"id":"beauty-modelki","title":"Beauty · nabór modelek","src":"assets/media/beauty-modelki.webp"}];
@@ -115,6 +115,16 @@ if(mobile){const sr=stage.getBoundingClientRect(),r=copy.getBoundingClientRect()
 s.style.setProperty('--art-height',Math.max(1,vis.clientHeight)+'px');
 const art=vis.querySelector('.fit-art');if(art){const scale=Math.min((vis.clientWidth-12)/Number(art.dataset.width),(vis.clientHeight-12)/Number(art.dataset.height));art.style.setProperty('--mock-scale',String(Math.max(.01,scale)));art.style.setProperty('--focus-x','0');art.style.setProperty('--focus-y','0');}}
 function focusMockup(i,p){
+// Keep the entire reel trio in view during the focus, including the previous and next posters.
+if(i===2){
+const art=q('.reel-art'),vis=art.closest('.visual'),els=[q('.phone'),q('.rear'),q('.side')];
+for(const el of els){el.style.opacity='1';el.style.visibility=el.hidden?'hidden':'visible'}
+const g=reduced.matches?0:focusProgress(2,p);if(!g)return;
+const base=Number(art.style.getPropertyValue('--mock-scale')),ar=art.getBoundingClientRect(),vr=vis.getBoundingClientRect(),rs=els.filter(e=>!e.hidden).map(e=>e.getBoundingClientRect()),l=Math.min(...rs.map(r=>r.left)),r=Math.max(...rs.map(r=>r.right)),t=Math.min(...rs.map(r=>r.top)),b=Math.max(...rs.map(r=>r.bottom)),margin=10;
+const ratio=mix(1,Math.min((vr.width-2*margin)/Math.max(1,r-l),(vr.height-2*margin)/Math.max(1,b-t)),g),cx=(ar.left+ar.right)/2,cy=(ar.top+ar.bottom)/2,hw=(r-l)*ratio/2,hh=(b-t)*ratio/2,tx=(l+r)/2,ty=(t+b)/2;
+const x=clamp(mix(cx+(tx-cx)*ratio,(vr.left+vr.right)/2,g),vr.left+margin+hw,vr.right-margin-hw),y=clamp(mix(cy+(ty-cy)*ratio,(vr.top+vr.bottom)/2,g),vr.top+margin+hh,vr.bottom-margin-hh);
+art.style.setProperty('--mock-scale',String(base*ratio));art.style.setProperty('--focus-x',String(x-(cx+(tx-cx)*ratio)));art.style.setProperty('--focus-y',String(y-(cy+(ty-cy)*ratio)));return;
+}
 const art=q(i===2?'.reel-art':'.print-art'),vis=art.closest('.visual'),items=i===2?['.phone','.rear','.side']:['.billboard','.brochure','.flyer'],k=i===2?0:Math.min(2,Math.floor(clamp(p,0,.99999)*3)),g=!reduced.matches?focusProgress(i,p):0,fade=ease(clamp(g/.36)),zoom=ease(clamp((g-.36)/.64)),target=q(items[k]);
 for(let n=0;n<items.length;n++){const el=q(items[n]);el.style.opacity=String(n===k?1:1-fade);el.style.visibility=n!==k&&fade>.999?'hidden':'visible'}
 if(!zoom)return;
