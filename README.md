@@ -26,3 +26,6 @@ One visible print per page, independent alternating left/right stacks. A departi
 
 ## Technology and album ending
 Full-viewport vector pipeline first, then independent application showcase within the technology chapter. The scroll-controlled impulse follows Meta Ads → Make → email → team notification → phone contact. AppSheet is not embedded until a safe demo URL and access/write settings are confirmed. The last print on each album page stays visible during the gallery crossfade; earlier prints depart once, revealing their own page's next print.
+
+## Owner-supplied graphics
+Metrohouse billboard (source 6667×3148), three 4:5 social graphics, and the complete 10-page Aurivon B2C brochure. Local optimized WebP, uncropped, ordered booklet pages, full-page reader with navigation and separate zoom link. Source PDF and PNG originals remain on Drive. Social graphics are also discoverable in the social category; they are not described as actual printed flyers. No placeholder art remains in the print composition or organic feed.
