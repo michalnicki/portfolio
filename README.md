@@ -1,8 +1,5 @@
 # Michał Nicki — portfolio
-Clean-room design preview. No legacy frontend files.
-The site uses ordinary document flow: a unique composition per chapter, scroll-dependent motion local to that chapter, and a separate library dialog. The only phone is inside #reels. No JS framework.
-Production consists of index.html and assets/. tests/browser.cjs validates four viewport sizes in CI and produces screenshots before deployment.
-Demo imagery is stock or placeholder, not the author's work. Do not remove noindex or use as final recruitment portfolio until real assets, rights, contact details and visual QA are complete. The project list in assets/site.js accepts demo, image, video, youtube, facebook, instagram, embed or link entries. For external content always retain original url; for a generic embed provide verified embedUrl.
+Single sticky-stage timeline design preview. Native reversible scroll interpolation; separate visual layers share the same progress value. 10 visual beats / 8 navigation chapters: intro, cinema, reels, print, portrait camera, landscape album, fullscreen photos, performance, process, contact. Only reels has a phone. Local portrait is a compressed background-removed preview of the author's supplied image. No duplicate frontend files. Demo assets are marked, noindex retained until final approval. Camera/cinema credits shown in the gallery and in the page markup. External embeds load in the library only; original public URL is retained. Browser QA screenshots cover desktop, tablet and phone.
 
 ## Mandatory maintenance rules / zasady pracy
 - Edit the existing canonical files in place: index.html, assets/site.css, assets/site.js, tests/browser.cjs and the existing workflow where relevant.
