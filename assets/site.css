@@ -202,3 +202,71 @@ dialog{border:0;padding:clamp(18px,4vw,48px);width:min(1200px,calc(100% - 24px))
  .personal-scene[data-layout] .editorial-card{transform:translateX(calc((var(--card-reveal,1) - 1)*4px))}
 }
 @media(prefers-reduced-motion:reduce){.personal-scene[data-layout] .personal-frame,.personal-scene[data-layout] .editorial-card,.case-panel .variant-card{translate:none;opacity:1;transform:none}.personal-scene[data-layout="statement"] .personal-frame{opacity:.30}}
+
+/* ART DIRECTION / Individual: distinct effects, not recycled split slides. */
+.story-breakthrough{background:#211610;color:#fff4e5;--accent:#f4a66c}
+.story-breakthrough>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;scale:calc(1 + .015*var(--breakthrough-progress,0));}
+.breakthrough-shade{position:absolute;inset:0;background:linear-gradient(180deg,#100b07b0 0%,transparent 25%,transparent 65%,#100b07d9 100%);pointer-events:none}
+.breakthrough-top{position:absolute;top:12%;left:5%;right:5%;z-index:2}
+.breakthrough-top h2{font-size:clamp(28px,4.3vw,64px);letter-spacing:-.05em;line-height:1}
+.breakthrough-bottom{position:absolute;bottom:10%;left:5%;right:5%;display:flex;align-items:end;gap:24px;z-index:2;translate:0 calc((1 - var(--breakthrough-progress,1))*24px);opacity:calc(.6 + .4*var(--breakthrough-progress,1))}
+.breakthrough-bottom>strong{font:900 clamp(72px,13vw,200px)/.79 'Barlow Condensed',sans-serif;letter-spacing:-.045em;color:#ffddbb;white-space:nowrap}
+.breakthrough-bottom>strong span{color:#f4a66c}
+.breakthrough-bottom h3{margin:0;font-size:clamp(15px,2vw,29px);line-height:1.15}
+.breakthrough-bottom p{max-width:38ch;margin:6px 0 0;font-size:clamp(11px,1.15vw,17px)}
+/* One photographic text mask, on a genuinely black canvas. */
+.personal-scene[data-layout="mask"]{background:#050505;color:#f6f2ec;--accent:#e0c3a6}
+.personal-scene[data-layout="mask"] .personal-matte{background:none}
+.personal-scene[data-layout="mask"] .personal-frame{inset:0;opacity:0;pointer-events:none}
+.personal-scene[data-layout="mask"] .personal-copy{left:5%;right:5%;top:12%;bottom:10%;align-items:center;text-align:center;justify-content:center;gap:clamp(12px,3vh,32px)}
+.personal-scene[data-layout="mask"] .personal-copy h2{width:100%;font-size:clamp(46px,10.6vw,166px);line-height:.91;letter-spacing:-.055em;font-weight:900;color:#eee;scale:calc(.92 + .08*var(--reveal));}
+@supports ((background-clip:text) or (-webkit-background-clip:text)){
+ .personal-scene[data-layout="mask"] .personal-copy h2{background-image:linear-gradient(#ffffff25,#ffffff0a),var(--story-image);background-size:cover;background-position:center;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;}
+ .personal-scene[data-layout="mask"] .personal-copy h2 em{color:inherit;-webkit-text-fill-color:transparent}
+}
+.personal-scene[data-layout="mask"] .personal-copy>p:not(.eyebrow){max-width:52ch;color:#e3ddd5}
+.personal-scene[data-layout="mask"] .personal-meta{max-width:52ch}
+/* Layered kinetic title: different motion for the two lines; not a sideways block. */
+.personal-scene[data-layout="kinetic"] .personal-copy h2{clip-path:inset(0 0 calc((1 - var(--reveal))*100%) 0);translate:0 0;line-height:.90}
+.personal-scene[data-layout="kinetic"] .personal-copy h2 em{display:inline-block;translate:calc((1 - var(--reveal))*-12vw) 0}
+.personal-scene[data-layout="kinetic"] .editorial-card{transform:translateX(calc((var(--card-reveal,1) - 1)*80px)) rotate(calc(var(--editorial-drift)*2deg));opacity:var(--card-reveal,1)}
+/* Vertical editorial typography / one photograph fills the complementary field. */
+.personal-scene[data-layout="vertical-type"] .personal-frame{inset:10% 5% 10% 31%;opacity:1}
+.personal-scene[data-layout="vertical-type"] .personal-copy{left:5%;right:68%;top:10%;bottom:10%;justify-content:center}
+.personal-scene[data-layout="vertical-type"] .personal-copy h2{font-size:clamp(32px,5vw,82px);writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;letter-spacing:-.04em;line-height:.93;max-height:64%}
+.personal-scene[data-layout="vertical-type"] .personal-copy>p:not(.eyebrow){font-size:clamp(11px,1.05vw,16px)}
+.personal-scene[data-layout="vertical-type"] .personal-copy h2 br{display:none}
+.personal-scene[data-layout="vertical-type"] .personal-copy h2 em{display:inline}
+.personal-scene[data-layout="vertical-type"] .personal-meta{max-width:100%;font-size:8px}
+/* Full-width visual, typography floating over the photograph; no unfilled side. */
+.personal-scene[data-layout="full-bleed"] .personal-frame{inset:0;opacity:1;translate:none}
+.personal-scene[data-layout="full-bleed"] .personal-frame .personal-photo{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;object-fit:cover;filter:brightness(.56);transform:none}
+.personal-scene[data-layout="full-bleed"] .personal-copy{left:6%;right:6%;top:auto;bottom:12%;gap:12px}
+.personal-scene[data-layout="full-bleed"] .personal-copy h2{font-size:clamp(48px,9vw,140px);line-height:.88;max-width:18ch;translate:0 calc((1 - var(--reveal))*55px);text-shadow:0 4px 26px #0007}
+.personal-scene[data-layout="full-bleed"] .personal-copy>p:not(.eyebrow){max-width:48ch;text-shadow:0 2px 6px #000}
+.personal-scene[data-layout="full-bleed"] .personal-meta{max-width:48ch}
+/* Five supporting frames use a real asymmetric contact sheet rather than one orphan row. */
+.personal-scene[data-layout] .editorial-rail[data-count="5"]{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}
+.personal-scene[data-layout] .editorial-rail[data-count="5"] .editorial-card:first-child{grid-row:span 2}
+.personal-scene[data-layout="reveal"][data-photo-count="3"] .personal-frame{inset:10% 46% 30% 5%}
+.personal-scene[data-layout="reveal"][data-photo-count="3"] .editorial-rail{inset:10% 5% 30% 57%;grid-template-columns:1fr}
+.personal-scene[data-layout="reveal"][data-photo-count="3"] .personal-copy{left:5%;right:5%;bottom:10%;background:none}
+.personal-end-copy h2{font-size:clamp(44px,9vw,128px)}
+@media(max-width:900px){
+ .breakthrough-top{top:72px;left:6%;right:6%}.breakthrough-top h2{font-size:clamp(25px,7vw,40px)}
+ .breakthrough-bottom{bottom:60px;left:6%;right:6%;gap:9px;display:block}.breakthrough-bottom>strong{font-size:clamp(65px,19vw,108px)}.breakthrough-bottom h3{margin-top:8px}.breakthrough-bottom p{font-size:12px;max-width:38ch}
+ .personal-scene[data-layout="mask"] .personal-copy{inset:70px 6% 65px;gap:16px}.personal-scene[data-layout="mask"] .personal-copy h2{font-size:clamp(43px,11vw,72px);line-height:.95}
+ .personal-scene[data-layout="kinetic"] .personal-copy h2 em{translate:calc((1 - var(--reveal))*-4vw) 0}
+ .personal-scene[data-layout="vertical-type"] .personal-frame{inset:62px 4% 32% 26%}
+ .personal-scene[data-layout="vertical-type"] .personal-copy{inset:auto 5% 58px 5%;display:block}
+ .personal-scene[data-layout="vertical-type"] .personal-copy h2{position:relative;writing-mode:horizontal-tb;transform:none;font-size:clamp(30px,8vw,52px);white-space:normal;max-height:none;margin-bottom:5px}
+ .personal-scene[data-layout="vertical-type"] .personal-copy>p:not(.eyebrow){font-size:clamp(11px,3.4vw,15px)}
+ .personal-scene[data-layout="full-bleed"] .personal-copy{left:6%;right:6%;bottom:60px}
+ .personal-scene[data-layout="full-bleed"] .personal-copy h2{font-size:clamp(35px,10vw,62px)}
+ .personal-scene[data-layout="reveal"][data-photo-count="3"] .personal-frame{inset:62px 46% 39% 5%}
+ .personal-scene[data-layout="reveal"][data-photo-count="3"] .editorial-rail{inset:62px 5% 39% 57%;grid-template-columns:1fr}
+ .personal-scene[data-layout="reveal"][data-photo-count="3"] .personal-copy{left:6%;right:6%;bottom:58px}
+ .personal-scene[data-layout="mosaic"] .editorial-rail[data-count="5"],.personal-scene[data-layout="kinetic"] .editorial-rail[data-count="5"]{inset:67% 5% 55px}
+ .personal-end-copy h2{font-size:clamp(40px,11vw,66px)}
+}
+@media(prefers-reduced-motion:reduce){.story-breakthrough>img,.personal-scene[data-layout="mask"] .personal-copy h2{scale:1}.breakthrough-bottom,.personal-scene[data-layout="kinetic"] .personal-copy h2 em,.personal-scene[data-layout="full-bleed"] .personal-copy h2{translate:none}.personal-scene[data-layout="kinetic"] .personal-copy h2{clip-path:none}.personal-scene[data-layout="kinetic"] .editorial-card{opacity:1;transform:none}}
