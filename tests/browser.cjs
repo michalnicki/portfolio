@@ -44,6 +44,34 @@ for(const [width,height] of [[320,568],[390,844],[1440,900]]){
  await pathPage.close();
  console.log('PASS full forward/reverse chapter sequence '+width+'x'+height);
 }
+// Mobile reverse-scroll regression: sampled real scroll positions, viewport-chrome
+// events and actual viewport size changes, rather than only jumping to scene centers.
+{
+ const phone=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:2,reducedMotion:'no-preference'});
+ await phone.goto('http://127.0.0.1:8080',{waitUntil:'domcontentloaded'});
+ await phone.evaluate(()=>go(7,.85,'auto'));
+ await phone.waitForFunction(()=>scrollGeometry&&timeline()>starts[7]);
+ const start=await phone.evaluate(()=>({y:scrollY,t:timeline(),range:scrollGeometry.range,height:journey.offsetHeight}));
+ for(let i=0;i<20;i++){
+  const y=Math.max(0,start.y-i*37);
+  await phone.evaluate(v=>{window.scrollTo({top:v,behavior:'instant'});visualViewport.dispatchEvent(new Event('resize'));window.dispatchEvent(new Event('resize'))},y);
+  await phone.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+  const q=await phone.evaluate(()=>({y:scrollY,t:timeline(),total,range:scrollGeometry.range,height:journey.offsetHeight,top:stage.getBoundingClientRect().top}));
+  assert.ok(Math.abs(q.y-y)<2&&q.t<=start.t+.01&&Math.abs(q.t-(y/q.range)*q.total)<.05,'reverse scroll stays on requested position '+JSON.stringify(q));
+  assert.equal(q.range,start.range,'viewport chrome event cannot change scroll range');assert.equal(q.height,start.height);assert.ok(Math.abs(q.top)<2,'stage remains pinned');
+ }
+ const before=await phone.evaluate(()=>timeline()/total);
+ await phone.setViewportSize({width:390,height:760});
+ await phone.waitForFunction(()=>scrollGeometry.height===stage.clientHeight);
+ await phone.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+ const after=await phone.evaluate(()=>timeline()/total);
+ assert.ok(Math.abs(before-after)<.002,'genuine resize preserves normalized progress '+before+' / '+after);
+ await phone.setViewportSize({width:390,height:844});
+ await phone.waitForFunction(()=>scrollGeometry.height===stage.clientHeight);
+ await phone.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+ assert.ok(Math.abs(await phone.evaluate(()=>timeline()/total)-before)<.002,'return resize preserves position');
+ await phone.close();console.log('PASS mobile continuous reverse scroll and viewport changes');
+}
 const p=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'no-preference'});await p.goto('http://127.0.0.1:8080',{waitUntil:'domcontentloaded'});for(const [scene,src,dst] of [[4,'#camera-image','#portrait-photo']]){await p.evaluate(i=>go(i,.85,'auto'),scene);await p.waitForFunction(()=>getComputedStyle(document.querySelector('.morph-layer')).visibility==='visible');assert.notEqual(await p.locator(src).evaluate(e=>e.src),await p.locator(dst).evaluate(e=>e.src));assert.equal(await p.locator('#morph-image').evaluate(e=>e.src),await p.locator(dst).evaluate(e=>e.src));assert.equal(await p.locator('.transition-bridge').evaluate(e=>getComputedStyle(e).visibility),'hidden');await p.screenshot({path:'qa/390-morph-'+scene+'.png'})}await p.evaluate(()=>go(6,.02,'auto'));await p.waitForTimeout(100);assert.ok(await p.evaluate(()=>albumSlots.filter(e=>getComputedStyle(e).visibility==='visible').length===2),'one print per page initially');
 for(let i=0;i<await p.evaluate(()=>albumSlots.length-2);i++){const check=await p.evaluate(i=>{setAlbum(albumDeparture(i)-.001);const before=albumSlots.map(e=>e.dataset.top==='true');const start=albumSlots[i].getAttribute('src');setAlbum(albumDeparture(i)+.002);const after=albumSlots.map(e=>e.dataset.top==='true');const f=floats[i];return {before:before[i],after:after[i],next:i+2>=albumSlots.length||after[i+2],same:f.querySelector('img').getAttribute('src')===start,flight:getComputedStyle(f).visibility==='visible',left:after.filter((v,j)=>v&&j%2===0).length,right:after.filter((v,j)=>v&&j%2===1).length}},i);assert.ok(check.before&&!check.after&&check.next&&check.same&&check.flight&&check.left<=1&&check.right<=1,'stack departure '+i+' '+JSON.stringify(check))}
 await p.evaluate(()=>setAlbum(1));assert.equal(await p.locator('.album-print:visible').count(),2);assert.ok(await p.evaluate(()=>albumSlots.slice(-2).every(e=>e.dataset.top==='true')),'last two prints stay until gallery crossfade');assert.equal(await p.locator('.floating-photo:visible').count(),0);
