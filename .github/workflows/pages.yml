@@ -39,9 +39,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          test "$(gh api repos/michalnicki/portfolio/actions/runs/49106539517 --jq .head_sha)" = "d0935e7a7076676c87bcf019c8d5fc46a26efaf9"
-          gh run watch 49106539517 --repo michalnicki/portfolio --exit-status --interval 5
-          test "$(gh api repos/michalnicki/portfolio/actions/runs/49106539517 --jq .conclusion)" = "success"
+          test "$(gh api repos/michalnicki/portfolio/actions/runs/49106824261 --jq .head_sha)" = "c964bf4c9f5e1f71497f6bbb12551d089785a110"
+          gh run watch 49106824261 --repo michalnicki/portfolio --exit-status --interval 5
+          test "$(gh api repos/michalnicki/portfolio/actions/runs/49106824261 --jq .conclusion)" = "success"
       - uses: actions/configure-pages@v5
         with:
           enablement: true
@@ -51,7 +51,7 @@ jobs:
           cp index.html /tmp/portfolio-site/
           cp -r assets /tmp/portfolio-site/
           # Publish only a V2 commit that passed the independent preview tests.
-          git fetch --no-tags --depth=1 origin d0935e7a7076676c87bcf019c8d5fc46a26efaf9
+          git fetch --no-tags --depth=1 origin c964bf4c9f5e1f71497f6bbb12551d089785a110
           mkdir -p /tmp/portfolio-site/v2
           git archive FETCH_HEAD index.html assets | tar -x -C /tmp/portfolio-site/v2
           test -s /tmp/portfolio-site/v2/index.html
@@ -76,7 +76,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: d0935e7a7076676c87bcf019c8d5fc46a26efaf9
+          ref: c964bf4c9f5e1f71497f6bbb12551d089785a110
       - name: Compare live HTML, CSS, JS and all graphic files to approved source
         run: |
           python3 - <<'PY'
