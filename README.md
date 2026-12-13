@@ -44,3 +44,6 @@ Incomplete agent tools are omitted from public V2 and the library. AppSheet prel
 
 ## Expanded portfolio media
 70 unique photos from the supplied source folder, preserving the existing 29 and adding 41 optimized WebP files. Strict portrait and landscape sequences are disjoint; borderline formats appear only in the full library. Eight vertical films use local muted previews and original Drive playback on demand. Tablet order is Ola (Drive), backstage (YouTube), music video (YouTube). Lower-resolution/older exports of the same apparent project are not repeated. The original source files are not changed. AppSheet copy describes the actual reservation workflow; no changes to application permissions or data.
+
+## Metrohouse social case
+Three actual reels (information, community, sales) appear together before a separate animated Facebook results scene. Aggregate results are explicitly scoped to the entire profile, 2026-03-16 through 2026-12-13, not the three sample reels. Organic and paid views are separate; growth rates are Meta's comparisons. The dossier uses the same metrics. New preview videos load only when needed.
