@@ -47,3 +47,6 @@ Incomplete agent tools are omitted from public V2 and the library. AppSheet prel
 
 ## Metrohouse social case
 Three actual reels (information, community, sales) appear together before a separate animated Facebook results scene. Aggregate results are explicitly scoped to the entire profile, 2026-03-16 through 2026-12-13, not the three sample reels. Organic and paid views are separate; growth rates are Meta's comparisons. The dossier uses the same metrics. New preview videos load only when needed.
+
+## V3 storytelling branch
+V2 remains untouched. V3 uses a curated five-reel journey and separate six-image portrait/LCD/fullscreen sets, eight landscape album prints and six landscape fullscreen highlights. All 70 photos and all ten reels remain in the library. Case-study scroll covers goal, edit, creative tests and results; the direct full case contains all seven stages. The introductory film scene restores seven years behind the lens, connecting creative production, design, marketing and technology. No new duplicate source files. Target ~30 viewport heights instead of ~47.5; verify on real devices.

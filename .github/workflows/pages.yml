@@ -1,7 +1,7 @@
 name: Test and deploy portfolio
 on:
   push:
-    branches: [main, v2-immersive]
+    branches: [v3-story]
   workflow_dispatch:
 permissions:
   contents: read
@@ -33,11 +33,11 @@ jobs:
         with:
           name: viewport-screenshots
           path: qa/
-      - name: Save independent V2 preview
-        if: github.ref_name == 'v2-immersive'
+      - name: Save independent V3 preview
+        if: github.ref_name == 'v3-story'
         uses: actions/upload-artifact@v4
         with:
-          name: v2-static-preview
+          name: v3-static-preview
           path: |
             index.html
             assets/
