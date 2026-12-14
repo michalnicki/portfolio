@@ -29,6 +29,7 @@ jobs:
             sudo apt-get install -y --no-install-recommends ffmpeg
           fi
           bash scripts/prepare-mysliborz.sh
+          bash scripts/prepare-story-portrait.sh
       - name: Test four viewport sizes
         run: |
           mkdir -p qa
@@ -47,6 +48,14 @@ jobs:
           path: |
             assets/media/mysliborz-preview-62.mp4
             assets/media/mysliborz-poster-62.webp
+      - name: Save tested high-resolution portrait variants
+        uses: actions/upload-artifact@v4
+        with:
+          name: story-portrait-media
+          path: |
+            assets/media/story-portrait-8115.webp
+            assets/media/story-portrait-8115-mobile.webp
+            assets/media/story-portrait-8115-4k.webp
       - name: Save independent V4 preview
         if: github.ref_name == 'v4-dual'
         uses: actions/upload-artifact@v4
