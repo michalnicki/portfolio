@@ -22,6 +22,8 @@ jobs:
         run: |
           npm install --no-save playwright
           npx playwright install --with-deps chromium
+      - name: Prepare exact Myślibórz excerpt from verified source
+        run: bash scripts/prepare-mysliborz.sh
       - name: Test four viewport sizes
         run: |
           mkdir -p qa
@@ -33,6 +35,14 @@ jobs:
         with:
           name: viewport-screenshots
           path: qa/
+      - name: Save verified Myślibórz media
+        uses: actions/upload-artifact@v4
+        with:
+          name: mysliborz-62-media
+          path: |
+            assets/media/mysliborz-from-62.mp4
+            assets/media/mysliborz-preview-62.mp4
+            assets/media/mysliborz-poster-62.webp
       - name: Save independent V4 preview
         if: github.ref_name == 'v4-dual'
         uses: actions/upload-artifact@v4
