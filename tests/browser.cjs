@@ -83,6 +83,13 @@ for(const [width,height] of [[320,568],[390,844],[1536,760],[1920,1080]]){
  await p.evaluate(()=>go(15,.85,'auto'));await p.waitForTimeout(100);
  assert.ok(await p.evaluate(()=>flowCanvas.dataset.chapter==='commission'&&storyRail.hidden&&commissionPhotos.every(img=>Number(img.parentElement.style.opacity)>.99)),'first commissions reveal without restoring filmstrip');
  assert.ok(await p.evaluate(()=>{const a=q('.commission-text').getBoundingClientRect(),b=q('.commission-gallery').getBoundingClientRect(),r=q('.story-inner').getBoundingClientRect();return (a.right<=b.left+1||a.bottom<=b.top+1)&&b.bottom<=r.bottom+1}));
+ assert.ok(await p.evaluate(async()=>{
+  await Promise.all(commissionPhotos.map(img=>img.decode()));
+  const hero=commissionPhotos[0],r=hero.getBoundingClientRect(),figure=hero.parentElement.getBoundingClientRect(),caption=hero.parentElement.querySelector('figcaption').getBoundingClientRect();
+  const others=commissionPhotos.slice(1).map(img=>img.parentElement.getBoundingClientRect()),gallery=q('.commission-gallery').getBoundingClientRect();
+  const scale=Math.min(r.width/hero.naturalWidth,r.height/hero.naturalHeight),paintedHeight=hero.naturalHeight*scale;
+  return figure.width>=Math.max(...others.map(b=>b.width))*1.55&&getComputedStyle(hero).objectFit==='contain'&&r.left>=gallery.left-1&&r.right<=gallery.right+1&&r.top>=gallery.top-1&&caption.bottom<=gallery.bottom+1&&caption.top-(r.top+(r.height+paintedHeight)/2)<=12;
+ }),'first commission has a dominant uncropped hero and adjacent caption');
  await p.screenshot({path:'qa/'+width+'-commissions.png'});
  await p.evaluate(()=>go(19,.24,'auto'));await p.waitForTimeout(100);
  await p.locator('#travel-0-0').evaluate(e=>e.decode());
