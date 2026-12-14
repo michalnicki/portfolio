@@ -543,3 +543,14 @@
 .story-ending-contact:hover{background:#e2bb90;color:#181412}
 .story-ending-contact:focus-visible{outline:2px solid #fff;outline-offset:5px}
 @media(max-aspect-ratio:1/1){.story-ending{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;align-content:center;gap:clamp(12px,2.4cqh,24px);padding:clamp(18px,5cqw,40px);text-align:left}.story-ending-portrait{grid-column:1;grid-row:1;height:100%;max-height:47cqh;align-self:end;justify-self:center;width:min(78cqw,49cqh)}.story-ending-content{grid-column:1;grid-row:2;align-self:start}.story-ending h2{font-size:min(9.4cqw,7.8cqh,74px)}.story-ending-kicker{font-size:clamp(10px,2.5cqw,14px);margin-bottom:10px}.story-ending-contact{margin-top:clamp(14px,2.7cqh,26px)}.story-ending::before{background:linear-gradient(0deg,#181412f5 0%,#181412cc 48%,#18141236 100%)}}
+
+/* Stacked, sliced display typography. One semantic heading, four visual echoes. */
+.professional-type-stack{--type-size:min(14.1cqw,20cqh,230px);--type-spread:1;position:relative;display:grid;place-items:center;isolation:isolate;width:max-content;max-width:94cqw;padding:0;line-height:.85}
+.professional-title .professional-type-stack h2,.professional-title .professional-type-echo{font:900 var(--type-size)/.85 'Barlow Condensed',sans-serif;letter-spacing:-.045em;white-space:nowrap;margin:0}
+.professional-title .professional-type-stack h2{position:relative;z-index:3;color:#e8e9df;background:#253d36}
+.professional-title .professional-type-echo{position:absolute;inset:0;display:grid;place-items:center;color:#e8e9df;pointer-events:none;opacity:var(--type-spread);z-index:1}
+.professional-title .echo-top-far{transform:translateY(calc(-.52em * var(--type-spread))) scaleX(.81);clip-path:inset(0 0 78% 0)}
+.professional-title .echo-top-near{transform:translateY(calc(-.25em * var(--type-spread))) scaleX(.91);clip-path:inset(0 0 78% 0)}
+.professional-title .echo-bottom-near{transform:translateY(calc(.25em * var(--type-spread))) scaleX(.91);clip-path:inset(78% 0 0 0)}
+.professional-title .echo-bottom-far{transform:translateY(calc(.52em * var(--type-spread))) scaleX(.81);clip-path:inset(78% 0 0 0)}
+@media(max-width:760px){.professional-type-stack{--type-size:min(15.7cqw,15cqh,130px)}}

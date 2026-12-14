@@ -319,6 +319,7 @@ function renderProfessional(p,staticMotion){
  professionalLayer.dataset.panel=String(index);
  professionalTitle.style.opacity=String(opening);professionalTitle.style.visibility=opening>.001?'visible':'hidden';
  professionalTitle.style.transform='none';
+ professionalTitle.querySelector('.professional-type-stack').style.setProperty('--type-spread',String(staticMotion?1:ease(clamp(u/.025))));
  professionalWall.style.opacity=String(videoOn?0:1-finale);professionalWall.style.visibility=videoOn||finale>=.999?'hidden':'visible';
  professionalPanels.forEach((panel,g)=>{
   if(Math.abs(g-index)<=2)loadProfessional(panel);
