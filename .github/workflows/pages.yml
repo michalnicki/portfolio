@@ -55,9 +55,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          test "$(gh api repos/michalnicki/portfolio/actions/runs/49382515287 --jq .head_sha)" = "33b032cdd65565217e3cdea3b442eb738b5728af"
-          gh run watch 49382515287 --repo michalnicki/portfolio --exit-status --interval 5
-          test "$(gh api repos/michalnicki/portfolio/actions/runs/49382515287 --jq .conclusion)" = "success"
+          test "$(gh api repos/michalnicki/portfolio/actions/runs/49383348774 --jq .head_sha)" = "0348bb8e5d0c356953b07f75f16053d2787daf39"
+          gh run watch 49383348774 --repo michalnicki/portfolio --exit-status --interval 5
+          test "$(gh api repos/michalnicki/portfolio/actions/runs/49383348774 --jq .conclusion)" = "success"
       - uses: actions/configure-pages@v5
         with:
           enablement: true
@@ -81,11 +81,10 @@ jobs:
           test -s /tmp/portfolio-site/v3/assets/site.css
           test -s /tmp/portfolio-site/v3/assets/site.js
           # Publish V4 alongside the immutable V2 and V3 reference builds.
-          git fetch --no-tags --depth=1 origin 33b032cdd65565217e3cdea3b442eb738b5728af
+          git fetch --no-tags --depth=1 origin 0348bb8e5d0c356953b07f75f16053d2787daf39
           mkdir -p /tmp/portfolio-site/v4
           git archive FETCH_HEAD index.html assets | tar -x -C /tmp/portfolio-site/v4
           test -s /tmp/portfolio-site/v4/index.html
-          test -s /tmp/portfolio-site/v4/assets/media/story-ending-portrait.webp
           test -s /tmp/portfolio-site/v4/assets/site.css
           test -s /tmp/portfolio-site/v4/assets/site.js
 
@@ -95,9 +94,10 @@ jobs:
           name: v4-static-preview
           path: /tmp/portfolio-site/v4
           github-token: ${{ github.token }}
-          run-id: 49382515287
+          run-id: 49383348774
       - name: Require all tested V4 media
         run: |
+          test -s /tmp/portfolio-site/v4/assets/media/story-ending-portrait.webp
           test -s /tmp/portfolio-site/v4/index.html
           test -s /tmp/portfolio-site/v4/assets/media/mysliborz-preview-62.mp4
           test -s /tmp/portfolio-site/v4/assets/media/mysliborz-poster-62.webp
@@ -206,13 +206,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 33b032cdd65565217e3cdea3b442eb738b5728af
+          ref: 0348bb8e5d0c356953b07f75f16053d2787daf39
       - uses: actions/download-artifact@v4
         with:
           name: v4-static-preview
           path: .
           github-token: ${{ github.token }}
-          run-id: 49382515287
+          run-id: 49383348774
       - name: Verify published V4 code matches tested source
         run: |
           python3 - <<'PY'
