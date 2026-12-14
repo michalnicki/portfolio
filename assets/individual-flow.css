@@ -270,3 +270,30 @@
 }
 @media(min-width:761px){.meet-photo{left:calc(36% + min(4.5cqw,76px) + .65cqw)}}
 @media(prefers-reduced-motion:reduce){.meet-title .meet-neon::after{animation:none;opacity:1}}
+
+/* Four smoothly rising and falling ignition pulses; settle permanently on. */
+.meet-title .meet-neon::after{animation:meet-neon-core 2.45s linear both;text-shadow:none}
+@keyframes meet-neon-core{
+ 0%,10%{opacity:0;text-shadow:none}
+ 15%{opacity:1;text-shadow:none} 20%{opacity:0;text-shadow:none}
+ 26%{opacity:1;text-shadow:none} 31%{opacity:0;text-shadow:none}
+ 40%{opacity:1;text-shadow:none} 46%{opacity:0;text-shadow:none}
+ 53%{opacity:1;text-shadow:none} 59%{opacity:0;text-shadow:none}
+ 71%{opacity:1;text-shadow:0 0 5px #fff3}
+ 100%{opacity:1;text-shadow:0 0 10px #fff7,0 0 24px #f2a36090}
+}
+@media(prefers-reduced-motion:reduce){.meet-title .meet-neon::after{animation:none;opacity:1;text-shadow:0 0 10px #fff7}}
+/* Chapter 05: a calm editorial photo spread after the viral peak. */
+.commission-composition{position:absolute;inset:0;z-index:9;background:#261d19;color:#f5eee4;display:grid;grid-template-columns:37% minmax(0,1fr);gap:4%;padding:3% 5%;align-items:center}
+.commission-text{min-width:0}
+.commission-kicker{font:600 clamp(10px,1vw,15px)/1.3 var(--mono);letter-spacing:.13em;color:#e4b78d;margin:0 0 1.5em}
+.commission-text h2{margin:0;font-size:min(5.2vw,10cqh,98px);font-weight:800;line-height:.98;letter-spacing:-.06em;opacity:var(--commission-title,0);transform:translateX(calc(-20px*(1 - var(--commission-title,0))))}
+.commission-text em{font-style:normal;color:#e4b78d}
+.commission-copy{font-size:clamp(14px,1.15vw,20px);line-height:1.45;margin:1.7em 0 0;max-width:37ch;opacity:var(--commission-copy,0)}
+.commission-gallery{height:100%;min-height:0;display:grid;grid-template-columns:1.13fr 1fr 1fr;grid-template-rows:1fr 1fr;gap:clamp(6px,1.2cqh,14px)}
+.commission-gallery figure{position:relative;min-width:0;min-height:0;margin:0;display:grid;place-items:center;overflow:hidden}
+.commission-gallery figure:first-child{grid-row:span 2;grid-template-rows:minmax(0,1fr) auto;gap:7px}
+.commission-gallery img{width:100%;height:100%;min-height:0;object-fit:contain;display:block}
+.commission-gallery figcaption{font:500 clamp(8px,.8vw,11px)/1.3 var(--mono);letter-spacing:.1em;color:#e4b78d}
+@media(max-width:760px){.commission-composition{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);gap:3%;padding:4% 5%}.commission-kicker{font-size:10px;margin-bottom:8px}.commission-text h2{font-size:min(9vw,7.8cqh,62px)}.commission-copy{font-size:clamp(13px,3.5vw,17px);margin:10px 0 0}.commission-gallery{grid-template-columns:1.15fr 1fr 1fr;gap:6px}.commission-gallery figcaption{font-size:8px}}
+@media(max-height:650px) and (min-width:761px){.commission-text h2{font-size:min(5vw,9cqh,76px)}.commission-copy{font-size:14px}}
