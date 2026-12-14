@@ -315,3 +315,11 @@
 .travel-main figure,.travel-detail figure{position:absolute;inset:0;margin:0;display:grid;place-items:center;overflow:hidden}
 .travel-main img,.travel-detail img{display:block;width:100%;height:100%;min-height:0;object-fit:contain}
 @media(max-width:760px){.travel-composition{grid-template-columns:1.3fr 1fr;grid-template-rows:auto minmax(0,1fr);gap:3% 3%;padding:5%}.travel-text{grid-column:span 2}.travel-kicker{margin:0 0 8px;font-size:10px}.travel-text h2{font-size:min(10vw,8.5cqh,65px)}#travel-copy{font-size:clamp(13px,3.5vw,17px);margin:10px 0}.travel-main,.travel-detail{height:100%;margin:0}.travel-detail{height:82%;align-self:end}}
+
+/* Opening portrait: no competing thumbnail. Preserve the full original frame. */
+.travel-composition[data-beat="0"]{grid-template-columns:37% minmax(0,1fr) 22%}
+.travel-composition[data-beat="0"] .travel-main{grid-column:2/4}
+.travel-composition[data-beat="0"] .travel-detail{display:none}
+.travel-composition[data-beat="0"] .travel-main figure{place-items:center}
+.travel-composition[data-beat="0"] .travel-main img{width:100%;height:100%;object-fit:contain;object-position:center}
+@media(max-width:760px){.travel-composition[data-beat="0"]{grid-template-columns:1.3fr 1fr}.travel-composition[data-beat="0"] .travel-main{grid-column:1/3}}

@@ -70,6 +70,10 @@ for(const [width,height] of [[320,568],[390,844],[1536,760],[1920,1080]]){
  assert.ok(await p.evaluate(()=>flowCanvas.dataset.chapter==='commission'&&storyRail.hidden&&commissionPhotos.every(img=>Number(img.parentElement.style.opacity)>.99)),'first commissions reveal without restoring filmstrip');
  assert.ok(await p.evaluate(()=>{const a=q('.commission-text').getBoundingClientRect(),b=q('.commission-gallery').getBoundingClientRect(),r=q('.story-inner').getBoundingClientRect();return (a.right<=b.left+1||a.bottom<=b.top+1)&&b.bottom<=r.bottom+1}));
  await p.screenshot({path:'qa/'+width+'-commissions.png'});
+ await p.evaluate(()=>go(19,.24,'auto'));await p.waitForTimeout(100);
+ await p.locator('#travel-0-0').evaluate(e=>e.decode());
+ assert.ok(await p.evaluate(()=>{const img=q('#travel-0-0'),r=img.getBoundingClientRect(),box=q('.story-inner').getBoundingClientRect();return travelLayer.dataset.beat==='0'&&img.dataset.photoId==='story-portrait-8115'&&img.naturalWidth>0&&getComputedStyle(img).objectFit==='contain'&&getComputedStyle(q('.travel-detail')).display==='none'&&r.height>box.height*.38}),'opening portrait is the sole large photograph');
+ await p.screenshot({path:'qa/'+width+'-travel-portrait.png'});
  await p.evaluate(()=>go(19,.85,'auto'));await p.waitForTimeout(100);
  assert.ok(await p.evaluate(()=>flowCanvas.dataset.chapter==='travel'&&travelLayer.dataset.beat==='2'&&storyRail.hidden&&getComputedStyle(flowCanvas).backgroundColor==='rgb(235, 236, 225)'),'bright travel composition');
  assert.ok(await p.evaluate(()=>{const a=q('.travel-text').getBoundingClientRect(),b=q('.travel-main').getBoundingClientRect(),r=q('.story-inner').getBoundingClientRect();return (a.right<=b.left+1||a.bottom<=b.top+1)&&b.bottom<=r.bottom+1}));
@@ -90,7 +94,7 @@ for(const [width,height] of [[320,568],[390,844],[1440,900]]){
    await pathPage.waitForFunction(i=>document.querySelector('#stage').dataset.scene===String(i),point.i);
    await pathPage.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
    const state=await pathPage.evaluate(()=>({visible:[...document.querySelectorAll('#scenes > .scene')].filter(s=>getComputedStyle(s).visibility==='visible'&&Number(getComputedStyle(s).opacity)>.01).map(s=>Number(s.dataset.scene)),nav:Number(document.querySelector('#chapter-nav [aria-current="step"]').dataset.nav)}));
-   assert.deepEqual(state.visible,[12,13,20,16,14,17,15].includes(point.i)?[]:[point.i],'only the intended business scene or continuous canvas is visible');
+   assert.deepEqual(state.visible,[12,13,20,16,14,17,15,19].includes(point.i)?[]:[point.i],'only the intended business scene or continuous canvas is visible');
    assert.equal(state.nav,point.chapter,'navigation matches actual scene');
   }
  }
