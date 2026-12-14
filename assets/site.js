@@ -35,7 +35,7 @@ const films=[{"id":"film-ola","category":"wide","title":"Ola","type":"drive","ur
 let raf=0,active=-1,lastCamera=-1,lastReel=-1,lastAlbum=-1,lastPhoto=-1,lastPortrait=-1,lastStep=-1,selectedFilm=0;
 const morph=q('.morph-layer'),morphImg=q('#morph-image'),floating=q('#floating-photos'),bridge=q('.transition-bridge');
 const bridges={};
-const hold=i=>i===3?.68:i===2?.72:i===9?.88:.76;
+const hold=i=>i===12?.98:i===3?.68:i===2?.72:i===9?.88:.76;
 document.addEventListener('error',e=>{const img=e.target;if(!(img instanceof HTMLImageElement)||img.classList.contains('hero-portrait')||img.dataset.fallback==='1')return;if(['tablet-image','tablet-other'].includes(img.id)&&img.src.includes('/maxresdefault.jpg')){img.dataset.fallback='1';img.src=img.src.replace('/maxresdefault.jpg','/mqdefault.jpg');return}if(!img.src.includes('images.unsplash.com'))return;img.dataset.fallback='1';img.src=media.wide},true);
 for(const img of [q('#tablet-image'),q('#tablet-other')])img.addEventListener('load',()=>{if(img.src.includes('/maxresdefault.jpg')&&img.naturalWidth<640)img.src=img.src.replace('/maxresdefault.jpg','/mqdefault.jpg')});
 function assignImage(img,src){if(img.getAttribute('src')===src)return;img.dataset.fallback='0';img.src=src}
