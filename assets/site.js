@@ -52,7 +52,7 @@ rail.dataset.count=String(arr.length);cards.forEach((card,j)=>{const item=arr[j]
 
 const allReels=[{"id":"klaudia","title":"Klaudia – kampania","url":"https://drive.google.com/file/d/1sYiZGXLYEERjlqSYvX9USo1C_r-Ua60Y/view?usp=drivesdk"},{"id":"mysliborz","title":"Myślibórz","url":"https://drive.google.com/file/d/1qZGYxlhKF8Tf8SqcQDm0cpzBTNpsy75r/view?usp=drivesdk"},{"id":"mlodziezowa","title":"Młodzieżowa","url":"https://drive.google.com/file/d/1ObaOIOVQqrEV0eSubToUU2_imQ1z6tx9/view"},{"id":"radosna","title":"Radosna","url":"https://drive.google.com/file/d/1SZ3SuZaMTRt3tmPBwl2TlNb-XQxPj7-m/view"},{"id":"kaucja","title":"Najczęstsze pytania · kaucja","url":"https://drive.google.com/file/d/1Oadlul_QDdJaKzDn-tNL-XNn6HjH2OLJ/view"},{"id":"komarowa","title":"Komarowa · Charzykowy","url":"https://drive.google.com/file/d/1NKuPaUBGEhe2HDV7NpkJ_waVYCH2DePp/view"},{"id":"owink","title":"Owink","url":"https://drive.google.com/file/d/1gkD1pNfamXG2E3rMSW9kQV2DCNoaruUX/view"},{"id":"sonda","title":"Sonda uliczna","url":"https://drive.google.com/file/d/1R8qvdBdMtflLWrco2DcmuSFW8KkE9lGO/view"},{"id":"chojnice-info","title":"Chojnice · rolka informacyjna","url":"https://drive.google.com/file/d/1LTjJFoWgWxR5CoUhnDkH358tF_rg2Q_E/view"},{"id":"paulina-sprzedaz","title":"Paulina · rolka sprzedażowa","url":"https://drive.google.com/file/d/1ROgYcui8ieDp-M6VNH_MycC-DO-RvgHi/view"}].map(p=>({...p,category:'vertical',also:'social',type:'drive',aspect:'vertical',poster:'assets/media/'+p.id+'-poster.webp',preview:'assets/media/'+p.id+'-preview.mp4',...(p.id==='mysliborz'?{poster:'assets/media/mysliborz-poster-62.webp',preview:'assets/media/mysliborz-preview-62.mp4',previewSourceStart:62}:{}),subtitle:'WIDEO / 9:16',description:'Pełna realizacja z dźwiękiem. Odtwarzacz ładuje się dopiero po otwarciu.'}));
 const reels=['klaudia','mysliborz','radosna','komarowa','owink'].map(id=>allReels.find(p=>p.id===id));
-const storyOrder=[0,18,1,2,3,4,5,6,7,8,9,10,11,12,13,14],timing=[1,3.2,4.0,6.1,2.1,4.0,2.8,3.8,4.5,4.0,3.2,1.5,2.8,4.2,4.1,1.5,2.8,3.0,1.7,1.2,1.25],starts=[];let total=0;for(const i of storyOrder){starts[i]=total;total+=timing[i]}
+const storyOrder=[0,18,1,2,3,4,5,6,7,8,9,10,11,12,13,14,20],timing=[1,3.2,4.0,6.1,2.1,4.0,2.8,3.8,4.5,4.0,3.2,1.5,2.8,4.2,4.1,1.5,2.8,3.0,1.7,1.2,3.8],starts=[];let total=0;for(const i of storyOrder){starts[i]=total;total+=timing[i]}
 const chapters=[0,1,2,3,4,4,4,4,5,6,7,8,9,9,9,9,9,9,0,9,9],labels=['INTRO','WIDEO 16:9','SHORT FORM','DESIGN','FOTOGRAFIA','FOTOGRAFIA','FOTOGRAFIA','FOTOGRAFIA','KOMUNIKACJA','CASE STUDY','TECHNOLOGIA','KONTAKT','POCZĄTEK','PIERWSZE KADRY','ZLOTY SAMOCHODOWE','KOLEJNY ROZDZIAŁ','POWRÓT','OD ZDJĘĆ DO FILMU','WYNIKI','MOJA HISTORIA','PRZEŁOMOWY KADR'];
 const palette=[['#e1e5e3','#203448'],['#111b27','#edf2f4'],['#d7e1e4','#1b3341'],['#e7e3d9','#213d45'],['#c8d1d0','#1a303d'],['#14222e','#f2f4f4'],['#d6dad3','#233b47'],['#14222e','#f2f4f4'],['#dce5e6','#183041'],['#e6e5db','#233b48'],['#dce5e6','#203448'],['#e2e7e5','#172d3a'],['#102d48','#eff4f7'],['#151a20','#e9e9e5'],['#202b2c','#f0ece2'],['#102d48','#eff4f7'],['#22282b','#eeeae2'],['#1b2731','#eff4f7'],['#152b3c','#edf2f4'],['#18212b','#f4e9dc'],['#211610','#f5e1ca']];
 const caseVariants=[{"id":"A1C1","hook":"Dwa, trzy czy cztery tysiące miesięcznie?","file":"opel-hook-a1.mp4","url":"https://drive.google.com/file/d/1qWlVsa0tlSmcCzMNurocTI_cxbYHigNu/view","leads":4,"cpl":"20,80"},{"id":"A2C1","hook":"To auto wygląda drogo.","file":"opel-hook-a2.mp4","url":"https://drive.google.com/file/d/1PbPXv25SlZwVEVPl4SE34diFFPp6-OO0/view","leads":2,"cpl":"16,72"},{"id":"A3C1","hook":"Ile wynosi rata za to auto?","file":"opel-hook-a3.mp4","url":"https://drive.google.com/file/d/1cxlZwf_R1vVdokb8Hf0wn3IOS7qfznRL/view","leads":2,"cpl":"10,71"},{"id":"A4C1","hook":"Masz trzy sekundy.","file":"opel-hook-a4.mp4","url":"https://drive.google.com/file/d/1VSEi7lfuYvNsRSKffNk3RQ7D4HLCPF4r/view","leads":10,"cpl":"16,12"}];
@@ -195,7 +195,7 @@ const personalBeats={"13":[["Pierwszy aparat","Zaczęło się od<br><em>znajomyc
 
 /* ONE continuous Individual canvas. Chapter numbers are navigation anchors, not slides. */
 // Individual: approved chapters; the photographic rail is a shared stage layer.
-const flowSceneIds=new Set([12,13,14]);
+const flowSceneIds=new Set([12,13,14,20]);
 const flowCanvas=q('#individual-flow'),flowTitle=q('#flow-title'),flowCaption=q('#flow-caption');
 const flowStart=starts[12],flowEnd=total;
 const friendsDirection={hero:'story-01',rail:['story-27','foto-koncert-maski-9','koncert-02','koncert'],strip:['story-26','story-10','sport-wodny','foto-koncert-06-11-29','portret'],accent:'#bc4945',background:'#142120'};
@@ -213,6 +213,26 @@ const meetLayer=q('#meet-composition'),meetHero=q('#meet-hero'),meetMask=q('#mee
 const meetDirection={hero:'story-19',rail:['story-06','story-09','story-02','story-12','story-13','story-11'],accent:'#f2a360'};
 storyImage(meetHero,meetDirection.hero);meetMask.src=meetHero.src;
 const meetRailPhotos=meetDirection.rail.map(id=>storySlot(friendsRail,id));
+const breakthroughLayer=q('#breakthrough-composition'),breakthroughPhoto=q('#breakthrough-photo'),reactionField=q('#reaction-field');
+storyImage(breakthroughPhoto,'story-breakthrough');
+// Fixed seeded trajectories: scrolling in reverse restores exactly the same state.
+const reactionShapes=[
+ '<circle cx="24" cy="24" r="23" fill="#1877f2"/><path fill="#fff" d="M12 22h6v15h-6zM20 22l6-9c2-3 5-1 5 2l-1 7h7c2 0 3 2 2 4l-3 9c-.5 2-2 2-4 2H20z"/>',
+ '<circle cx="24" cy="24" r="23" fill="#ed4059"/><path fill="#fff" d="M24 37 12 25C3 15 16 7 24 17c8-10 21-2 12 8z"/>',
+ '<circle cx="24" cy="24" r="23" fill="#ffca55"/><ellipse cx="17" cy="18" rx="3" ry="5" fill="#573221"/><ellipse cx="31" cy="18" rx="3" ry="5" fill="#573221"/><ellipse cx="24" cy="32" rx="7" ry="9" fill="#573221"/>'];
+const reactionParticles=Array.from({length:76},(_,i)=>{
+ const rnd=k=>{const x=Math.sin((i+1)*127.1+k*311.7)*43758.5453;return x-Math.floor(x)};
+ const node=document.createElement('span');node.className='story-reaction';node.innerHTML='<svg viewBox="0 0 48 48" aria-hidden="true">'+reactionShapes[i%3]+'</svg>';reactionField.append(node);
+ const col=i%10,row=Math.floor(i/10);
+ return {node,x:Math.min(96,3+col*10+rnd(1)*6),y:Math.min(95,4+row*12+rnd(2)*9),dx:(rnd(3)-.5)*55,dy:18+rnd(4)*42,delay:i<12?i*.009:.11+rnd(5)*.24,size:.65+rnd(6)*1.1,rot:(rnd(7)-.5)*65}
+});
+function renderBreakthrough(p,staticMotion){
+ const photo=staticMotion?1:ease(clamp((p-.52)/.19)),number=staticMotion?1:ease(clamp((p-.72)/.18)),caption=staticMotion?1:ease(clamp((p-.88)/.10));
+ breakthroughLayer.style.setProperty('--break-photo',String(photo));breakthroughLayer.style.setProperty('--break-number',String(number));breakthroughLayer.style.setProperty('--break-caption',String(caption));
+ reactionParticles.forEach(r=>{const appear=ease(clamp((p-r.delay)/.13)),leave=ease(clamp((p-.39-r.delay*.3)/.23)),a=staticMotion?0:appear*(1-leave);
+ r.node.style.opacity=String(a);r.node.style.left=r.x+'%';r.node.style.top=r.y+'%';r.node.style.transform='translate3d(calc(-50% + '+(r.dx*(1-appear))+'vw),calc(-50% + '+(r.dy*(1-appear)-leave*18)+'vh),0) rotate('+(r.rot*(1-appear)+leave*18)+'deg) scale('+((.3+.7*appear)*r.size)+')'});
+ flowCanvas.dataset.breakPhase=staticMotion?'payoff':p<.39?'reactions':p<.52?'clear':p<.72?'photo':'payoff';
+}
 const stripPhotos=friendsDirection.strip.map(id=>storySlot(friendsStrip,id));
 // Fit each actual line to the available composition, not to an arbitrary viewport font cap.
 let friendsTypeSizeKey='';
@@ -242,12 +262,16 @@ function renderIndividual(t,alpha){
  const p2=clamp((t-starts[14])/timing[14]);
  const meetStart=starts[14]-timing[13]*.055,meetEnd=starts[14]+timing[14]*.12;
  const meetBlend=staticMotion?(t>=starts[14]?1:0):ease(clamp((t-meetStart)/(meetEnd-meetStart)));
- const chrome=color(color('#000000','#142120',blend),'#211710',meetBlend);flowCanvas.style.setProperty('--story-chrome',chrome);stage.style.setProperty('--stage-bg',chrome);
- flowCanvas.dataset.titleKey=origin?'origin':t>=starts[14]?'meet':'friends';flowCanvas.dataset.chapter=flowCanvas.dataset.titleKey;flowCanvas.dataset.blend=blend.toFixed(4);
- originLayer.hidden=blend>=1;friendsLayer.hidden=blend<=0||meetBlend>=1;meetLayer.hidden=meetBlend<=0;if(!friendsLayer.hidden)fitFriendsType();
- originLayer.inert=!origin;friendsLayer.inert=origin||t>=starts[14];meetLayer.inert=t<starts[14];
- originLayer.style.opacity=String(1-blend);friendsLayer.style.opacity=String(blend*(1-meetBlend));meetLayer.style.opacity=String(meetBlend);
- storyRail.style.opacity=String(blend);storyRail.hidden=blend<=0;storyRail.inert=true;
+ const p3=clamp((t-starts[20])/timing[20]),breakStart=starts[20]-timing[14]*.045;
+ const burst=staticMotion?(t>=starts[20]?1:0):clamp((t-breakStart)/(starts[20]+timing[20]-breakStart));
+ const blackout=staticMotion?(t>=starts[20]?1:0):ease(clamp((burst-.12)/.28));
+ const chrome=color(color(color('#000000','#142120',blend),'#211710',meetBlend),'#090807',blackout);flowCanvas.style.setProperty('--story-chrome',chrome);stage.style.setProperty('--stage-bg',chrome);
+ flowCanvas.dataset.titleKey=origin?'origin':t>=starts[20]?'breakthrough':t>=starts[14]?'meet':'friends';flowCanvas.dataset.chapter=flowCanvas.dataset.titleKey;flowCanvas.dataset.blend=blend.toFixed(4);
+ originLayer.hidden=blend>=1;friendsLayer.hidden=blend<=0||meetBlend>=1;meetLayer.hidden=meetBlend<=0||blackout>=1;breakthroughLayer.hidden=staticMotion?t<starts[20]:t<breakStart;breakthroughLayer.inert=t<starts[20];if(!friendsLayer.hidden)fitFriendsType();
+ originLayer.inert=!origin;friendsLayer.inert=origin||t>=starts[14];meetLayer.inert=t<starts[14]||t>=starts[20];
+ originLayer.style.opacity=String(1-blend);friendsLayer.style.opacity=String(blend*(1-meetBlend));meetLayer.style.opacity=String(meetBlend*(1-blackout));
+ storyRail.style.opacity=String(blend*(1-blackout));storyRail.hidden=blend<=0||blackout>=1;storyRail.inert=true;
+ if(!breakthroughLayer.hidden)renderBreakthrough(burst,staticMotion);
  // Opening: black title card, then the original photograph at a constant size,
  // then the one-word payoff and the existing narrative caption.
  const first=1-ease(clamp((p0-.27)/.12));
@@ -263,17 +287,17 @@ function renderIndividual(t,alpha){
  const reveal=staticMotion?1:ease(clamp(incoming/.75)),second=staticMotion?1:ease(clamp((incoming-.12)/.88)),photos=staticMotion?1:ease(clamp((p1-.04)/.28));
  flowCanvas.style.setProperty('--friends-in',String(reveal));flowCanvas.style.setProperty('--friends-second',String(second));flowCanvas.style.setProperty('--friends-photos',String(photos));
  flowCanvas.style.setProperty('--friends-accent',friendsDirection.accent);
- const railStyle=getComputedStyle(storyRail),railPadding=parseFloat(railStyle.paddingTop)+parseFloat(railStyle.paddingBottom);
+ if(!storyRail.hidden){const railStyle=getComputedStyle(storyRail),railPadding=parseFloat(railStyle.paddingTop)+parseFloat(railStyle.paddingBottom);
  const firstHeight=railPhotos.at(-1).offsetTop+railPhotos.at(-1).offsetHeight;
  const firstTravel=Math.max(0,firstHeight-storyRail.clientHeight+railPadding);
  const maxTravel=Math.max(firstTravel,friendsRail.scrollHeight-storyRail.clientHeight+railPadding);
  const base=staticMotion?(t>=starts[14]?firstTravel:0):ease(clamp((p1-.13)/.8))*firstTravel;
- const nextProgress=staticMotion?(t>=starts[14]?p2:0):ease(clamp((t-meetStart)/(flowEnd-meetStart)));
+ const nextProgress=staticMotion?(t>=starts[14]?p2:0):ease(clamp((t-meetStart)/(starts[20]-meetStart)));
  const travel=base+(maxTravel-firstTravel)*nextProgress;
  friendsRail.style.transform='translate3d(0,'+(-travel)+'px,0)';
  flowCanvas.style.setProperty('--meet-title',String(staticMotion?1:ease(clamp((t-meetStart)/(timing[14]*.35)))));
  flowCanvas.style.setProperty('--meet-copy',String(staticMotion?1:ease(clamp((p2-.16)/.25))));
- flowCanvas.dataset.railTravel=travel.toFixed(2);
+ flowCanvas.dataset.railTravel=travel.toFixed(2);}
  stripPhotos.forEach((img,i)=>{const a=staticMotion?1:ease(clamp((p1-.055-i*.055)/.20));img.style.opacity=String(a);img.style.transform='translate3d('+((i%2===0?-1:1)*(1-a)*28)+'px,'+((1-a)*36)+'px,0) scale('+(.86+.14*a)+')'});
 }
 function animateResultsHook(p){const s=q('.results-hook'),progress=reduced.matches?1:ease(clamp(p/.57));s.style.setProperty('--hook-progress',String(progress));s.querySelectorAll('[data-hook-value]').forEach((el,i)=>{const a=reduced.matches?1:ease(clamp((p-i*.055)/.45)),num=Number(el.dataset.hookValue);el.textContent=(num*a).toLocaleString('pl-PL',{minimumFractionDigits:i===2?2:0,maximumFractionDigits:i===2?2:0});});}
