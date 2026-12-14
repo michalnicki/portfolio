@@ -55,9 +55,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          test "$(gh api repos/michalnicki/portfolio/actions/runs/49363431282 --jq .head_sha)" = "4b53e1a76d67c9858a97c41c16d2b11217b1bdfe"
-          gh run watch 49363431282 --repo michalnicki/portfolio --exit-status --interval 5
-          test "$(gh api repos/michalnicki/portfolio/actions/runs/49363431282 --jq .conclusion)" = "success"
+          test "$(gh api repos/michalnicki/portfolio/actions/runs/49367398882 --jq .head_sha)" = "abd8723a3b3a65c3677da9f299acefc3f82aa810"
+          gh run watch 49367398882 --repo michalnicki/portfolio --exit-status --interval 5
+          test "$(gh api repos/michalnicki/portfolio/actions/runs/49367398882 --jq .conclusion)" = "success"
       - uses: actions/configure-pages@v5
         with:
           enablement: true
@@ -81,7 +81,7 @@ jobs:
           test -s /tmp/portfolio-site/v3/assets/site.css
           test -s /tmp/portfolio-site/v3/assets/site.js
           # Publish V4 alongside the immutable V2 and V3 reference builds.
-          git fetch --no-tags --depth=1 origin 4b53e1a76d67c9858a97c41c16d2b11217b1bdfe
+          git fetch --no-tags --depth=1 origin abd8723a3b3a65c3677da9f299acefc3f82aa810
           mkdir -p /tmp/portfolio-site/v4
           git archive FETCH_HEAD index.html assets | tar -x -C /tmp/portfolio-site/v4
           test -s /tmp/portfolio-site/v4/index.html
@@ -94,20 +94,24 @@ jobs:
           name: v4-static-preview
           path: /tmp/portfolio-site/v4
           github-token: ${{ github.token }}
-          run-id: 49363431282
+          run-id: 49367398882
       - name: Require all tested V4 media
         run: |
           test -s /tmp/portfolio-site/v4/index.html
           test -s /tmp/portfolio-site/v4/assets/media/mysliborz-preview-62.mp4
           test -s /tmp/portfolio-site/v4/assets/media/mysliborz-poster-62.webp
-          for n in $(seq -w 1 14); do
+          for n in $(seq -w 1 18); do
             test -s "/tmp/portfolio-site/v4/assets/media/professional-${n}.webp"
           done
           for n in $(seq -w 1 8); do
             test -s "/tmp/portfolio-site/v4/assets/media/travel-new-0${n}.webp"
           done
-          for n in $(seq -w 1 11); do
+          for n in $(seq -w 1 13); do
             test -s "/tmp/portfolio-site/v4/assets/media/friends-new-${n}.webp"
+          done
+          for n in 01 02 03 04; do
+            test -s "/tmp/portfolio-site/v4/assets/media/story-video-${n}.mp4"
+            test -s "/tmp/portfolio-site/v4/assets/media/story-video-${n}.webp"
           done
       - uses: actions/upload-pages-artifact@v3
         with:
@@ -201,13 +205,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 4b53e1a76d67c9858a97c41c16d2b11217b1bdfe
+          ref: abd8723a3b3a65c3677da9f299acefc3f82aa810
       - uses: actions/download-artifact@v4
         with:
           name: v4-static-preview
           path: .
           github-token: ${{ github.token }}
-          run-id: 49363431282
+          run-id: 49367398882
       - name: Verify published V4 code matches tested source
         run: |
           python3 - <<'PY'
@@ -216,9 +220,10 @@ jobs:
           files = ['index.html', 'assets/site.css', 'assets/site.js', 'assets/mobile-art.css', 'assets/individual-flow.css', 'assets/portrait-michal.webp']
           files += [str(p) for p in pathlib.Path('assets/media').glob('story-*.webp')]
           files += ['assets/media/mysliborz-preview-62.mp4', 'assets/media/mysliborz-poster-62.webp', 'assets/media/billboard-street-v4.webp']
-          files += [f'assets/media/professional-{i:02d}.webp' for i in range(1,15)]
+          files += [f'assets/media/professional-{i:02d}.webp' for i in range(1,19)]
           files += [f'assets/media/travel-new-{i:02d}.webp' for i in range(1,9)]
-          files += [f'assets/media/friends-new-{i:02d}.webp' for i in range(1,12)]
+          files += [f'assets/media/friends-new-{i:02d}.webp' for i in range(1,14)]
+          files += [f'assets/media/story-video-{i:02d}.{ext}' for i in range(1,5) for ext in ('mp4','webp')]
           for attempt in range(6):
               failed = []
               for name in files:
