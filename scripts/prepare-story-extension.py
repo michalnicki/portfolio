@@ -21,3 +21,7 @@ with tempfile.TemporaryDirectory() as directory:
             else:
                 subprocess.run(["ffprobe","-v","error","-select_streams","v:0","-show_entries","stream=width,height","-of","csv=p=0",str(target)],check=True)
             print(f"{target}: {target.stat().st_size} bytes",flush=True)
+
+# Beauty begins with an intentionally dark fade; use a representative frame for
+# the poster and reduced-motion mode rather than an almost black initial frame.
+subprocess.run(["ffmpeg","-v","error","-y","-ss","3","-i",str(OUT / "story-video-02.mp4"),"-frames:v","1","-vf","scale=720:-2","-c:v","libwebp","-quality","88",str(OUT / "story-video-02.webp")],check=True)

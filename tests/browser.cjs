@@ -161,6 +161,10 @@ for(const [width,height] of [[320,568],[390,844],[1536,760],[1920,1080]]){
   const box=storyVideoLayer.getBoundingClientRect(),rects=storyVideos.map(v=>v.getBoundingClientRect());
   return storyVideos.length===4&&(await Promise.all(storyVideos.map(async(v,i)=>{const im=new Image();im.src=v.poster;await im.decode();const r=rects[i];return im.naturalWidth>0&&getComputedStyle(v).objectFit==='contain'&&r.width>0&&r.height>0&&r.left>=box.left-1&&r.top>=box.top-1&&r.right<=box.right+1&&r.bottom<=box.bottom+1&&(!reduced.matches?v.getAttribute('src')?.endsWith('.mp4'):!v.hasAttribute('src'))}))).every(Boolean)&&rects.every((r,i)=>rects.every((s,j)=>i===j||r.right<=s.left+1||s.right<=r.left+1||r.bottom<=s.top+1||s.bottom<=r.top+1));
  }),'all four full video frames on one screen');
+ assert.ok(await p.evaluate(()=>{
+  const roles=storyVideos.map(v=>v.parentElement.dataset.role),areas=storyVideos.map(v=>{const r=v.getBoundingClientRect(),a=v.parentElement.dataset.role==='automotive'?16/9:9/16;const w=Math.min(r.width,r.height*a);return w*w/a});
+  return roles.join(',')==='aerial,hero,automotive,water'&&areas[1]>Math.max(areas[0],areas[2],areas[3])*1.10;
+ }),'beauty hero dominates the actual visible film area at every viewport');
  if(!await p.evaluate(()=>reduced.matches))await p.waitForFunction(()=>storyVideos.every(v=>v.readyState>=2&&v.videoWidth>0),undefined,{timeout:20000});
  await p.screenshot({path:'qa/'+width+'-story-video-one-screen.png'});
  await p.evaluate(()=>go(14,.8,'auto'));await p.waitForTimeout(100);assert.ok(await p.evaluate(()=>!storyRail.hidden&&breakthroughLayer.hidden),'reverse scroll restores the original rail');assert.ok(await p.evaluate(()=>storyVideoLayer.hidden&&storyVideos.every(v=>v.paused&&!v.hasAttribute('src'))),'film unloads on reverse scroll');

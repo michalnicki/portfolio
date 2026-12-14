@@ -486,3 +486,36 @@
 .story-video-frame{position:relative;margin:0;min-width:0;min-height:0;overflow:hidden;background:#080b0c}
 .story-video-frame video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 @media(max-width:760px){.flight-composition .flight-cloud:nth-child(n){height:70%}.professional-finale{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;gap:12px;padding:18px}.professional-finale h2{font-size:min(11vw,10cqh,78px);text-align:center}}
+
+/* Editorial film composition: beauty leads, three native-ratio supporting shots.
+   The aerial slot is independent and can be replaced without editing the layout. */
+.professional-video:not([hidden]){
+ display:grid;grid-template-columns:minmax(0,1.12fr) repeat(2,minmax(0,.56fr));
+ grid-template-rows:minmax(0,1.12fr) minmax(0,.88fr);
+ grid-template-areas:"hero aerial water" "hero automotive automotive";
+ gap:clamp(8px,2.1vmin,30px);padding:clamp(14px,4.2vmin,52px) clamp(18px,7vw,150px);
+ box-sizing:border-box;align-items:stretch;justify-items:stretch;
+ background:radial-gradient(ellipse at 29% 42%,#35242c 0%,transparent 53%),radial-gradient(ellipse at 82% 25%,#182c2c 0%,transparent 55%),#101417;
+}
+.professional-video .story-video-frame{background:transparent;overflow:hidden;min-width:0;min-height:0;position:relative;margin:0}
+.professional-video .story-video-frame[data-role="hero"]{grid-area:hero}
+.professional-video .story-video-frame[data-role="aerial"]{grid-area:aerial;align-self:stretch}
+.professional-video .story-video-frame[data-role="water"]{grid-area:water;align-self:stretch}
+.professional-video .story-video-frame[data-role="automotive"]{grid-area:automotive}
+.professional-video .story-video-frame video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center}
+.professional-video .story-video-frame[data-role="hero"] video{object-position:right center}
+.professional-video .story-video-frame[data-role="aerial"] video{object-position:right bottom}
+.professional-video .story-video-frame[data-role="water"] video{object-position:left bottom}
+.professional-video .story-video-frame[data-role="automotive"] video{object-position:center top}
+@media(max-width:760px) and (orientation:portrait){
+ .professional-video:not([hidden]){
+  grid-template-columns:minmax(0,1.45fr) minmax(0,.75fr);
+  grid-template-rows:minmax(0,1fr) minmax(0,1fr) minmax(0,.94fr);
+  grid-template-areas:"hero aerial" "hero water" "automotive automotive";
+  gap:clamp(6px,2vw,14px);padding:clamp(14px,4.5vmin,24px) clamp(9px,3vw,20px);
+ }
+ .professional-video .story-video-frame[data-role="hero"] video{object-position:center}
+ .professional-video .story-video-frame[data-role="aerial"] video,.professional-video .story-video-frame[data-role="water"] video{object-position:center}
+ .professional-video .story-video-frame[data-role="automotive"]{width:88%;justify-self:center}
+ .professional-video .story-video-frame[data-role="automotive"] video{object-position:center top}
+}

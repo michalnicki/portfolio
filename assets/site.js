@@ -288,9 +288,10 @@ const professionalPanels=professionalPhotoIds.map((id,index)=>{
  professionalWall.append(panel);return panel;
 });
 const storyVideoIds=['story-video-01','story-video-02','story-video-03','story-video-04'];
+const storyVideoRoles=['aerial','hero','automotive','water'];
 const storyVideos=storyVideoIds.map((id,i)=>{
- const frame=document.createElement('figure');frame.className='story-video-frame';
- const video=document.createElement('video');video.muted=true;video.playsInline=true;video.loop=true;video.preload='none';video.setAttribute('aria-label','Realizacja filmowa '+(i+1));frame.append(video);storyVideoLayer.append(frame);return video;
+ const frame=document.createElement('figure');frame.className='story-video-frame';frame.dataset.role=storyVideoRoles[i];
+ const video=document.createElement('video');video.muted=true;video.playsInline=true;video.loop=true;video.preload='none';video.setAttribute('aria-label',['Ujęcie z drona','Beauty · Inglot','Motoryzacja','Łódka'][i]);frame.append(video);storyVideoLayer.append(frame);return video;
 });
 let storyVideosActive=false,storyVideoStatic=false;
 function stopStoryVideo(){
@@ -303,7 +304,7 @@ function renderStoryVideo(p,staticMotion){
   storyVideosActive=true;storyVideoStatic=staticMotion;
   storyVideos.forEach((v,i)=>{const source='assets/media/'+storyVideoIds[i];v.pause();v.removeAttribute('src');v.poster=source+'.webp';v.muted=true;if(!staticMotion){v.src=source+'.mp4';v.play().catch(()=>{});}else v.load()});
  }
- storyVideos.forEach((v,i)=>{const reveal=staticMotion?1:ease(clamp((p-i*.045)/.22));v.parentElement.style.opacity=String(.40+.60*reveal);v.parentElement.style.transform='translateY('+((1-reveal)*12)+'px)'});
+ storyVideos.forEach((v,i)=>{const delay=[.09,0,.15,.06][i],reveal=staticMotion?1:ease(clamp((p-delay)/.25));v.parentElement.style.opacity=String(.35+.65*reveal);v.style.transform='translateY('+((1-reveal)*(i===1?10:18))+'px)';});
 }
 function loadProfessional(panel){for(const img of panel.querySelectorAll('img[data-pro-src]'))if(!img.hasAttribute('src'))img.src=img.dataset.proSrc}
 function renderProfessional(p,staticMotion){
