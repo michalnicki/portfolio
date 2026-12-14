@@ -187,3 +187,32 @@
 
 /* Optical detail enhancement, applied only to the historic boat image. Preserve the original pixels and framing. */
 #origin-photo{filter:url(#origin-detail-enhance);image-rendering:auto}
+
+/* Chapter 03: the same photographic rail continues uninterrupted. */
+.meet-composition{position:absolute;inset:0 15% 0 0;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at 68% 42%,#39251b,#211710 70%);color:#f5f1e8}
+.meet-kicker{position:absolute;top:3.5%;left:4%;z-index:5;font:600 clamp(10px,1vw,15px)/1.2 var(--mono);letter-spacing:.13em;margin:0}
+.meet-kicker b{color:#f2a360}
+.meet-photo{position:absolute;left:45%;top:0;width:min(55%,72cqh);aspect-ratio:1341/1800;max-height:98%;overflow:hidden;z-index:1}
+.meet-photo img{width:100%;height:100%;display:block;object-fit:contain}
+.meet-photo:not(.meet-foreground)::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#21171060,transparent 28%);pointer-events:none}
+.meet-foreground{z-index:4;pointer-events:none}
+.meet-foreground img{clip-path:polygon(100% 28.5%,86% 30.7%,72% 33.6%,64% 35.6%,59% 37.2%,55% 39%,51% 40.2%,47% 42%,43% 43.8%,39% 45.7%,35% 47.2%,31% 48.5%,27.5% 49.5%,24% 48.3%,20% 48.4%,19% 49.5%,27% 49.7%,27% 51.1%,26% 52.3%,21% 52.5%,20% 54%,16.6% 54%,16% 58%,17% 61%,16% 65%,14% 71%,15% 77%,18% 83%,21% 86%,28% 87%,31% 100%,100% 100%)}
+.meet-title{position:absolute;z-index:3;top:18%;left:3.5%;right:2%;margin:0;font-weight:800;letter-spacing:-.075em;line-height:.89;white-space:nowrap;opacity:var(--meet-title,0);font-size:min(10.3vw,21cqh,166px);transform:translateX(calc(-3vw * (1 - var(--meet-title,0))))}
+.meet-title span,.meet-title em{display:block;font-style:normal}
+.meet-title em{color:#f2a360;font-size:1.26em;line-height:.95}
+.meet-copy{position:absolute;z-index:5;left:4%;bottom:8%;width:35%;padding-left:1.2%;border-left:2px solid #f2a360;font-size:clamp(13px,1.15vw,20px);line-height:1.4;opacity:var(--meet-copy,0)}
+.meet-copy p{margin:0}
+@media(min-width:761px) and (max-height:700px){.meet-title{font-size:min(9vw,20cqh,138px);top:16%}.meet-copy{bottom:6%;font-size:clamp(13px,1.05vw,17px)}}
+@media(max-width:760px){
+ .meet-composition{right:25%}
+ .meet-kicker{top:3%;left:5%;font-size:9px;letter-spacing:.04em}
+ .meet-photo{left:10%;top:17%;width:min(90%,40cqh);max-height:59%}
+ .meet-title{top:10%;left:5%;right:2%;font-size:min(8vw,10cqh,58px);letter-spacing:-.065em}
+ .meet-title em{font-size:1.35em}
+ .meet-copy{left:5%;bottom:3%;width:90%;font-size:clamp(13px,3.3vw,17px);padding-left:3%;line-height:1.3}
+}
+@media(max-width:760px) and (max-height:680px){
+ .meet-photo{top:16%;width:min(88%,35cqh);max-height:52%}
+ .meet-title{top:9%;font-size:min(7.7vw,10cqh,46px)}
+ .meet-copy{font-size:13px;line-height:1.23;bottom:2%}
+}
