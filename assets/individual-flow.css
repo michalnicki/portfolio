@@ -121,3 +121,46 @@
 .friends-copy{top:57%;font-size:13px;line-height:1.22}
 .friends-strip img:nth-child(n){height:11%;bottom:1%}
 }
+
+/* Expanded photographic composition. Full-stage positioning is explicit:
+   the old 12–30% strip height caused bottom-anchored cards to float at the top. */
+.friends-composition::before{content:'';position:absolute;inset:-5%;z-index:0;background-image:var(--friends-photo-bg);background-size:cover;background-position:55% 40%;filter:blur(32px);opacity:.28;pointer-events:none}
+.friends-composition::after{content:'';position:absolute;inset:0;z-index:0;background:linear-gradient(115deg,#101d1cdd 0%,#15262233 44%,#20352b22 70%,#432a2555 100%);pointer-events:none}
+.friends-heading{top:7%;letter-spacing:-.07em}
+.friends-hero,.friends-foreground{left:38%;top:0;width:min(64%,72cqh);max-height:98%}
+.friends-shade{opacity:.55;background:linear-gradient(90deg,#142120 0%,#142120e0 22%,#14212022 47%,transparent 60%)}
+.friends-copy{top:55%;width:35%;font-size:clamp(14px,1.12vw,20px)}
+.friends-strip{inset:0;width:100%;height:100%;max-height:none;display:block;overflow:visible;z-index:5}
+.friends-strip img{height:auto;max-height:none;width:auto;max-width:none;transform-origin:center bottom;object-fit:contain;filter:drop-shadow(0 6px 12px #0007);border:1px solid #e6c6ab55}
+.friends-strip img:nth-child(1){left:4%;right:auto;top:auto;bottom:3.5%;height:29%;max-width:16%;rotate:-4deg}
+.friends-strip img:nth-child(2){left:18%;right:auto;top:auto;bottom:3%;height:29%;max-width:24%;rotate:3deg}
+.friends-strip img:nth-child(3){left:43%;right:auto;top:auto;bottom:3%;height:27%;max-width:18%;rotate:-3deg}
+.friends-strip img:nth-child(4){left:auto;right:16%;top:auto;bottom:4%;height:32%;max-width:18%;rotate:-4deg}
+.friends-strip img:nth-child(5){left:auto;right:3.8%;top:auto;bottom:10%;height:37%;max-width:17%;rotate:4deg}
+@media(min-width:761px) and (max-width:1050px){
+.friends-copy{top:45%;width:42%;font-size:14px}
+.friends-hero,.friends-foreground{left:39%;top:7%;width:57%;max-height:77%}
+.friends-strip img:nth-child(n){height:23%;bottom:3%}
+.friends-strip img:nth-child(5){bottom:8%;height:30%}
+}
+@media(min-width:1051px) and (max-height:720px){
+.friends-copy{top:54%;font-size:clamp(13px,1.05vw,17px)}
+.friends-strip img:nth-child(1),.friends-strip img:nth-child(2){height:25%}
+}
+@media(max-width:760px){
+.friends-composition::before{filter:blur(20px);opacity:.2}
+.friends-hero,.friends-foreground{left:6%;top:15%;width:min(88%,34cqh);max-height:48%}
+.friends-heading{top:6%}
+.friends-copy{top:62%;width:90%;font-size:clamp(13px,3.3vw,17px)}
+.friends-strip img:nth-child(n){top:auto;bottom:1%;height:13%;max-width:19%;rotate:0deg;border:0}
+.friends-strip img:nth-child(1){left:2%;right:auto}
+.friends-strip img:nth-child(2){left:21%;right:auto}
+.friends-strip img:nth-child(3){left:41%;right:auto}
+.friends-strip img:nth-child(4){left:61%;right:auto}
+.friends-strip img:nth-child(5){left:81%;right:auto}
+}
+@media(max-width:760px) and (max-height:680px){
+.friends-hero,.friends-foreground{top:17%;width:min(86%,27cqh);max-height:38%}
+.friends-copy{top:56%;font-size:13px;line-height:1.22}
+.friends-strip img:nth-child(n){height:11%;bottom:1%}
+}

@@ -77,6 +77,11 @@ for(const [width,height] of [[320,568],[390,844],[1440,900]]){
   assert.ok(editorial.mask!=='none'&&editorial.maskAligned,'foreground matches original photograph '+JSON.stringify(editorial));
   assert.ok(editorial.titleBottom<=editorial.bodyTop+2,'headline and reading copy do not collide '+JSON.stringify(editorial));
   assert.ok(editorial.chrome==='rgb(20, 33, 32)'&&editorial.stageBg===editorial.chrome&&editorial.nav==='rgba(0, 0, 0, 0)'&&editorial.footer==='rgba(0, 0, 0, 0)','no blue navigation bands '+JSON.stringify(editorial));
+  const cards=await pathPage.evaluate(()=>{
+   const scene=friendsLayer.getBoundingClientRect(),strip=friendsStrip.getBoundingClientRect();
+   return {height:scene.height,stripHeight:strip.height,frames:stripPhotos.map(img=>{const r=img.getBoundingClientRect();return {height:r.height,top:r.top-scene.top,bottom:r.bottom-scene.top,left:r.left-scene.left,right:r.right-scene.left,visible:Number(getComputedStyle(img).opacity)>.95}}),width:scene.width};
+  });
+  assert.ok(cards.stripHeight>=cards.height*.99&&cards.frames.length===5&&cards.frames.every(r=>r.visible&&r.height>cards.height*.20&&r.top>cards.height*.53&&r.bottom<=cards.height+2&&r.left>=0&&r.right<=cards.width+2),'full-size photographs occupy the bottom of the composition '+JSON.stringify(cards));
   await pathPage.screenshot({path:'qa/'+width+'-friends-actual-layered.png'});
  }
  for(const [part,selector] of [[.12,'.organic-view'],[.48,'.social-results'],[.70,'.performance-view']]){

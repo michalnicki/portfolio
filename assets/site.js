@@ -171,12 +171,13 @@ const personalBeats={"13":[["Pierwszy aparat","Zaczęło się od<br><em>znajomyc
 const flowSceneIds=new Set([12,13]);
 const flowCanvas=q('#individual-flow'),flowTitle=q('#flow-title'),flowCaption=q('#flow-caption');
 const flowStart=starts[12],flowEnd=total;
-const friendsDirection={hero:'story-01',rail:['story-27','foto-koncert-maski-9','koncert-02','koncert'],strip:['story-26','story-10','portret'],accent:'#bc4945',background:'#142120'};
+const friendsDirection={hero:'story-01',rail:['story-27','foto-koncert-maski-9','koncert-02','koncert'],strip:['story-26','story-10','sport-wodny','foto-koncert-06-11-29','portret'],accent:'#bc4945',background:'#142120'};
 const originPhoto=q('#origin-photo'),friendsHero=q('#friends-hero'),friendsRail=q('#friends-rail'),friendsStrip=q('#friends-strip'),storyRail=q('#story-filmstrip');
 const originLayer=q('#origin-composition'),friendsLayer=q('#friends-composition'),friendsForeground=q('#friends-foreground');
 function storyImage(el,id){const item=byId(id);if(!item)throw Error('Missing story photo '+id);if(el.dataset.photoId!==id){el.src=item.src;el.alt=item.title;el.dataset.photoId=id}}
 storyImage(originPhoto,'story-first-frame');storyImage(friendsHero,friendsDirection.hero);
 friendsForeground.style.backgroundImage='url("'+friendsHero.src+'")';
+friendsLayer.style.setProperty('--friends-photo-bg','url("'+friendsHero.src+'")');
 friendsForeground.hidden=friendsDirection.hero!=='story-01';
 function storySlot(parent,id){const node=document.createElement('img');node.decoding='async';storyImage(node,id);parent.append(node);return node}
 // A single filmstrip container, with chapter-specific image lists. No duplicated frames.
@@ -192,8 +193,8 @@ function fitFriendsType(){
  lines.forEach((line,i)=>{
   line.style.fontSize='100px';
   const base=line.offsetWidth;if(!base)return;
-  const target=w*(mobile?(i?.91:.84):(i?.90:.76));
-  const size=Math.min(target*100/base,h*(mobile?.13:(i?.245:.205)));
+  const target=w*(mobile?(i?.95:.90):(i?.955:.86));
+  const size=Math.min(target*100/base,h*(mobile?.14:(i?.28:.235)));
   line.style.fontSize=size.toFixed(2)+'px';
  });
 }
@@ -222,7 +223,7 @@ function renderIndividual(t,alpha){
  flowCanvas.style.setProperty('--friends-accent',friendsDirection.accent);
  const railStyle=getComputedStyle(storyRail),railPadding=parseFloat(railStyle.paddingTop)+parseFloat(railStyle.paddingBottom);const maxTravel=Math.max(0,friendsRail.scrollHeight-storyRail.clientHeight+railPadding);
  friendsRail.style.transform='translate3d(0,'+(-(staticMotion?0:ease(clamp((p1-.13)/.8)))*maxTravel)+'px,0)';
- stripPhotos.forEach((img,i)=>{const a=staticMotion?1:ease(clamp((p1-.10-i*.10)/.22));img.style.opacity=String(a);img.style.transform='translateY('+((1-a)*22)+'px)'});
+ stripPhotos.forEach((img,i)=>{const a=staticMotion?1:ease(clamp((p1-.055-i*.055)/.20));img.style.opacity=String(a);img.style.transform='translate3d('+((i%2===0?-1:1)*(1-a)*28)+'px,'+((1-a)*36)+'px,0) scale('+(.86+.14*a)+')'});
 }
 function animateResultsHook(p){const s=q('.results-hook'),progress=reduced.matches?1:ease(clamp(p/.57));s.style.setProperty('--hook-progress',String(progress));s.querySelectorAll('[data-hook-value]').forEach((el,i)=>{const a=reduced.matches?1:ease(clamp((p-i*.055)/.45)),num=Number(el.dataset.hookValue);el.textContent=(num*a).toLocaleString('pl-PL',{minimumFractionDigits:i===2?2:0,maximumFractionDigits:i===2?2:0});});}
 function render(){raf=0;const t=timeline(),n=sceneAt(t),raw=clamp((t-starts[n])/timing[n]),next=storyOrder[Math.min(storyOrder.indexOf(n)+1,storyOrder.length-1)],trans=n===next?0:clamp((raw-hold(n))/(1-hold(n))),u=reduced.matches?(trans>.5?1:0):ease(trans),shown=u>=.5?next:n;setActive(shown);stage.style.setProperty('--stage-bg',color(palette[n][0],palette[next][0],u));stage.style.setProperty('--stage-ink',color(palette[n][1],palette[next][1],u));const local=clamp(raw/hold(n));
