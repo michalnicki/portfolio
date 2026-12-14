@@ -25,3 +25,20 @@ with tempfile.TemporaryDirectory() as directory:
 # Beauty begins with an intentionally dark fade; use a representative frame for
 # the poster and reduced-motion mode rather than an almost black initial frame.
 subprocess.run(["ffmpeg","-v","error","-y","-ss","3","-i",str(OUT / "story-video-02.mp4"),"-frames:v","1","-vf","scale=720:-2","-c:v","libwebp","-quality","88",str(OUT / "story-video-02.webp")],check=True)
+
+# Replace the temporary portrait aerial shot with the final 16:9 drone footage.
+with tempfile.TemporaryDirectory() as directory:
+    archive = pathlib.Path(directory) / "drone-v2.zip"
+    if not gdown.download(id="1GB10p5V_UWs6wDwz3ccpIkcVEN1alLEB", output=str(archive), quiet=False):
+        raise RuntimeError("Unable to download final aerial footage")
+    with zipfile.ZipFile(archive) as source:
+        for name in ("story-video-01.mp4", "story-video-01.webp"):
+            target = OUT / name
+            target.write_bytes(source.read(name))
+    with Image.open(OUT / "story-video-01.webp") as im:
+        assert im.width / im.height == 16 / 9
+        im.verify()
+    dimensions = subprocess.check_output(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height,r_frame_rate", "-of", "csv=p=0", str(OUT / "story-video-01.mp4")], text=True).strip()
+    if dimensions != "1920,1080,50/1":
+        raise RuntimeError("Unexpected final drone format: " + dimensions)
+    print("Final aerial footage:", dimensions, flush=True)
