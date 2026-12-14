@@ -55,9 +55,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          test "$(gh api repos/michalnicki/portfolio/actions/runs/49328297173 --jq .head_sha)" = "34fae9830efe64438fb95209117e9b6e0199d3cd"
-          gh run watch 49328297173 --repo michalnicki/portfolio --exit-status --interval 5
-          test "$(gh api repos/michalnicki/portfolio/actions/runs/49328297173 --jq .conclusion)" = "success"
+          test "$(gh api repos/michalnicki/portfolio/actions/runs/49329619843 --jq .head_sha)" = "9407ecbc8cc1c27a422492ce18ec9e26427cab97"
+          gh run watch 49329619843 --repo michalnicki/portfolio --exit-status --interval 5
+          test "$(gh api repos/michalnicki/portfolio/actions/runs/49329619843 --jq .conclusion)" = "success"
       - uses: actions/configure-pages@v5
         with:
           enablement: true
@@ -81,7 +81,7 @@ jobs:
           test -s /tmp/portfolio-site/v3/assets/site.css
           test -s /tmp/portfolio-site/v3/assets/site.js
           # Publish V4 alongside the immutable V2 and V3 reference builds.
-          git fetch --no-tags --depth=1 origin 34fae9830efe64438fb95209117e9b6e0199d3cd
+          git fetch --no-tags --depth=1 origin 9407ecbc8cc1c27a422492ce18ec9e26427cab97
           mkdir -p /tmp/portfolio-site/v4
           git archive FETCH_HEAD index.html assets | tar -x -C /tmp/portfolio-site/v4
           test -s /tmp/portfolio-site/v4/index.html
@@ -94,14 +94,14 @@ jobs:
           name: mysliborz-62-media
           path: /tmp/portfolio-site/v4/assets/media
           github-token: ${{ github.token }}
-          run-id: 49328297173
+          run-id: 49329619843
       - name: Retrieve tested portrait variants
         uses: actions/download-artifact@v4
         with:
           name: story-portrait-media
           path: /tmp/portfolio-site/v4/assets/media
           github-token: ${{ github.token }}
-          run-id: 49328297173
+          run-id: 49329619843
       - name: Require both tested preview files
         run: |
           test -s /tmp/portfolio-site/v4/assets/media/mysliborz-preview-62.mp4
@@ -198,19 +198,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 34fae9830efe64438fb95209117e9b6e0199d3cd
+          ref: 9407ecbc8cc1c27a422492ce18ec9e26427cab97
       - uses: actions/download-artifact@v4
         with:
           name: mysliborz-62-media
           path: assets/media
           github-token: ${{ github.token }}
-          run-id: 49328297173
+          run-id: 49329619843
       - uses: actions/download-artifact@v4
         with:
           name: story-portrait-media
           path: assets/media
           github-token: ${{ github.token }}
-          run-id: 49328297173
+          run-id: 49329619843
       - name: Verify published V4 code matches tested source
         run: |
           python3 - <<'PY'
