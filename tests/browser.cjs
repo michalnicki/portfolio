@@ -58,7 +58,7 @@ for(const [width,height] of [[320,568],[390,844],[1440,900]]){
    await pathPage.waitForFunction(s=>flowCanvas.dataset.chapter===(s===12?'origin':'friends'),scene);
    await pathPage.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
    const status=await pathPage.evaluate(()=>{const e=q('.story-inner'),rect=e.getBoundingClientRect(),origin=flowCanvas.dataset.chapter==='origin',caption=q(origin?'.origin-caption':'.friends-copy').getBoundingClientRect();return {bounds:rect.toJSON(),caption:caption.toJSON(),photos:[...q(origin?'#origin-composition':'#friends-composition').querySelectorAll('img')].map(i=>i.dataset.photoId),font:parseFloat(getComputedStyle(q(origin?'.origin-caption':'.friends-copy')).fontSize)}});
-   assert.ok(status.caption.bottom<=status.bounds.bottom+2&&status.caption.left>=0&&status.caption.right<=innerWidth+2&&status.font>=13,'story copy fits '+JSON.stringify(status));
+   assert.ok(status.caption.bottom<=status.bounds.bottom+2&&status.caption.left>=0&&status.caption.right<=width+2&&status.font>=13,'story copy fits '+JSON.stringify(status));
    assert.ok(status.photos.every(id=>!['story-breakthrough','story-11','story-20'].includes(id)),'no future chapter photography');
    await pathPage.screenshot({path:'qa/'+width+'-approved-'+scene+'-'+Math.round(p*100)+'.png'});
   }
