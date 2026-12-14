@@ -30,6 +30,11 @@ jobs:
           fi
           bash scripts/prepare-mysliborz.sh
           bash scripts/prepare-story-portrait.sh
+      - name: Prepare professional photography from supplied Drive folder
+        run: |
+          python3 -m venv /tmp/portfolio-photo-env
+          /tmp/portfolio-photo-env/bin/pip install --quiet gdown Pillow
+          /tmp/portfolio-photo-env/bin/python scripts/prepare-professional.py
       - name: Test four viewport sizes
         run: |
           mkdir -p qa
