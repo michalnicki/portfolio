@@ -167,21 +167,17 @@ const personalBeats={"13":[["Pierwszy aparat","Zaczęło się od<br><em>znajomyc
 // Each narrative beat has its own restrained dark photographic palette.
 
 /* ONE continuous Individual canvas. Chapter numbers are navigation anchors, not slides. */
-// Individual: approved opening and chapter 02 only. Independently authored
-// compositions, no legacy collision solver or unapproved story chapters.
+// Individual: approved chapters; the photographic rail is a shared stage layer.
 const flowSceneIds=new Set([12,13]);
 const flowCanvas=q('#individual-flow'),flowTitle=q('#flow-title'),flowCaption=q('#flow-caption');
 const flowStart=starts[12],flowEnd=total;
-const friendsDirection={
- hero:'story-01',
- rail:['portret','story-27','foto-koncert-maski-9','koncert-02'],
- strip:['story-26','story-10'],
- accent:'#a43d3c',background:'#142120'
-};
-const originPhoto=q('#origin-photo'),friendsHero=q('#friends-hero'),friendsRail=q('#friends-rail'),friendsStrip=q('#friends-strip');
+const friendsDirection={hero:'story-01',rail:['portret','story-27','foto-koncert-maski-9','koncert-02'],strip:['story-26','story-10'],accent:'#bc4945',background:'#142120'};
+const originPhoto=q('#origin-photo'),friendsHero=q('#friends-hero'),friendsRail=q('#friends-rail'),friendsStrip=q('#friends-strip'),storyRail=q('#story-filmstrip');
+const originLayer=q('#origin-composition'),friendsLayer=q('#friends-composition');
 function storyImage(el,id){const item=byId(id);if(!item)throw Error('Missing story photo '+id);if(el.dataset.photoId!==id){el.src=item.src;el.alt=item.title;el.dataset.photoId=id}}
 storyImage(originPhoto,'story-first-frame');storyImage(friendsHero,friendsDirection.hero);
 function storySlot(parent,id){const node=document.createElement('img');node.decoding='async';storyImage(node,id);parent.append(node);return node}
+// A single filmstrip container, with chapter-specific image lists. No duplicated frames.
 const railPhotos=friendsDirection.rail.map(id=>storySlot(friendsRail,id));
 const stripPhotos=friendsDirection.strip.map(id=>storySlot(friendsStrip,id));
 function renderIndividual(t,alpha){
@@ -189,24 +185,25 @@ function renderIndividual(t,alpha){
  const rect=stage.getBoundingClientRect(),top=q('.header').getBoundingClientRect().bottom-rect.top,bottom=rect.bottom-q('#chapter-nav').getBoundingClientRect().top;
  flowCanvas.style.setProperty('--story-top',Math.max(0,top)+'px');flowCanvas.style.setProperty('--story-bottom',Math.max(0,bottom)+'px');
  stage.style.setProperty('--stage-ink','#f6f1e9');
- const chapter=t<starts[13]?12:13,p=clamp((t-starts[chapter])/timing[chapter]),origin=chapter===12,staticMotion=reduced.matches;
- flowCanvas.dataset.titleKey=origin?'origin':'friends';flowCanvas.dataset.chapter=origin?'origin':'friends';
- q('#origin-composition').hidden=!origin;q('#friends-composition').hidden=origin;
- q('#origin-composition').inert=!origin;q('#friends-composition').inert=origin;
- if(origin){
-  const grow=ease(clamp((p-.23)/.33)),first=1-ease(clamp((p-.19)/.19)),word=ease(clamp((p-.36)/.12))*(1-ease(clamp((p-.66)/.16))),body=ease(clamp((p-.72)/.13));
-  const z=staticMotion?1:grow;
-  flowCanvas.style.setProperty('--origin-grow',String(z));flowCanvas.style.setProperty('--origin-first',String(staticMotion?0:first));flowCanvas.style.setProperty('--origin-word',String(staticMotion?1:word));flowCanvas.style.setProperty('--origin-copy',String(staticMotion?1:body));
-  flowCanvas.style.setProperty('--origin-text-scale',String(mix(.78,1,ease(clamp(p/.18)))));
- }else{
-  const reveal=staticMotion?1:ease(clamp(p/.19)),second=staticMotion?1:ease(clamp((p-.065)/.20)),photos=staticMotion?1:ease(clamp((p-.19)/.21));
-  flowCanvas.style.setProperty('--friends-in',String(reveal));flowCanvas.style.setProperty('--friends-second',String(second));flowCanvas.style.setProperty('--friends-photos',String(photos));
-  flowCanvas.style.setProperty('--friends-zoom',String(staticMotion?1:mix(1,1.08,ease(p))));
-  flowCanvas.style.setProperty('--friends-rail-offset',String(staticMotion?0:-ease(clamp((p-.25)/.66))*25)+'%');
-  flowCanvas.style.setProperty('--friends-accent',friendsDirection.accent);
-  // One stable reading position, ordered reveals, no swapping the hero or palette.
-  stripPhotos.forEach((img,i)=>{img.style.opacity=String(staticMotion?1:ease(clamp((p-.16-i*.075)/.18)));img.style.transform='translateY('+((staticMotion?0:1-ease(clamp((p-.16-i*.075)/.18)))*18)+'px)'});
- }
+ const origin=t<starts[13],p0=clamp((t-starts[12])/timing[12]),p1=clamp((t-starts[13])/timing[13]),staticMotion=reduced.matches;
+ // Continuous, reversible blend across the chapter boundary; no hidden/show cut.
+ const transitionStart=starts[13]-timing[12]*.055,transitionEnd=starts[13]+timing[13]*.12;
+ const blend=staticMotion?(origin?0:1):ease(clamp((t-transitionStart)/(transitionEnd-transitionStart)));
+ flowCanvas.dataset.titleKey=origin?'origin':'friends';flowCanvas.dataset.chapter=origin?'origin':'friends';flowCanvas.dataset.blend=blend.toFixed(4);
+ originLayer.hidden=blend>=1;friendsLayer.hidden=blend<=0;
+ originLayer.inert=!origin;friendsLayer.inert=origin;
+ originLayer.style.opacity=String(1-blend);friendsLayer.style.opacity=String(blend);
+ storyRail.style.opacity=String(blend);storyRail.hidden=blend<=0;storyRail.inert=true;
+ const grow=ease(clamp((p0-.23)/.33)),first=1-ease(clamp((p0-.19)/.19)),word=ease(clamp((p0-.36)/.12))*(1-ease(clamp((p0-.66)/.16))),body=ease(clamp((p0-.72)/.13));
+ flowCanvas.style.setProperty('--origin-grow',String(staticMotion?1:grow));flowCanvas.style.setProperty('--origin-first',String(staticMotion?0:first));flowCanvas.style.setProperty('--origin-word',String(staticMotion?1:word));flowCanvas.style.setProperty('--origin-copy',String(staticMotion?1:body));
+ flowCanvas.style.setProperty('--origin-text-scale',String(mix(.78,1,ease(clamp(p0/.18)))));flowCanvas.style.setProperty('--origin-exit',String(blend));
+ const incoming=clamp((t-transitionStart)/(transitionEnd-transitionStart));
+ const reveal=staticMotion?1:ease(clamp(incoming/.75)),second=staticMotion?1:ease(clamp((incoming-.12)/.88)),photos=staticMotion?1:ease(clamp((p1-.04)/.28));
+ flowCanvas.style.setProperty('--friends-in',String(reveal));flowCanvas.style.setProperty('--friends-second',String(second));flowCanvas.style.setProperty('--friends-photos',String(photos));
+ flowCanvas.style.setProperty('--friends-accent',friendsDirection.accent);
+ const maxTravel=Math.max(0,friendsRail.scrollHeight-storyRail.clientHeight+20);
+ friendsRail.style.transform='translate3d(0,'+(-(staticMotion?0:ease(clamp((p1-.13)/.8)))*maxTravel)+'px,0)';
+ stripPhotos.forEach((img,i)=>{const a=staticMotion?1:ease(clamp((p1-.10-i*.10)/.22));img.style.opacity=String(a);img.style.transform='translateY('+((1-a)*22)+'px)'});
 }
 function animateResultsHook(p){const s=q('.results-hook'),progress=reduced.matches?1:ease(clamp(p/.57));s.style.setProperty('--hook-progress',String(progress));s.querySelectorAll('[data-hook-value]').forEach((el,i)=>{const a=reduced.matches?1:ease(clamp((p-i*.055)/.45)),num=Number(el.dataset.hookValue);el.textContent=(num*a).toLocaleString('pl-PL',{minimumFractionDigits:i===2?2:0,maximumFractionDigits:i===2?2:0});});}
 function render(){raf=0;const t=timeline(),n=sceneAt(t),raw=clamp((t-starts[n])/timing[n]),next=storyOrder[Math.min(storyOrder.indexOf(n)+1,storyOrder.length-1)],trans=n===next?0:clamp((raw-hold(n))/(1-hold(n))),u=reduced.matches?(trans>.5?1:0):ease(trans),shown=u>=.5?next:n;setActive(shown);stage.style.setProperty('--stage-bg',color(palette[n][0],palette[next][0],u));stage.style.setProperty('--stage-ink',color(palette[n][1],palette[next][1],u));const local=clamp(raw/hold(n));
