@@ -404,3 +404,23 @@ dialog{border:0;padding:clamp(18px,4vw,48px);width:min(1200px,calc(100% - 24px))
 .case-visual #case-image .edit-message>small{font-size:clamp(7px,4cqh,12px);line-height:1.15}
 .case-visual #case-image .edit-layers{font-size:clamp(7px,4cqh,13px);gap:clamp(1px,1cqh,5px);line-height:1.1}
 @media(max-width:760px){.case-visual #case-image .edit-message>strong{font-size:clamp(12px,min(5vw,16cqh),28px)}}
+
+/* Vertical players have a vertical viewport, not a wide black cinema frame. */
+#library.video-detail #media{background:transparent}
+#library.video-detail #media>iframe.vertical,#library.video-detail #media>video.vertical{aspect-ratio:9/16;align-self:center;object-fit:contain;object-position:center}
+/* Campaign goal: both columns fit the actual content region at short heights. */
+.case-visual #case-image .case-brief{container-type:size;min-height:0;grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1.18fr) minmax(0,.82fr);gap:clamp(10px,3cqw,55px)}
+.case-visual #case-image .brief-message{min-height:0;gap:clamp(4px,2.1cqh,16px);align-self:center}
+.case-visual #case-image .brief-message>strong{font-size:clamp(19px,min(5vw,16cqh),82px);line-height:.96;transform:none}
+.case-visual #case-image .brief-message>small{font-size:clamp(8px,2.9cqh,13px)}
+.case-visual #case-image .brief-message>p{font-size:clamp(11px,min(1.4vw,4.8cqh),20px);line-height:1.26}
+.case-visual #case-image .brief-vehicles{gap:clamp(4px,1.2cqw,16px)}
+.case-visual #case-image .brief-vehicles>div{gap:clamp(2px,1cqh,6px);padding:clamp(2px,1.6cqh,8px) 2px;transform:none}
+.case-visual #case-image .brief-vehicles svg{width:clamp(22px,min(5vw,11cqh),60px)}
+.case-visual #case-image .brief-vehicles span{font-size:clamp(9px,min(1.2vw,3.6cqh),15px);line-height:1.1}
+.case-visual #case-image .brief-orbit{min-width:0;height:100%;overflow:hidden}
+.case-visual #case-image .brief-orbit svg{width:100%;height:100%;max-width:100%;max-height:100%;overflow:hidden}
+.case-visual #case-image .brief-orbit>div{padding:clamp(5px,2cqh,12px) clamp(8px,2cqw,20px)}
+.case-visual #case-image .brief-orbit b{font-size:clamp(22px,min(5vw,14cqh),74px)}
+.case-visual #case-image .brief-orbit span{font-size:clamp(8px,2.6cqh,12px)}
+@media(max-width:760px){.case-visual #case-image .case-brief{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:5px}.case-visual #case-image .brief-message{gap:5px}.case-visual #case-image .brief-message>strong{font-size:clamp(18px,min(7vw,10cqh),36px)}.case-visual #case-image .brief-message>p{font-size:clamp(10px,3.5cqh,13px)}.case-visual #case-image .brief-vehicles svg{width:clamp(20px,7cqh,28px)}.case-visual #case-image .brief-orbit b{font-size:clamp(20px,9cqh,38px)}}
