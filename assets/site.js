@@ -53,7 +53,7 @@ rail.dataset.count=String(arr.length);cards.forEach((card,j)=>{const item=arr[j]
 const allReels=[{"id":"klaudia","title":"Klaudia – kampania","url":"https://drive.google.com/file/d/1sYiZGXLYEERjlqSYvX9USo1C_r-Ua60Y/view?usp=drivesdk"},{"id":"mysliborz","title":"Myślibórz","url":"https://drive.google.com/file/d/1qZGYxlhKF8Tf8SqcQDm0cpzBTNpsy75r/view?usp=drivesdk"},{"id":"mlodziezowa","title":"Młodzieżowa","url":"https://drive.google.com/file/d/1ObaOIOVQqrEV0eSubToUU2_imQ1z6tx9/view"},{"id":"radosna","title":"Radosna","url":"https://drive.google.com/file/d/1SZ3SuZaMTRt3tmPBwl2TlNb-XQxPj7-m/view"},{"id":"kaucja","title":"Najczęstsze pytania · kaucja","url":"https://drive.google.com/file/d/1Oadlul_QDdJaKzDn-tNL-XNn6HjH2OLJ/view"},{"id":"komarowa","title":"Komarowa · Charzykowy","url":"https://drive.google.com/file/d/1NKuPaUBGEhe2HDV7NpkJ_waVYCH2DePp/view"},{"id":"owink","title":"Owink","url":"https://drive.google.com/file/d/1gkD1pNfamXG2E3rMSW9kQV2DCNoaruUX/view"},{"id":"sonda","title":"Sonda uliczna","url":"https://drive.google.com/file/d/1R8qvdBdMtflLWrco2DcmuSFW8KkE9lGO/view"},{"id":"chojnice-info","title":"Chojnice · rolka informacyjna","url":"https://drive.google.com/file/d/1LTjJFoWgWxR5CoUhnDkH358tF_rg2Q_E/view"},{"id":"paulina-sprzedaz","title":"Paulina · rolka sprzedażowa","url":"https://drive.google.com/file/d/1ROgYcui8ieDp-M6VNH_MycC-DO-RvgHi/view"}].map(p=>({...p,category:'vertical',also:'social',type:'drive',aspect:'vertical',poster:'assets/media/'+p.id+'-poster.webp',preview:'assets/media/'+p.id+'-preview.mp4',...(p.id==='mysliborz'?{poster:'assets/media/mysliborz-poster-62.webp',preview:'assets/media/mysliborz-preview-62.mp4',previewSourceStart:62}:{}),subtitle:'WIDEO / 9:16',description:'Pełna realizacja z dźwiękiem. Odtwarzacz ładuje się dopiero po otwarciu.'}));
 const reels=['klaudia','mysliborz','radosna','komarowa','owink'].map(id=>allReels.find(p=>p.id===id));
 const flightPhotoIds=['story-28','story-29','story-31','story-39','story-33','story-32','story-35','story-24'];
-const flightDuration=.8+flightPhotoIds.length*.82,pauseDuration=2.2;
+const flightDuration=.8+flightPhotoIds.length*.82,pauseDuration=4.5;
 const storyOrder=[0,18,1,2,3,4,5,6,7,8,9,10,11,12,13,14,20,15,19,16],timing=[1,3.2,4.0,6.1,2.1,4.0,2.8,3.8,4.5,4.0,3.2,1.5,2.8,4.2,4.1,3.2,flightDuration+pauseDuration,3.0,1.7,3.4,3.8],starts=[];let total=0;for(const i of storyOrder){starts[i]=total;total+=timing[i]}
 const chapters=[0,1,2,3,4,4,4,4,5,6,7,8,9,9,9,9,9,9,0,9,9],labels=['INTRO','WIDEO 16:9','SHORT FORM','DESIGN','FOTOGRAFIA','FOTOGRAFIA','FOTOGRAFIA','FOTOGRAFIA','KOMUNIKACJA','CASE STUDY','TECHNOLOGIA','KONTAKT','POCZĄTEK','PIERWSZE KADRY','ZLOTY SAMOCHODOWE','PIERWSZE ZLECENIA','PRZERWA','OD ZDJĘĆ DO FILMU','WYNIKI','WŁASNA PERSPEKTYWA','PRZEŁOMOWY KADR'];
 const palette=[['#e1e5e3','#203448'],['#111b27','#edf2f4'],['#d7e1e4','#1b3341'],['#e7e3d9','#213d45'],['#c8d1d0','#1a303d'],['#14222e','#f2f4f4'],['#d6dad3','#233b47'],['#14222e','#f2f4f4'],['#dce5e6','#183041'],['#e6e5db','#233b48'],['#dce5e6','#203448'],['#e2e7e5','#172d3a'],['#102d48','#eff4f7'],['#151a20','#e9e9e5'],['#202b2c','#f0ece2'],['#102d48','#eff4f7'],['#22282b','#eeeae2'],['#1b2731','#eff4f7'],['#152b3c','#edf2f4'],['#18212b','#f4e9dc'],['#211610','#f5e1ca']];
@@ -197,7 +197,7 @@ const progress=reduced.matches?1:ease(clamp((p-.30)/.20));c.style.setProperty('-
 }
 function imageRect(el){const r=el.getBoundingClientRect();if(!el.naturalWidth||!el.naturalHeight)return r;const k=Math.min(r.width/el.naturalWidth,r.height/el.naturalHeight),w=el.naturalWidth*k,h=el.naturalHeight*k;return {left:r.left+(r.width-w)/2,top:r.top+(r.height-h)/2,width:w,height:h}}
 function morphBetween(from,to,t){const a=q(from),b=q(to);if(!a||!b)return;const src=a.currentSrc||a.src,dst=b.currentSrc||b.src;if(!src||!dst||src===dst)return;const ar=imageRect(a),br=imageRect(b),sr=stage.getBoundingClientRect();if(!ar.width||!br.width)return;const u=ease(t),w=mix(ar.width,br.width,u),h=mix(ar.height,br.height,u);morph.style.width=w+'px';morph.style.height=h+'px';morph.style.transform='translate3d('+mix(ar.left-sr.left,br.left-sr.left,u)+'px,'+mix(ar.top-sr.top,br.top-sr.top,u)+'px,0)';morph.style.visibility='visible';morph.style.opacity=String(ease(t/.45));if(morphImg.src!==dst)morphImg.src=dst;b.style.visibility='hidden'}
-const personalBeats={"13":[["Pierwszy aparat","Zaczęło się od<br><em>znajomych.</em>","Rok po pierwszym zdjęciu kupiłem kolejny aparat. Fotografowałem znajomych, osiemnastki i imprezy. Szukałem okazji, żeby sprawdzić się w nowych warunkach."],["Motoryzacja","Zloty stały się<br><em>moim plenerem.</em>","Zamiast fotografować tylko samochody, zacząłem szukać charakteru miejsca, ludzi, światła i ruchu. Każdy zlot był okazją do zrobienia czegoś innego."],["Pierwsze zlecenia","Jedno zdjęcie.<br><em>Kolejna okazja.</em>","Na jednym ze zlotów poznałem osobę, od której dostałem pierwsze zlecenie na studniówkę. Fotografia zaczęła otwierać przede mną kolejne drzwi, a nawet… kościoły."]],"14":[["Podróże","Poza briefem.<br><em>Po swojemu.</em>","W podróży nie muszę realizować oczekiwań klienta. Mogę zwolnić, obserwować i szukać kadru, który zwróci moją uwagę."],["Perspektywa","Patrzę<br><em>warstwami.</em>","Lubię fotografować przez liście, szyby, ogrodzenia. To, co pozornie przeszkadza, potrafi nadać obrazowi głębi i skierować wzrok odbiorcy."],["Własny styl","Nie tylko to,<br><em>co widać.</em>","Interesuje mnie, jak światło, kolor i pierwszy plan zmieniają odbiór sceny. Ten sposób patrzenia przenoszę również do realizacji komercyjnych."]],"16":[["Przerwa","Na jakiś czas<br><em>odłożyłem aparat.</em>","Na studiach fotografia zeszła na dalszy plan. Przez około trzy lata moje życie wyglądało inaczej."],["Powrót do Chojnic","Co właściwie<br><em>chcę robić?</em>","Po powrocie do Chojnic postanowiłem wrócić do tworzenia. Miałem już własne zdjęcia i doświadczenie w pisaniu, ale chciałem sprawdzić się zawodowo."],["Pierwsza agencja","Wysłałem<br><em>swoje portfolio.</em>","Skontaktowałem się z Gregor Media. Tam fotografia przestała być jedyną formą, w której mogłem opowiadać historie."]],"17":[["Pierwsze filmy","A potem<br><em>obraz ożył.</em>","W Gregor Media zacząłem tworzyć pierwsze rolki. Fotografowałem restauracje, wydarzenia i realizacje dla firm, a równolegle uczyłem się montażu."],["Więcej swobody","Chciałem<br><em>robić więcej.</em>","W kolejnej pracy coraz mocniej rozwijałem produkcję wideo: od koncepcji i scenariusza przez nagrania, ujęcia z drona aż po montaż."],["Kolejne drzwi","Realizacja rodzi<br><em>realizację.</em>","Po obejrzeniu mojego filmu nieruchomościowego dostałem propozycję nakręcenia teledysku. Z czasem pojawiły się kolejne niezależne zlecenia."]]};
+const personalBeats={"13":[["Pierwszy aparat","Zaczęło się od<br><em>znajomych.</em>","Rok po pierwszym zdjęciu kupiłem kolejny aparat. Fotografowałem znajomych, osiemnastki i imprezy. Szukałem okazji, żeby sprawdzić się w nowych warunkach."],["Motoryzacja","Zloty stały się<br><em>moim plenerem.</em>","Zamiast fotografować tylko samochody, zacząłem szukać charakteru miejsca, ludzi, światła i ruchu. Każdy zlot był okazją do zrobienia czegoś innego."],["Pierwsze zlecenia","Jedno zdjęcie.<br><em>Kolejna okazja.</em>","Na jednym ze zlotów poznałem osobę, od której dostałem pierwsze zlecenie na studniówkę. Fotografia zaczęła otwierać przede mną kolejne drzwi, a nawet… kościoły."]],"14":[["Podróże","Poza briefem.<br><em>Po swojemu.</em>","W podróży nie muszę realizować oczekiwań klienta. Mogę zwolnić, obserwować i szukać kadru, który zwróci moją uwagę."],["Perspektywa","Patrzę<br><em>warstwami.</em>","Lubię fotografować przez liście, szyby, ogrodzenia. To, co pozornie przeszkadza, potrafi nadać obrazowi głębi i skierować wzrok odbiorcy."],["Własny styl","Nie tylko to,<br><em>co widać.</em>","Interesuje mnie, jak światło, kolor i pierwszy plan zmieniają odbiór sceny. Ten sposób patrzenia przenoszę również do realizacji komercyjnych."]],"16":[["Przerwa","Na jakiś czas<br><em>zostawiłem aparat.</em>",":("],["Powrót do Chojnic","Co właściwie<br><em>chcę robić?</em>","Po powrocie do Chojnic postanowiłem wrócić do tworzenia. Miałem już własne zdjęcia i doświadczenie w pisaniu, ale chciałem sprawdzić się zawodowo."],["Pierwsza agencja","Wysłałem<br><em>swoje portfolio.</em>","Skontaktowałem się z Gregor Media. Tam fotografia przestała być jedyną formą, w której mogłem opowiadać historie."]],"17":[["Pierwsze filmy","A potem<br><em>obraz ożył.</em>","W Gregor Media zacząłem tworzyć pierwsze rolki. Fotografowałem restauracje, wydarzenia i realizacje dla firm, a równolegle uczyłem się montażu."],["Więcej swobody","Chciałem<br><em>robić więcej.</em>","W kolejnej pracy coraz mocniej rozwijałem produkcję wideo: od koncepcji i scenariusza przez nagrania, ujęcia z drona aż po montaż."],["Kolejne drzwi","Realizacja rodzi<br><em>realizację.</em>","Po obejrzeniu mojego filmu nieruchomościowego dostałem propozycję nakręcenia teledysku. Z czasem pojawiły się kolejne niezależne zlecenia."]]};
 // Each narrative beat has its own restrained dark photographic palette.
 
 /* ONE continuous Individual canvas. Chapter numbers are navigation anchors, not slides. */
@@ -249,14 +249,22 @@ function flightGeometry(w){
  const distance=Math.max(0,last-w*.78);
  return {card,gap,offset,first,stride,distance,centers:flightFrames.map((_,i)=>(first+i*stride+w*.12)/(distance+w*1.24))};
 }
+function flightArc(u,w,h){
+ const theta=Math.PI*(.88-.76*clamp(u)),radiusX=.62*w/Math.cos(.12*Math.PI),radiusY=h*.24;
+ return {x:w*.5+radiusX*Math.cos(theta),y:h*.55-radiusY*Math.sin(theta),angle:Math.atan2(radiusY*Math.cos(theta),radiusX*Math.sin(theta))*180/Math.PI};
+}
 function renderFlight(p,staticMotion){
  const u=clamp(p),w=flightLayer.clientWidth;if(!w)return;
  const g=flightGeometry(w);
  flightLayer.style.setProperty('--flight-progress',String(u));
  flightTrack.style.setProperty('--flight-card-width',g.card+'px');
  flightTrack.style.setProperty('--flight-gap',g.gap+'px');
- const x=-.12+1.24*u;
- flightPlane.style.transform='translate3d('+(x*w)+'px,0,0) translate(-50%,-50%) rotate('+(-7+3*Math.sin(u*Math.PI))+'deg)';
+ const h=flightLayer.clientHeight,arc=flightArc(u,w,h);
+ flightPlane.style.transform='translate3d('+arc.x+'px,'+arc.y+'px,0) translate(-50%,-50%) rotate('+(arc.angle)+'deg)';
+ const trail=q('#flight-trail-path'),trailSvg=q('#flight-trail-svg');
+ trailSvg.setAttribute('viewBox','0 0 '+w+' '+h);
+ const points=Array.from({length:33},(_,i)=>flightArc(u*i/32,w,h));
+ trail.setAttribute('d',points.map((a,i)=>(i?'L':'M')+a.x.toFixed(2)+' '+a.y.toFixed(2)).join(' '));
  flightTrack.style.transform='translate3d('+(g.offset-u*g.distance)+'px,0,0)';
  flightFrames.forEach((frame,i)=>{
   const center=g.centers[i],window=.9/Math.max(1,flightFrames.length);
@@ -268,6 +276,22 @@ function renderFlight(p,staticMotion){
   frame.style.setProperty('--cloud-focus',String(focus));
   if(Math.abs(u-center)<Math.max(.24,2.1/flightFrames.length))loadStoryImages([frame.querySelector('img')]);
  });
+}
+const pauseBeats=[...pauseLayer.querySelectorAll('.pause-beat')];
+function renderPause(p,staticMotion){
+ const u=clamp(p)*3,idx=Math.min(2,Math.floor(u));
+ const a=ease(clamp((u-.82)/.36)),b=ease(clamp((u-1.82)/.36));
+ const weights=staticMotion?[0,1,2].map(i=>Number(i===idx)):[1-a,a*(1-b),b];
+ pauseLayer.dataset.beat=String(idx);
+ pauseBeats.forEach((beat,i)=>{
+  const opacity=weights[i];
+  beat.style.opacity=String(opacity);
+  beat.style.visibility=opacity>0?'visible':'hidden';
+  beat.setAttribute('aria-hidden',String(i!==idx));
+  beat.style.transform=staticMotion?'none':'translateY('+((i===idx?1-opacity:opacity-1)*12)+'px)';
+ });
+ pauseLayer.style.setProperty('--pause-light',String(b));
+ pauseLayer.style.setProperty('--pause-face',String(staticMotion?1:ease(clamp((u-.18)/.28))));
 }
 function travelWeights(p){
  const u=clamp(p)*3;
@@ -431,7 +455,7 @@ function renderIndividual(t,alpha){
  travelLayer.hidden=travelBlend<=0||flightBlend>=1;travelLayer.inert=t<starts[19]||t>=starts[16];travelLayer.style.opacity=String(1-flightBlend);
  flightLayer.hidden=flightBlend<=0||pauseBlend>=1;flightLayer.inert=t<starts[16]||pauseP>0;flightLayer.style.opacity=String(flightBlend*(1-pauseBlend));
  pauseLayer.hidden=pauseBlend<=0;pauseLayer.inert=pauseBlend<.5;pauseLayer.style.opacity=String(pauseBlend);
- pauseLayer.style.setProperty('--pause-copy',String(staticMotion?1:ease(clamp((pauseP-.16)/.30))));
+ if(!pauseLayer.hidden)renderPause(pauseP,staticMotion);
  if(!flightLayer.hidden)renderFlight(flightP,staticMotion);travelLayer.style.clipPath='inset(0 '+(100*(1-travelBlend))+'% 0 0)';
  if(!travelLayer.hidden)renderTravel(clamp((t-starts[19])/timing[19]),staticMotion);
  if(!commissionLayer.hidden)renderCommission(commissionP,staticMotion);if(!friendsLayer.hidden)fitFriendsType();

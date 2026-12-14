@@ -106,6 +106,7 @@ for(const [width,height] of [[320,568],[390,844],[1536,760],[1920,1080]]){
  const flightA=await p.evaluate(()=>flightPlane.getBoundingClientRect().left);
  await p.evaluate(()=>go(16,.55,'auto'));await p.waitForTimeout(100);
  assert.ok(await p.evaluate(x=>flowCanvas.dataset.chapter==='flight'&&flightPlane.getBoundingClientRect().left>x&&flightFrames.length===8&&flightFrames.length===flightPhotoIds.length,flightA),'airplane flies right with scroll');
+ assert.ok(await p.evaluate(()=>{const a=flightArc(0,1000,700),b=flightArc(.5,1000,700),c=flightArc(1,1000,700);return a.x<b.x&&b.x<c.x&&b.y<a.y&&b.y<c.y&&a.angle<0&&c.angle>0&&q('#flight-trail-path').getAttribute('d').includes('L')}),'elliptical flight arc and matching trail');
  await p.screenshot({path:'qa/'+width+'-flight.png'});
  const centers=await p.evaluate(()=>flightGeometry(stage.clientWidth).centers);
  for(const [i,center] of centers.entries()){
@@ -118,6 +119,13 @@ for(const [width,height] of [[320,568],[390,844],[1536,760],[1920,1080]]){
 
  await p.evaluate(()=>go(16,.97,'auto'));await p.waitForTimeout(100);
  assert.ok(await p.evaluate(()=>flowCanvas.dataset.chapter==='pause'&&flightLayer.hidden&&!pauseLayer.hidden&&Number(pauseLayer.style.opacity)>.99),'quiet pause follows flight');
+ for(const [i,part] of [[0,.18],[1,.5],[2,.88]]){
+  await p.evaluate(part=>go(16,(flightDuration+pauseDuration*part)/timing[16],'auto'),part);await p.waitForTimeout(100);
+  assert.ok(await p.evaluate(i=>pauseLayer.dataset.beat===String(i)&&Number(pauseBeats[i].style.opacity)>.95&&pauseBeats.filter(e=>Number(e.style.opacity)>.95).length===1,i),'pause narrative beat '+i);
+  await p.screenshot({path:'qa/'+width+'-pause-beat-'+i+'.png'});
+ }
+ assert.equal(await p.locator('.pause-face').textContent(),':(');
+ assert.ok(!(await p.locator('#pause-composition').textContent()).match(/studiach|3 lata|trzy lata/));
  await p.screenshot({path:'qa/'+width+'-pause.png'});
  await p.evaluate(()=>go(14,.8,'auto'));await p.waitForTimeout(100);assert.ok(await p.evaluate(()=>!storyRail.hidden&&breakthroughLayer.hidden),'reverse scroll restores the original rail');
  await p.close();

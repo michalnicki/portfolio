@@ -434,3 +434,16 @@
 .flight-composition .flight-trail{z-index:8}
 .flight-composition .flight-kicker,.flight-composition .flight-caption{z-index:10}
 @media(max-width:760px){.flight-composition .flight-cloud{height:68%}.flight-composition .flight-cloud:nth-child(even){height:63%;margin-bottom:4%}.flight-composition .flight-plane{width:78px}}
+
+/* Follow the elliptical arc with the airplane and its own curved trail. */
+.flight-composition .flight-plane{top:0}
+.flight-composition .flight-trail{position:absolute;inset:0;width:100%;height:100%;background:none;overflow:visible;pointer-events:none}
+/* Three deliberate narrative beats, with no dates, study references or chrome. */
+.pause-composition{display:block;background:color-mix(in srgb,#151c20, #e8e9df calc(var(--pause-light,0)*100%));color:#edece6;padding:0}
+.pause-beat{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:6%;opacity:0;visibility:hidden}
+.pause-beat h2{font-size:min(7.5vw,13cqh,130px);line-height:1.04}
+.pause-beat[data-pause-beat="1"] h2 em{color:#f3eee6}
+.pause-beat[data-pause-beat="2"]{color:#253d36}
+.pause-beat[data-pause-beat="2"] h2 em{color:#52735e}
+.pause-face{font:500 clamp(54px,9cqh,108px)/1 var(--mono);letter-spacing:-.08em;margin:.4em 0 0;color:#aab8bc;opacity:var(--pause-face,0)}
+@media(max-width:760px){.pause-beat{padding:7%}.pause-beat h2{font-size:min(10vw,11cqh,74px)}.pause-face{font-size:clamp(48px,9cqh,88px)}}
