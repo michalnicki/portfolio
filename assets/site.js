@@ -224,7 +224,7 @@ const commissionLayer=q('#commission-composition');
 const commissionPhotos=['story-20','story-03','story-41','story-40','story-42'].map((id,i)=>{const el=q('#commission-photo-'+i);storyImage(el,id);return el});
 const travelLayer=q('#travel-composition'),travelTitle=q('#travel-title'),travelCopy=q('#travel-copy');
 const travelBeats=[
- {title:'POZA BRIEFEM.<br><em>PO SWOJEMU.</em>',copy:'W podróży mogę zwolnić, obserwować i szukać kadru, który zwróci moją uwagę.',ids:['story-portrait-8115','story-28']},
+ {title:'<span class="travel-line-one">POZA BRIEFEM.</span><em class="travel-line-two">PO SWOJEMU.</em>',copy:'W podróży mogę zwolnić, obserwować i szukać kadru, który zwróci moją uwagę.',ids:['story-portrait-8115','story-28']},
  {title:'PATRZĘ<br><em>WARSTWAMI.</em>',copy:'Liście, szyby, ogrodzenia. To, co pozornie przeszkadza, potrafi nadać obrazowi głębi i skierować wzrok odbiorcy.',ids:['story-29','story-39']},
  {title:'NIE TYLKO TO,<br><em>CO WIDAĆ.</em>',copy:'Światło, kolor i pierwszy plan zmieniają odbiór sceny. Ten sposób patrzenia przenoszę również do realizacji komercyjnych.',ids:['story-32','story-35']}
 ];
@@ -236,6 +236,7 @@ function renderTravel(p,staticMotion){
  travelLayer.dataset.beat=String(idx);
  const reveal=staticMotion?1:ease(clamp(local/.28));
  travelLayer.style.setProperty('--travel-text',String(staticMotion?1:.72+.28*reveal));
+ travelLayer.style.setProperty('--travel-opening',String(staticMotion?1:ease(clamp(local/.30))));
  travelFrames.forEach((frames,i)=>frames.forEach((frame,k)=>{
   const active=i===idx,previous=i===idx-1,transition=staticMotion?1:ease(clamp(local/.32));
   frame.style.visibility=(active||previous&&transition<1)&&!(i===0&&k===1)?'visible':'hidden';
