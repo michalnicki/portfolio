@@ -493,32 +493,54 @@
 .professional-finale img{grid-column:2;grid-row:1;transform:none}
 @media(max-aspect-ratio:1/1){.professional-finale{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);gap:clamp(10px,2.4cqh,24px);padding:clamp(16px,5cqw,30px)}.professional-finale h2{grid-column:1;grid-row:1;align-self:end;text-align:center;font-size:min(11cqw,10cqh,78px)}.professional-finale img{grid-column:1;grid-row:2;align-self:center}}
 
-/* Immersive Cinema — live projections on a single layered cinematic stage.
-   The rear landscape is a scenic plane; foreground films retain their full aspect ratios. */
-.professional-video:not([hidden]){display:block;position:absolute;inset:0;padding:0;overflow:hidden;isolation:isolate;background:#110d13}
+/* Immersive cinema: a curved panoramic rear projection and live, luminous glass.
+   Only the scenic aerial is matted into a wider aspect ratio; no pixel stretching. */
+.professional-video:not([hidden]){
+ display:block;position:absolute;inset:0;padding:0;overflow:hidden;isolation:isolate;background:#110d13;
+ --aerial-rgb:231 139 62;--hero-rgb:207 135 128;--automotive-rgb:226 45 33;--water-rgb:62 158 188;
+ --aerial-level:.34;--hero-level:.26;--automotive-level:.24;--water-level:.25;
+}
 .cinema-stage{position:absolute;left:50%;top:50%;width:min(100cqw,177.7778cqh);aspect-ratio:16/9;transform:translate(-50%,-50%);container-type:size;isolation:isolate}
-.cinema-ambient{position:absolute;inset:-22%;z-index:-3;background:radial-gradient(ellipse at 68% 32%,#8d442f80,transparent 58%),radial-gradient(ellipse at 28% 58%,#66374070,transparent 53%),radial-gradient(ellipse at 87% 76%,#1b4e5e70,transparent 45%),linear-gradient(150deg,#24151d,#120f15 64%,#10171d);pointer-events:none}
-.cinema-floor{position:absolute;inset:74% -10% -18%;z-index:-1;background:radial-gradient(ellipse at 35% 12%,#a9695e66,transparent 42%),radial-gradient(ellipse at 69% 18%,#b53a2a66,transparent 34%),radial-gradient(ellipse at 91% 13%,#277c9260,transparent 34%),linear-gradient(180deg,#100d1150,#100c12 90%);border-top:1px solid #d48d6a25;filter:blur(4px);pointer-events:none}
-.cinema-arc{position:absolute;z-index:-2;left:-30%;top:-54%;width:108%;height:145%;border:1px solid #d68d5e66;border-radius:50%;box-shadow:0 0 42px #b75a3030,inset 0 0 65px #b75a3020;background:linear-gradient(145deg,#2c172155,#15101500 65%);pointer-events:none}
-.professional-video .story-video-frame{position:absolute;margin:0;min-width:0;min-height:0;height:auto;aspect-ratio:9/16;overflow:visible;isolation:isolate;border-radius:clamp(5px,.9cqw,15px);background:#100d12;transform:translate3d(var(--film-enter-x,0px),var(--film-enter-y,0px),0);will-change:opacity,transform;box-shadow:0 18px 42px #0008}
-.professional-video .story-video-frame::before{content:"";position:absolute;inset:0;z-index:2;border-radius:inherit;border:1px solid var(--rim,#d5a09980);box-shadow:0 0 17px var(--glow,#dc998c33);pointer-events:none}
-.professional-video .story-video-frame::after{content:"";position:absolute;left:0;right:0;top:calc(100% + 6px);height:22%;background-image:var(--film-poster);background-size:100% auto;background-position:bottom;transform:scaleY(-1);mask-image:linear-gradient(0deg,#0009,transparent);filter:blur(8px);opacity:.28;pointer-events:none;z-index:-1}
+.cinema-ambient{position:absolute;inset:-22%;z-index:-3;background:
+ radial-gradient(ellipse at 68% 28%,rgb(var(--aerial-rgb)/var(--aerial-level)),transparent 60%),
+ radial-gradient(ellipse at 33% 48%,rgb(var(--hero-rgb)/var(--hero-level)),transparent 49%),
+ radial-gradient(ellipse at 70% 77%,rgb(var(--automotive-rgb)/var(--automotive-level)),transparent 36%),
+ radial-gradient(ellipse at 91% 65%,rgb(var(--water-rgb)/var(--water-level)),transparent 32%),
+ linear-gradient(150deg,#24151d,#100e15 65%,#0d141a);pointer-events:none}
+.cinema-floor{position:absolute;inset:76% -12% -18%;z-index:2;background:
+ radial-gradient(ellipse at 37% 10%,rgb(var(--hero-rgb)/var(--hero-level)),transparent 30%),
+ radial-gradient(ellipse at 66% 8%,rgb(var(--automotive-rgb)/var(--automotive-level)),transparent 27%),
+ radial-gradient(ellipse at 88% 12%,rgb(var(--water-rgb)/var(--water-level)),transparent 27%),
+ radial-gradient(ellipse at 13% 6%,rgb(var(--aerial-rgb)/var(--aerial-level)),transparent 32%),
+ linear-gradient(180deg,#100d1150,#100c12 90%);
+ border-top:1px solid rgb(var(--aerial-rgb)/.18);filter:blur(4px);pointer-events:none}
+.cinema-arc{position:absolute;z-index:2;left:-32%;top:-50%;width:105%;height:135%;border:1px solid rgb(var(--aerial-rgb)/.55);border-radius:50%;box-shadow:0 0 42px rgb(var(--aerial-rgb)/var(--aerial-level)),inset 0 0 32px rgb(var(--aerial-rgb)/.14);background:linear-gradient(145deg,#160f18b0,#15101500 65%);pointer-events:none}
+.professional-video .story-video-frame{position:absolute;margin:0;min-width:0;min-height:0;height:auto;aspect-ratio:9/16;overflow:visible;isolation:isolate;border-radius:clamp(5px,.9cqw,15px);background:#100d12;
+ transform:translate3d(var(--film-enter-x,0px),var(--film-enter-y,0px),0) perspective(1800px) rotateY(var(--film-yaw,0deg));
+ will-change:opacity,transform;box-shadow:0 18px 42px #0009,0 0 32px rgb(var(--film-rgb)/var(--film-level))}
+.professional-video .story-video-frame::before{content:"";position:absolute;inset:0;z-index:2;border-radius:inherit;border:1px solid rgb(var(--film-rgb)/.65);box-shadow:inset 0 1px 3px #fff3,0 0 16px rgb(var(--film-rgb)/var(--film-level));pointer-events:none}
 .professional-video .story-video-frame video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;border-radius:inherit}
-.professional-video .story-video-frame[data-role="hero"]{left:15%;top:7%;width:27%;z-index:4;--rim:#f1b6a8aa;--glow:#e0917955}
-.professional-video .story-video-frame[data-role="aerial"]{left:36%;top:5%;width:59%;aspect-ratio:16/9;z-index:1;--rim:#efae7180;--glow:#ef8c4238}
-.professional-video .story-video-frame[data-role="automotive"]{left:46%;top:55%;width:33%;aspect-ratio:16/9;z-index:3;--rim:#ff9f8570;--glow:#d33c3240}
-.professional-video .story-video-frame[data-role="water"]{left:82%;top:37%;width:13%;z-index:3;--rim:#8bd1e7a0;--glow:#46a9cd44}
-/* The stage has depth without shearing or masking the actual footage. */
+.professional-video .story-video-frame[data-role="hero"]{left:23%;top:8%;width:25%;z-index:5;--film-yaw:9deg;--film-rgb:var(--hero-rgb);--film-level:var(--hero-level)}
+.professional-video .story-video-frame[data-role="aerial"]{left:4%;top:7%;width:93%;aspect-ratio:2.55;z-index:1;--film-yaw:-7deg;--film-rgb:var(--aerial-rgb);--film-level:var(--aerial-level);border-radius:22% 1.4% 1.4% 17% / 35% 3% 3% 35%;transform-origin:70% 50%}
+.professional-video .story-video-frame[data-role="aerial"] video{object-fit:cover;object-position:center 42%}
+.professional-video .story-video-frame[data-role="automotive"]{left:53%;top:53%;width:27%;aspect-ratio:16/9;z-index:4;--film-yaw:-10deg;--film-rgb:var(--automotive-rgb);--film-level:var(--automotive-level)}
+.professional-video .story-video-frame[data-role="water"]{left:83.5%;top:34%;width:12%;z-index:4;--film-yaw:-8deg;--film-rgb:var(--water-rgb);--film-level:var(--water-level)}
+.cinema-reflection{position:absolute;z-index:-1;top:calc(100% + 3px);left:0;width:100%;height:24%;object-fit:fill;border-radius:0 0 8px 8px;filter:blur(clamp(3px,.45cqw,8px)) saturate(1.35);mask-image:linear-gradient(180deg,#000 0%,#0007 32%,transparent 100%);opacity:0;pointer-events:none;transform-origin:center top;transform:perspective(500px) rotateX(18deg)}
+.cinema-reflection[data-live="true"]{opacity:.52}
 @media(max-aspect-ratio:1/1){
  .cinema-stage{width:100%;height:100%;aspect-ratio:auto}
- .cinema-arc{left:-75%;top:-45%;width:160%;height:110%}
- .cinema-floor{inset:80% -12% -10%}
- .professional-video .story-video-frame[data-role="aerial"]{left:6%;top:12%;width:88%;z-index:1}
- .professional-video .story-video-frame[data-role="hero"]{left:7%;top:33%;width:min(46cqw,29cqh);z-index:4}
- .professional-video .story-video-frame[data-role="automotive"]{left:57%;top:36%;width:37%;z-index:3}
- .professional-video .story-video-frame[data-role="water"]{left:66%;top:53%;width:min(27cqw,17cqh);z-index:3}
- .professional-video .story-video-frame::after{height:12%;opacity:.18}
+ .cinema-arc{left:-75%;top:-45%;width:160%;height:110%;z-index:0}
+ .cinema-floor{inset:80% -12% -10%;z-index:0}
+ .professional-video .story-video-frame{--film-yaw:0deg!important}
+ .professional-video .story-video-frame[data-role="aerial"]{left:6%;top:12%;width:88%;aspect-ratio:16/9;border-radius:8px;z-index:1}
+ .professional-video .story-video-frame[data-role="aerial"] video{object-fit:contain}
+ .professional-video .story-video-frame[data-role="hero"]{left:7%;top:33%;width:min(46cqw,29cqh);z-index:5}
+ .professional-video .story-video-frame[data-role="automotive"]{left:57%;top:36%;width:37%;z-index:4}
+ .professional-video .story-video-frame[data-role="water"]{left:66%;top:53%;width:min(27cqw,17cqh);z-index:4}
+ .cinema-reflection{height:13%;filter:blur(4px)}
+ .cinema-reflection[data-live="true"]{opacity:.3}
 }
+@media(prefers-reduced-motion:reduce){.professional-video .story-video-frame{--film-yaw:0deg!important}.cinema-reflection{display:none}}
 /* Closing page: the invitation leads; the artist portrait supports it.
    The full-bleed photographic ambience uses the same original, without
    cropping or altering the sharp foreground portrait. */
