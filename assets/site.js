@@ -208,15 +208,23 @@ function renderIndividual(t,alpha){
  // Continuous, reversible blend across the chapter boundary; no hidden/show cut.
  const transitionStart=starts[13]-timing[12]*.055,transitionEnd=starts[13]+timing[13]*.12;
  const blend=staticMotion?(origin?0:1):ease(clamp((t-transitionStart)/(transitionEnd-transitionStart)));
- const chrome=color('#112c43','#142120',blend);flowCanvas.style.setProperty('--story-chrome',chrome);stage.style.setProperty('--stage-bg',chrome);
+ const chrome=color('#000000','#142120',blend);flowCanvas.style.setProperty('--story-chrome',chrome);stage.style.setProperty('--stage-bg',chrome);
  flowCanvas.dataset.titleKey=origin?'origin':'friends';flowCanvas.dataset.chapter=origin?'origin':'friends';flowCanvas.dataset.blend=blend.toFixed(4);
  originLayer.hidden=blend>=1;friendsLayer.hidden=blend<=0;if(!friendsLayer.hidden)fitFriendsType();
  originLayer.inert=!origin;friendsLayer.inert=origin;
  originLayer.style.opacity=String(1-blend);friendsLayer.style.opacity=String(blend);
  storyRail.style.opacity=String(blend);storyRail.hidden=blend<=0;storyRail.inert=true;
- const grow=ease(clamp((p0-.23)/.33)),first=1-ease(clamp((p0-.19)/.19)),word=ease(clamp((p0-.36)/.12))*(1-ease(clamp((p0-.66)/.16))),body=ease(clamp((p0-.72)/.13));
- flowCanvas.style.setProperty('--origin-grow',String(staticMotion?1:grow));flowCanvas.style.setProperty('--origin-first',String(staticMotion?0:first));flowCanvas.style.setProperty('--origin-word',String(staticMotion?1:word));flowCanvas.style.setProperty('--origin-copy',String(staticMotion?1:body));
- flowCanvas.style.setProperty('--origin-text-scale',String(mix(.78,1,ease(clamp(p0/.18)))));flowCanvas.style.setProperty('--origin-exit',String(blend));
+ // Opening: black title card, then the original photograph at a constant size,
+ // then the one-word payoff and the existing narrative caption.
+ const first=1-ease(clamp((p0-.27)/.12));
+ const photo=ease(clamp((p0-.39)/.13));
+ const word=ease(clamp((p0-.56)/.12));
+ const body=ease(clamp((p0-.76)/.12));
+ flowCanvas.style.setProperty('--origin-first',String(staticMotion?0:first));
+ flowCanvas.style.setProperty('--origin-photo',String(staticMotion?1:photo));
+ flowCanvas.style.setProperty('--origin-word',String(staticMotion?1:word));
+ flowCanvas.style.setProperty('--origin-copy',String(staticMotion?1:body));
+ flowCanvas.dataset.originPhase=staticMotion?'caption':p0<.39?'title':p0<.56?'photo':p0<.76?'payoff':'caption';
  const incoming=clamp((t-transitionStart)/(transitionEnd-transitionStart));
  const reveal=staticMotion?1:ease(clamp(incoming/.75)),second=staticMotion?1:ease(clamp((incoming-.12)/.88)),photos=staticMotion?1:ease(clamp((p1-.04)/.28));
  flowCanvas.style.setProperty('--friends-in',String(reveal));flowCanvas.style.setProperty('--friends-second',String(second));flowCanvas.style.setProperty('--friends-photos',String(photos));
