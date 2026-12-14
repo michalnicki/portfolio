@@ -136,7 +136,7 @@
 .friends-strip img:nth-child(2){left:18%;right:auto;top:auto;bottom:3%;height:29%;max-width:24%;rotate:3deg}
 .friends-strip img:nth-child(3){left:43%;right:auto;top:auto;bottom:3%;height:27%;max-width:18%;rotate:-3deg}
 .friends-strip img:nth-child(4){left:auto;right:16%;top:auto;bottom:4%;height:32%;max-width:18%;rotate:-4deg}
-.friends-strip img:nth-child(5){left:auto;right:3.8%;top:auto;bottom:10%;height:37%;max-width:17%;rotate:4deg}
+.friends-strip img:nth-child(5){left:auto;right:3.8%;top:auto;bottom:6%;height:36%;max-width:17%;rotate:4deg}
 @media(min-width:761px) and (max-width:1050px){
 .friends-copy{top:45%;width:42%;font-size:14px}
 .friends-hero,.friends-foreground{left:39%;top:7%;width:57%;max-height:77%}
