@@ -39,6 +39,7 @@ jobs:
           python3 -m venv /tmp/portfolio-photo-env
           /tmp/portfolio-photo-env/bin/pip install --quiet gdown Pillow
           /tmp/portfolio-photo-env/bin/python scripts/prepare-professional.py
+          /tmp/portfolio-photo-env/bin/python scripts/prepare-friends.py
       - name: Test four viewport sizes
         run: |
           mkdir -p qa

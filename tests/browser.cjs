@@ -132,12 +132,16 @@ for(const [width,height] of [[320,568],[390,844],[1536,760],[1920,1080]]){
  await p.screenshot({path:'qa/'+width+'-pause.png'});
  await p.evaluate(()=>go(17,.045,'auto'));await p.waitForTimeout(100);
  assert.ok(await p.evaluate(()=>flowCanvas.dataset.chapter==='professional'&&professionalLayer.dataset.phase==='title'&&pauseLayer.hidden),'professional title follows third punch');
- for(const [group,part] of [[0,.22],[1,.40],[2,.58],[3,.76]]){
-  await p.evaluate(part=>go(17,part,'auto'),part);await p.waitForTimeout(100);
-  assert.equal(await p.evaluate(()=>professionalLayer.dataset.panel),String(group));
-  const images=p.locator('.professional-panel').nth(group).locator('img');
-  assert.ok(await images.evaluateAll(nodes=>Promise.all(nodes.map(img=>img.decode().then(()=>img.naturalWidth>0))).then(values=>values.every(Boolean))),'all original professional images load');
-  await p.screenshot({path:'qa/'+width+'-professional-'+group+'.png'});
+ assert.ok(!(await p.locator('#pause-composition').textContent()).toLowerCase().includes('zawodowo'),'single payoff word appears only on its own title card');
+ for(let i=0;i<14;i++){
+  const part=.105+.755*(i+.5)/14;
+  await p.evaluate(part=>go(17,part,'auto'),part);await p.waitForTimeout(70);
+  assert.equal(await p.evaluate(()=>professionalLayer.dataset.panel),String(i));
+  const images=p.locator('.professional-panel').nth(i).locator('img');
+  assert.equal(await images.count(),1);
+  assert.ok(await images.evaluate(async img=>{await img.decode();const r=img.getBoundingClientRect();return img.naturalWidth>0&&getComputedStyle(img).objectFit==='contain'&&Math.abs((r.width/r.height)/(img.naturalWidth/img.naturalHeight)-1)<.025}),'original professional image fully visible '+i);
+  assert.equal(await p.locator('.professional-panel').evaluateAll(nodes=>nodes.filter(n=>getComputedStyle(n).visibility==='visible').length),1,'no collage');
+  if([0,5,10,13].includes(i))await p.screenshot({path:'qa/'+width+'-professional-'+i+'.png'});
  }
  assert.equal(await p.locator('.professional-frame').count(),14);
  await p.evaluate(()=>go(17,.97,'auto'));await p.waitForTimeout(100);
@@ -203,7 +207,7 @@ for(const [width,height] of [[320,568],[390,844],[1440,900]]){
    await pathPage.screenshot({path:'qa/'+width+'-approved-'+scene+'-'+Math.round(p*100)+'.png'});
   }
  }
- await pathPage.evaluate(async()=>{await Promise.all([originPhoto,friendsHero,...railPhotos,...stripPhotos].map(i=>i.decode()))});assert.ok(await pathPage.evaluate(()=>[originPhoto,friendsHero,...railPhotos,...stripPhotos].every(i=>getComputedStyle(i).objectFit==='contain')),'preserve complete photo compositions');assert.ok(await pathPage.evaluate(()=>{const ids=[friendsHero,...railPhotos,...stripPhotos].map(i=>i.dataset.photoId);return new Set(ids).size===ids.length}),'no duplicated pictures in chapter 02');
+ await pathPage.evaluate(async()=>{await Promise.all([originPhoto,friendsHero,...railPhotos,...stripPhotos].map(i=>i.decode()))});assert.ok(await pathPage.evaluate(()=>friendsHero.dataset.photoId==='story-01'&&[...railPhotos,...stripPhotos].length===11&&[...railPhotos,...stripPhotos].every(i=>i.dataset.photoId.startsWith('friends-new-'))),'umbrella unchanged and all eleven replacement friends photographs present');assert.ok(await pathPage.evaluate(()=>businessPhotos.every(p=>!privatePhotoIds.has(p.id))&&[...portraits,...landscapes,...Object.values(photoSeries).flatMap(groups=>groups.flatMap(g=>g.photos))].every(p=>!privatePhotoIds.has(p.id))),'private and business photography are exclusive');assert.ok(await pathPage.evaluate(()=>[originPhoto,friendsHero,...railPhotos,...stripPhotos].every(i=>getComputedStyle(i).objectFit==='contain')),'preserve complete photo compositions');assert.ok(await pathPage.evaluate(()=>{const ids=[friendsHero,...railPhotos,...stripPhotos].map(i=>i.dataset.photoId);return new Set(ids).size===ids.length}),'no duplicated pictures in chapter 02');
  if(width>=1440){
   await pathPage.evaluate(()=>go(13,.55,'auto'));
   await pathPage.waitForFunction(()=>flowCanvas.dataset.chapter==='friends');
