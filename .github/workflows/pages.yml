@@ -55,9 +55,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          test "$(gh api repos/michalnicki/portfolio/actions/runs/49338986438 --jq .head_sha)" = "5aed984a5a005be4358feff992617c47379b69e4"
-          gh run watch 49338986438 --repo michalnicki/portfolio --exit-status --interval 5
-          test "$(gh api repos/michalnicki/portfolio/actions/runs/49338986438 --jq .conclusion)" = "success"
+          test "$(gh api repos/michalnicki/portfolio/actions/runs/49349388436 --jq .head_sha)" = "4a218e80802a0bc7359245e507b6b0515130da46"
+          gh run watch 49349388436 --repo michalnicki/portfolio --exit-status --interval 5
+          test "$(gh api repos/michalnicki/portfolio/actions/runs/49349388436 --jq .conclusion)" = "success"
       - uses: actions/configure-pages@v5
         with:
           enablement: true
@@ -81,31 +81,31 @@ jobs:
           test -s /tmp/portfolio-site/v3/assets/site.css
           test -s /tmp/portfolio-site/v3/assets/site.js
           # Publish V4 alongside the immutable V2 and V3 reference builds.
-          git fetch --no-tags --depth=1 origin 5aed984a5a005be4358feff992617c47379b69e4
+          git fetch --no-tags --depth=1 origin 4a218e80802a0bc7359245e507b6b0515130da46
           mkdir -p /tmp/portfolio-site/v4
           git archive FETCH_HEAD index.html assets | tar -x -C /tmp/portfolio-site/v4
           test -s /tmp/portfolio-site/v4/index.html
           test -s /tmp/portfolio-site/v4/assets/site.css
           test -s /tmp/portfolio-site/v4/assets/site.js
 
-      - name: Retrieve exact tested Myślibórz assets
+      - name: Retrieve complete tested V4 preview
         uses: actions/download-artifact@v4
         with:
-          name: mysliborz-62-media
-          path: /tmp/portfolio-site/v4/assets/media
+          name: v4-static-preview
+          path: /tmp/portfolio-site/v4
           github-token: ${{ github.token }}
-          run-id: 49338986438
-      - name: Retrieve tested portrait variants
-        uses: actions/download-artifact@v4
-        with:
-          name: story-portrait-media
-          path: /tmp/portfolio-site/v4/assets/media
-          github-token: ${{ github.token }}
-          run-id: 49338986438
-      - name: Require both tested preview files
+          run-id: 49349388436
+      - name: Require all tested V4 media
         run: |
+          test -s /tmp/portfolio-site/v4/index.html
           test -s /tmp/portfolio-site/v4/assets/media/mysliborz-preview-62.mp4
           test -s /tmp/portfolio-site/v4/assets/media/mysliborz-poster-62.webp
+          for n in $(seq -w 1 14); do
+            test -s "/tmp/portfolio-site/v4/assets/media/professional-${n}.webp"
+          done
+          for n in $(seq -w 1 8); do
+            test -s "/tmp/portfolio-site/v4/assets/media/travel-new-0${n}.webp"
+          done
       - uses: actions/upload-pages-artifact@v3
         with:
           path: /tmp/portfolio-site
@@ -198,19 +198,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 5aed984a5a005be4358feff992617c47379b69e4
+          ref: 4a218e80802a0bc7359245e507b6b0515130da46
       - uses: actions/download-artifact@v4
         with:
-          name: mysliborz-62-media
-          path: assets/media
+          name: v4-static-preview
+          path: .
           github-token: ${{ github.token }}
-          run-id: 49338986438
-      - uses: actions/download-artifact@v4
-        with:
-          name: story-portrait-media
-          path: assets/media
-          github-token: ${{ github.token }}
-          run-id: 49338986438
+          run-id: 49349388436
       - name: Verify published V4 code matches tested source
         run: |
           python3 - <<'PY'
@@ -219,6 +213,8 @@ jobs:
           files = ['index.html', 'assets/site.css', 'assets/site.js', 'assets/mobile-art.css', 'assets/individual-flow.css', 'assets/portrait-michal.webp']
           files += [str(p) for p in pathlib.Path('assets/media').glob('story-*.webp')]
           files += ['assets/media/mysliborz-preview-62.mp4', 'assets/media/mysliborz-poster-62.webp', 'assets/media/billboard-street-v4.webp']
+          files += [f'assets/media/professional-{i:02d}.webp' for i in range(1,15)]
+          files += [f'assets/media/travel-new-{i:02d}.webp' for i in range(1,9)]
           for attempt in range(6):
               failed = []
               for name in files:
