@@ -54,6 +54,7 @@ const allReels=[{"id":"klaudia","title":"Klaudia – kampania","url":"https://dr
 const reels=['klaudia','mysliborz','radosna','komarowa','owink'].map(id=>allReels.find(p=>p.id===id));
 const flightPhotoIds=['travel-new-01','travel-new-02','travel-new-03','travel-new-04','travel-new-05','travel-new-07','travel-new-08','travel-new-06'];
 const flightPhotoTitles={'travel-new-01':'Architektura i człowiek w deszczu','travel-new-02':'Zabudowa uliczna i latarnia','travel-new-03':'Rzeźba w świetle słońca','travel-new-04':'Pomnik za zielenią','travel-new-05':'Kolumnada i niebo','travel-new-06':'Samolot nad miejską ulicą','travel-new-07':'Detal klasycznego samochodu na Krecie','travel-new-08':'Wieczorne światło widziane przez liście'};
+const flightPhotoDimensions={'travel-new-01':[1733,2600],'travel-new-02':[1733,2600],'travel-new-03':[1818,2600],'travel-new-04':[1733,2600],'travel-new-05':[2600,1733],'travel-new-06':[2600,1869],'travel-new-07':[1733,2600],'travel-new-08':[2251,2600]};
 const flightDuration=.8+flightPhotoIds.length*.82,pauseDuration=4.5;
 const storyOrder=[0,18,1,2,3,4,5,6,7,8,9,10,11,12,13,14,20,15,19,16,17],timing=[1,3.2,4.0,6.1,2.1,4.0,2.8,3.8,4.5,4.0,3.2,1.5,2.8,4.2,4.1,3.2,flightDuration+pauseDuration,7.8,1.7,3.4,3.8],starts=[];let total=0;for(const i of storyOrder){starts[i]=total;total+=timing[i]}
 const chapters=[0,1,2,3,4,4,4,4,5,6,7,8,9,9,9,9,9,9,0,9,9],labels=['INTRO','WIDEO 16:9','SHORT FORM','DESIGN','FOTOGRAFIA','FOTOGRAFIA','FOTOGRAFIA','FOTOGRAFIA','KOMUNIKACJA','CASE STUDY','TECHNOLOGIA','KONTAKT','POCZĄTEK','PIERWSZE KADRY','ZLOTY SAMOCHODOWE','PIERWSZE ZLECENIA','PRZERWA','FOTOGRAFIA ZAWODOWA','WYNIKI','WŁASNA PERSPEKTYWA','PRZEŁOMOWY KADR'];
@@ -234,7 +235,7 @@ const travelBeats=[
 const flightLayer=q('#flight-composition'),pauseLayer=q('#pause-composition'),flightPlane=q('#flight-plane'),flightTrack=q('#flight-track');
 const flightFrames=flightPhotoIds.map((id,i)=>{
  const frame=document.createElement('figure');frame.className='flight-cloud';frame.style.setProperty('--cloud-i',String(i));
- const img=document.createElement('img');img.id='flight-photo-'+i;img.dataset.photoId=id;img.dataset.storySrc='assets/media/'+id+'.webp';img.alt=flightPhotoTitles[id];img.decoding='async';img.fetchPriority='low';frame.append(img);
+ const img=document.createElement('img');img.id='flight-photo-'+i;img.dataset.photoId=id;img.dataset.storySrc='assets/media/'+id+'.webp';img.alt=flightPhotoTitles[id];[img.width,img.height]=flightPhotoDimensions[id];img.decoding='async';img.fetchPriority='low';frame.append(img);
  const counter=document.createElement('span');counter.setAttribute('aria-hidden','true');counter.textContent=String(i+1).padStart(2,'0');frame.append(counter);flightTrack.append(frame);return frame;
 });
 const travelPanels=travelBeats.map((beat,i)=>{
@@ -484,7 +485,7 @@ function renderIndividual(t,alpha){
  const flightStart=starts[16]-timing[19]*.045,flightBlend=staticMotion?(t>=starts[16]?1:0):ease(clamp((t-flightStart)/(.22+timing[19]*.045)));
  const flightP=clamp((t-starts[16])/flightDuration),pauseP=clamp((t-starts[16]-flightDuration)/pauseDuration);
  const pauseBlend=staticMotion?(t>=starts[16]+flightDuration?1:0):ease(clamp((t-starts[16]-flightDuration+.20)/.65));
- const professionalP=clamp((t-starts[17])/timing[17]),0,1),professionalOn=t>=starts[17];
+ const professionalP=clamp((t-starts[17])/timing[17],0,1),professionalOn=t>=starts[17];
  if(t>=starts[17]-.8)loadProfessional(professionalPanels[0]);
  const chrome=color(color(color(color(color(color(color('#000000','#142120',blend),'#211710',meetBlend),'#090807',blackout),'#261d19',commissionBlend),'#ebece1',travelBlend),'#dbe8ee',flightBlend),'#151c20',pauseBlend);
  stage.style.setProperty('--stage-ink',color('#f6f1e9','#283d36',travelBlend));flowCanvas.style.setProperty('--story-chrome',chrome);stage.style.setProperty('--stage-bg',chrome);

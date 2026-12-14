@@ -485,3 +485,10 @@
 .professional-panel[data-count="3"][data-layout] .professional-frame:nth-child(3){grid-area:7/7/13/13}
 .professional-finale h2{font-size:min(13vw,13cqh,85px)}
 }
+
+/* Preserve the photographer's full original composition. The flight still
+   uses feathered cloud edges, but no center crop or opaque foreground haze. */
+.flight-composition .flight-cloud{display:grid;place-items:center}
+.flight-composition .flight-cloud img{display:block;width:auto;height:auto;max-width:100%;max-height:100%;min-width:0;min-height:0;object-fit:contain;mask-image:linear-gradient(to right,transparent,#000 5%,#000 95%,transparent),linear-gradient(to bottom,transparent,#000 5%,#000 95%,transparent);mask-composite:intersect}
+.flight-composition .flight-cloud::after{display:none}
+.flight-composition .flight-cloud span{z-index:2}
