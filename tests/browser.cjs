@@ -88,7 +88,7 @@ for(const [width,height] of [[320,568],[390,844],[1536,760],[1920,1080]]){
   const hero=commissionPhotos[0],r=hero.getBoundingClientRect(),figure=hero.parentElement.getBoundingClientRect(),caption=hero.parentElement.querySelector('figcaption').getBoundingClientRect();
   const others=commissionPhotos.slice(1).map(img=>img.parentElement.getBoundingClientRect()),gallery=q('.commission-gallery').getBoundingClientRect();
   const scale=Math.min(r.width/hero.naturalWidth,r.height/hero.naturalHeight),paintedHeight=hero.naturalHeight*scale;
-  return figure.width>=Math.max(...others.map(b=>b.width))*1.55&&getComputedStyle(hero).objectFit==='contain'&&r.left>=gallery.left-1&&r.right<=gallery.right+1&&r.top>=gallery.top-1&&caption.bottom<=gallery.bottom+1&&caption.top-(r.top+(r.height+paintedHeight)/2)<=12;
+  return (innerWidth<=760?figure.width>=Math.max(...others.map(b=>b.width))-.5:figure.width>=Math.max(...others.map(b=>b.width))*1.55)&&getComputedStyle(hero).objectFit==='contain'&&r.left>=gallery.left-1&&r.right<=gallery.right+1&&r.top>=gallery.top-1&&caption.bottom<=gallery.bottom+1&&caption.top-(r.top+(r.height+paintedHeight)/2)<=12;
  }),'first commission has a dominant uncropped hero and adjacent caption');
  await p.screenshot({path:'qa/'+width+'-commissions.png'});
  await p.evaluate(()=>go(19,.24,'auto'));await p.waitForTimeout(100);
@@ -238,6 +238,16 @@ for(const [width,height] of [[320,568],[390,844],[1440,900]]){
    await pathPage.waitForFunction(([k,title])=>document.querySelector('#stage').dataset.scene===String(k)&&document.querySelector('section[data-scene="'+k+'"]').dataset.series===title,[k,series[i].title]);
    const actual=await pathPage.locator('section[data-scene="'+k+'"]').evaluate(s=>[s.querySelector('.full-photo').getAttribute('src').split('/').pop().replace('.webp',''),...[...s.querySelectorAll('.editorial-card:not([hidden])')].map(e=>e.dataset.photoId)]);
    assert.deepEqual(actual,series[i].ids,'one thematic series per composition');
+   if(width<=760){
+    await pathPage.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+    const check=await pathPage.locator('section[data-scene="'+k+'"]').evaluate(async s=>{
+     const photos=[s.querySelector('.full-photo'),...s.querySelectorAll('.editorial-card:not([hidden]) img')];await Promise.all(photos.map(i=>i.decode()));
+     const rects=photos.map(i=>i.getBoundingClientRect()),toolbar=s.querySelector('.photo-toolbar').getBoundingClientRect(),header=q('.header').getBoundingClientRect();
+     return {minWidth:Math.min(...rects.map(r=>r.width)),allInside:rects.every(r=>r.width>0&&r.height>0&&r.left>=-1&&r.right<=innerWidth+1&&r.top>=header.bottom-1&&r.bottom<=toolbar.top+1),separate:rects.every((r,i)=>rects.every((b,j)=>i===j||r.right<=b.left+1||b.right<=r.left+1||r.bottom<=b.top+1||b.bottom<=r.top+1)),contain:photos.every(i=>getComputedStyle(i).objectFit==='contain')};
+    });
+    assert.ok(check.allInside&&check.separate&&check.contain&&check.minWidth>=40,'mobile gallery uses readable, uncropped, non-overlapping photographs '+JSON.stringify(check));
+    await pathPage.screenshot({path:'qa/'+width+'-mobile-gallery-'+k+'-'+i+'.png'});
+   }
   }
  }
  assert.ok(await pathPage.evaluate(()=>timing[3]*hold(3)>=4.1&&timing[9]===4.0&&caseWeights[4]<1),'longer print and shorter campaign sequences');

@@ -44,11 +44,56 @@ window.addEventListener('message',event=>{
  if(!Number.isFinite(height)||height<100||height>4000)return;
  inlineInstagramHeight=Math.ceil(height)+2;fitInlineInstagram();
 });
+const mobilePhotoLayouts=new WeakMap();
+function layoutMobilePhotoSeries(section,items,group){
+ if(innerWidth>760){delete section.dataset.mobileLayout;return;}
+ const bounds=section.getBoundingClientRect(),width=section.clientWidth,height=section.clientHeight;
+ const header=q('.header'),toolbar=section.querySelector('.photo-toolbar');
+ const top=Math.max(54,header.getBoundingClientRect().bottom-bounds.top)+10;
+ const bottom=Math.min(height-95,toolbar.getBoundingClientRect().top-bounds.top-12);
+ if(width<100||bottom-top<100)return;
+ const key=[width,height,Math.round(top),Math.round(bottom),group].join(':');
+ if(mobilePhotoLayouts.get(section)===key)return;
+ mobilePhotoLayouts.set(section,key);
+ const gap=6,edge=width*.04,w=width-edge*2,available=bottom-top,food=section.dataset.series==='Gastronomia';
+ const ratio=item=>item.width/item.height;
+ const hero=items[0],rest=items.slice(1),cards=[...section.querySelectorAll('.editorial-card')];
+ const set=(el,values)=>Object.entries(values).forEach(([k,v])=>el.style.setProperty('--m-'+k,Math.round(v*10)/10+'px'));
+ function fit(r,w,h){const fh=Math.min(h,w/r);return [fh*r,fh];}
+ function rowsFit(groups,limitW,limitH){
+  const maxes=groups.map(row=>(limitW-gap*(row.length-1))/row.reduce((sum,item)=>sum+ratio(item),0));
+  const scale=Math.min(1,Math.max(1,limitH-gap*(groups.length-1))/maxes.reduce((a,b)=>a+b,0));
+  const heights=maxes.map(h=>h*scale);
+  let y=0,index=0;
+  groups.forEach((row,i)=>{
+   const h=heights[i],rw=row.reduce((sum,item)=>sum+h*ratio(item),0)+gap*(row.length-1);
+   let x=(limitW-rw)/2;
+   row.forEach(item=>{const cw=h*ratio(item);set(cards[index++],{x,y,w:cw,h});x+=cw+gap;});
+   y+=h+gap;
+  });
+  return y-gap;
+ }
+ if(food){
+  const upper=Math.min(available*.48,w*.91),left=w*.49,right=w-left-gap;
+  const [hw,hh]=fit(ratio(hero),left,upper);
+  const groups=[rest.slice(0,2),rest.slice(2)].filter(x=>x.length);
+  const rh=rowsFit(groups,right,upper);
+  set(section,{'hero-x':edge+(left-hw)/2,'hero-y':top+(upper-hh)/2,'hero-w':hw,'hero-h':hh,'rail-x':edge+left+gap,'rail-y':top+(upper-rh)/2,'rail-w':right,'rail-h':rh,'ig-top':top+upper+10,'ig-bottom':height-bottom});
+ }else{
+  const groups=rest.length===5?[rest.slice(0,2),rest.slice(2)]:rest.length===4?[rest.slice(0,2),rest.slice(2)]:rest.length===3?[rest.slice(0,2),rest.slice(2)]:[rest];
+  const portrait=ratio(hero)<1;
+  const [hw,hh]=fit(ratio(hero),w,available*(portrait?.53:.49));
+  const rh=rowsFit(groups.filter(x=>x.length),w,available-hh-gap);
+  const y=top+Math.max(0,(available-hh-rh-gap)/2);
+  set(section,{'hero-x':edge+(w-hw)/2,'hero-y':y,'hero-w':hw,'hero-h':hh,'rail-x':edge,'rail-y':y+hh+gap,'rail-w':w,'rail-h':rh});
+ }
+ section.dataset.mobileLayout='true';
+}
 function animateEditorial(scene,p){
 const s=q('section[data-scene="'+scene+'"]'),rail=s.querySelector('.editorial-rail');if(!rail)return;
 const cards=[...rail.querySelectorAll('figure')],series=photoSeries[scene],groups=series?series.length:personalBeats[scene].length,group=frameIndex(p,groups),part=clamp(p*groups-group);
 const arr=series?series[group].photos.slice(1):personalPhotoGroups[scene][group].slice(1);
-rail.dataset.count=String(arr.length);cards.forEach((card,j)=>{const item=arr[j];card.hidden=!item;if(!item){delete card.dataset.photoId;return}const img=card.querySelector('img');if(img.getAttribute('src')!==item.src){assignImage(img,item.src);img.alt=item.title;card.querySelector('figcaption').textContent=String(j+2).padStart(2,'0')+' / '+item.title;}card.dataset.photoId=item.id;const drift=reduced.matches?0:Math.sin(part*Math.PI)*(j%2?-1:1);card.style.setProperty('--editorial-drift',String(drift));const reveal=reduced.matches?1:ease(clamp((part-j*.075)/.25));card.style.setProperty('--card-reveal',String(reveal));});rail.dataset.group=String(group);rail.style.setProperty('--editorial-phase',String(reduced.matches?1:part));if(series){s.querySelector('.photo-toolbar .eyebrow').textContent=series[group].title.toUpperCase();s.dataset.series=series[group].title;if(scene===5){const food=series[group].title==='Gastronomia';const publication=q('#dagrasso-inline');publication.hidden=!food;if(food){const frame=q('#dagrasso-inline-frame');if(!frame.hasAttribute('src'))frame.src='https://www.instagram.com/p/DQG5_ZADzy2/embed/';fitInlineInstagram();}}}}
+rail.dataset.count=String(arr.length);cards.forEach((card,j)=>{const item=arr[j];card.hidden=!item;if(!item){delete card.dataset.photoId;return}const img=card.querySelector('img');if(img.getAttribute('src')!==item.src){assignImage(img,item.src);img.alt=item.title;card.querySelector('figcaption').textContent=String(j+2).padStart(2,'0')+' / '+item.title;}card.dataset.photoId=item.id;const drift=reduced.matches?0:Math.sin(part*Math.PI)*(j%2?-1:1);card.style.setProperty('--editorial-drift',String(drift));const reveal=reduced.matches?1:ease(clamp((part-j*.075)/.25));card.style.setProperty('--card-reveal',String(reveal));});rail.dataset.group=String(group);rail.style.setProperty('--editorial-phase',String(reduced.matches?1:part));if(series){s.querySelector('.photo-toolbar .eyebrow').textContent=series[group].title.toUpperCase();s.dataset.series=series[group].title;layoutMobilePhotoSeries(s,series[group].photos,group);if(scene===5){const food=series[group].title==='Gastronomia';const publication=q('#dagrasso-inline');publication.hidden=!food;if(food){const frame=q('#dagrasso-inline-frame');if(!frame.hasAttribute('src'))frame.src='https://www.instagram.com/p/DQG5_ZADzy2/embed/';fitInlineInstagram();}}}}
 
 const allReels=[{"id":"klaudia","title":"Klaudia – kampania","url":"https://drive.google.com/file/d/1sYiZGXLYEERjlqSYvX9USo1C_r-Ua60Y/view?usp=drivesdk"},{"id":"mysliborz","title":"Myślibórz","url":"https://drive.google.com/file/d/1qZGYxlhKF8Tf8SqcQDm0cpzBTNpsy75r/view?usp=drivesdk"},{"id":"mlodziezowa","title":"Młodzieżowa","url":"https://drive.google.com/file/d/1ObaOIOVQqrEV0eSubToUU2_imQ1z6tx9/view"},{"id":"radosna","title":"Radosna","url":"https://drive.google.com/file/d/1SZ3SuZaMTRt3tmPBwl2TlNb-XQxPj7-m/view"},{"id":"kaucja","title":"Najczęstsze pytania · kaucja","url":"https://drive.google.com/file/d/1Oadlul_QDdJaKzDn-tNL-XNn6HjH2OLJ/view"},{"id":"komarowa","title":"Komarowa · Charzykowy","url":"https://drive.google.com/file/d/1NKuPaUBGEhe2HDV7NpkJ_waVYCH2DePp/view"},{"id":"owink","title":"Owink","url":"https://drive.google.com/file/d/1gkD1pNfamXG2E3rMSW9kQV2DCNoaruUX/view"},{"id":"sonda","title":"Sonda uliczna","url":"https://drive.google.com/file/d/1R8qvdBdMtflLWrco2DcmuSFW8KkE9lGO/view"},{"id":"chojnice-info","title":"Chojnice · rolka informacyjna","url":"https://drive.google.com/file/d/1LTjJFoWgWxR5CoUhnDkH358tF_rg2Q_E/view"},{"id":"paulina-sprzedaz","title":"Paulina · rolka sprzedażowa","url":"https://drive.google.com/file/d/1ROgYcui8ieDp-M6VNH_MycC-DO-RvgHi/view"}].map(p=>({...p,category:'vertical',also:'social',type:'drive',aspect:'vertical',poster:'assets/media/'+p.id+'-poster.webp',preview:'assets/media/'+p.id+'-preview.mp4',...(p.id==='mysliborz'?{poster:'assets/media/mysliborz-poster-62.webp',preview:'assets/media/mysliborz-preview-62.mp4',previewSourceStart:62}:{}),subtitle:'WIDEO / 9:16',description:'Pełna realizacja z dźwiękiem. Odtwarzacz ładuje się dopiero po otwarciu.'}));
 const reels=['klaudia','mysliborz','radosna','komarowa','owink'].map(id=>allReels.find(p=>p.id===id));
