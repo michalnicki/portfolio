@@ -541,6 +541,13 @@
  .cinema-reflection[data-live="true"]{opacity:.3}
 }
 @media(prefers-reduced-motion:reduce){.professional-video .story-video-frame{--film-yaw:0deg!important}.cinema-reflection{display:none}}
+/* Low-resolution light maps are composited rather than repainting large gradients. */
+.cinema-light-surface{position:absolute;inset:0;width:100%;height:100%;display:none;pointer-events:none;transform:translateZ(0)}
+.cinema-ambient[data-live="true"],.cinema-floor[data-live="true"]{background:none}
+.cinema-ambient[data-live="true"] .cinema-light-surface,.cinema-floor[data-live="true"] .cinema-light-surface{display:block}
+.cinema-floor[data-live="true"]{filter:none}
+.cinema-reflection{filter:saturate(1.25);image-rendering:auto;will-change:contents}
+@media(max-aspect-ratio:1/1){.cinema-reflection{filter:saturate(1.2)}}
 /* Closing page: the invitation leads; the artist portrait supports it.
    The full-bleed photographic ambience uses the same original, without
    cropping or altering the sharp foreground portrait. */

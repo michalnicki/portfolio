@@ -292,58 +292,80 @@ const storyVideoRoles=['aerial','hero','automotive','water'];
 const storyVideos=storyVideoIds.map((id,i)=>{
  const frame=document.createElement('figure');frame.className='story-video-frame';frame.dataset.role=storyVideoRoles[i];
  const video=document.createElement('video');video.muted=true;video.playsInline=true;video.loop=true;video.preload='none';video.setAttribute('aria-label',['Ujęcie z drona','Beauty · Inglot','Motoryzacja','Łódka'][i]);frame.append(video);
- if(i!==0){const reflection=document.createElement('canvas');reflection.className='cinema-reflection';reflection.width=i===2?192:108;reflection.height=i===2?108:192;reflection.setAttribute('aria-hidden','true');frame.append(reflection);}
+ if(i!==0){const reflection=document.createElement('canvas');reflection.className='cinema-reflection';reflection.width=i===2?84:48;reflection.height=i===2?48:84;reflection.setAttribute('aria-hidden','true');frame.append(reflection);}
  storyVideoLayer.querySelector('.cinema-stage').append(frame);return video;
 });
 let storyVideosActive=false,storyVideoStatic=false;
-const cinemaSample=document.createElement('canvas');cinemaSample.width=16;cinemaSample.height=10;
-const cinemaSampleCtx=cinemaSample.getContext('2d',{willReadFrequently:true});
+// Lighting is authored from the exact playback renditions at build time.
+ // No video-to-canvas readback or synchronous GPU stalls during playback.
 const cinemaColors=[[231,139,62],[207,135,128],[226,45,33],[62,158,188]];
 const cinemaLevels=[.34,.26,.24,.25];
 const cinemaReflections=storyVideos.map(v=>{const c=v.parentElement.querySelector('canvas');return c?{canvas:c,ctx:c.getContext('2d')}:null;});
-let cinemaLightTimer=null,cinemaTicks=0;
+const cinemaLightSurfaces=['.cinema-ambient','.cinema-floor'].map((selector,i)=>{
+ const parent=storyVideoLayer.querySelector(selector),canvas=document.createElement('canvas');
+ canvas.className='cinema-light-surface';canvas.width=240;canvas.height=i?56:135;canvas.setAttribute('aria-hidden','true');parent.append(canvas);
+ return {parent,canvas,ctx:canvas.getContext('2d')};
+});
+let cinemaLightTimer=null,cinemaTicks=0,cinemaTracks=null,cinemaLightLoad=null;
+const cinemaFrames=[-1,-1,-1,-1];
+function loadCinemaLighting(){
+ if(cinemaLightLoad)return cinemaLightLoad;
+ cinemaLightLoad=fetch('assets/media/cinema-light.json?v=2').then(r=>{if(!r.ok)throw Error('lighting unavailable');return r.json()}).then(async tracks=>{
+  if(tracks.length!==4)throw Error('lighting tracks');
+  await Promise.all(tracks.map(async t=>{if(t.sprite){const im=new Image();im.src='assets/media/'+t.sprite+'?v=2';await im.decode();t.image=im;}}));
+  cinemaTracks=tracks;return tracks;
+ }).catch(()=>null);
+ return cinemaLightLoad;
+}
+function paintCinemaLight(surface,spots,base){
+ const {ctx,canvas,parent}=surface;if(!ctx)return;
+ const w=canvas.width,h=canvas.height;
+ ctx.clearRect(0,0,w,h);
+ const bg=ctx.createLinearGradient(0,0,w,h);base.forEach(([p,c])=>bg.addColorStop(p,c));ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
+ for(let j=spots.length-1;j>=0;j--){
+  const [i,x,y,rx,ry]=spots[j],rgb=cinemaColors[i].map(Math.round).join(',');
+  ctx.save();ctx.translate(w*x,h*y);ctx.scale(w*rx,h*ry);
+  const grad=ctx.createRadialGradient(0,0,0,0,0,1);grad.addColorStop(0,'rgba('+rgb+','+cinemaLevels[i]+')');grad.addColorStop(1,'rgba('+rgb+',0)');ctx.fillStyle=grad;ctx.fillRect(-1,-1,2,2);ctx.restore();
+ }
+ if(parent.dataset.live!=='true')parent.dataset.live='true';
+}
 function sampleCinemaLight(){
- if(!storyVideosActive||storyVideoStatic||storyVideoLayer.hidden||document.hidden||!cinemaSampleCtx)return;
- let sampled=0;
+ if(!storyVideosActive||storyVideoStatic||storyVideoLayer.hidden||document.hidden||!cinemaTracks)return;
+ let sampled=0,changed=false;
  storyVideos.forEach((v,i)=>{
   if(v.readyState<2||!v.videoWidth)return;
-  try{
-   cinemaSampleCtx.drawImage(v,0,0,16,10);
-   const pixels=cinemaSampleCtx.getImageData(0,0,16,10).data;let r=0,g=0,b=0,w=0,energy=0;
-   for(let j=0;j<pixels.length;j+=4){
-    const R=pixels[j],G=pixels[j+1],B=pixels[j+2],hi=Math.max(R,G,B),lo=Math.min(R,G,B);
-    const weight=.015+Math.pow(hi/255,2)*(1+1.6*(hi-lo)/255);
-    r+=R*weight;g+=G*weight;b+=B*weight;w+=weight;energy+=hi/255;
-   }
-   const mean=[r/w,g/w,b/w],peak=Math.max(...mean,1);
-   const boost=Math.min(2.4,235/peak);
-   const target=mean.map(c=>Math.min(255,c*boost));
-   const level=Math.min(.68,.09+.48*energy/(pixels.length/4)+.24*peak/255);
-   cinemaColors[i]=cinemaColors[i].map((c,k)=>c*.62+target[k]*.38);
-   cinemaLevels[i]=cinemaLevels[i]*.62+level*.38;
+  const t=cinemaTracks[i],n=Math.min(t.colors.length-1,Math.max(0,Math.floor(v.currentTime*t.fps)));
+  if(n!==cinemaFrames[i]){
+   cinemaFrames[i]=n;const c=t.colors[n];
+   cinemaColors[i]=cinemaColors[i].map((x,k)=>x*.55+c[k]*.45);
+   cinemaLevels[i]=cinemaLevels[i]*.55+c[3]*.45;
    const role=storyVideoRoles[i];
    storyVideoLayer.style.setProperty('--'+role+'-rgb',cinemaColors[i].map(Math.round).join(' '));
    storyVideoLayer.style.setProperty('--'+role+'-level',cinemaLevels[i].toFixed(3));
    const reflection=cinemaReflections[i];
-   if(reflection?.ctx){
-    const {canvas,ctx}=reflection;
-    ctx.setTransform(1,0,0,-1,0,canvas.height);
-    ctx.drawImage(v,0,0,canvas.width,canvas.height);
-    ctx.setTransform(1,0,0,1,0,0);
-    canvas.dataset.live='true';
+   if(reflection?.ctx&&t.image){
+    reflection.ctx.drawImage(t.image,(n%t.cols)*t.width,Math.floor(n/t.cols)*t.height,t.width,t.height,0,0,reflection.canvas.width,reflection.canvas.height);
+    if(reflection.canvas.dataset.live!=='true')reflection.canvas.dataset.live='true';
    }
-   sampled++;
-  }catch(error){/* Keep the static lighting fallback if frame sampling is unavailable. */}
+   changed=true;
+  }
+  sampled++;
  });
+ if(changed){
+  paintCinemaLight(cinemaLightSurfaces[0],[[0,.68,.28,.60,.60],[1,.33,.48,.49,.49],[2,.70,.77,.36,.36],[3,.91,.65,.32,.32]],[[0,'#24151d'],[.65,'#100e15'],[1,'#0d141a']]);
+  paintCinemaLight(cinemaLightSurfaces[1],[[1,.37,.10,.30,.80],[2,.66,.08,.27,.76],[3,.88,.12,.27,.76],[0,.13,.06,.32,.78]],[[0,'rgba(16,13,17,.32)'],[1,'#100c12']]);
+ }
  if(sampled){storyVideoLayer.dataset.lightTicks=String(++cinemaTicks);storyVideoLayer.dataset.lightSources=String(sampled);}
 }
 function startCinemaLight(){
  if(cinemaLightTimer!==null||storyVideoStatic)return;
- sampleCinemaLight();cinemaLightTimer=setInterval(sampleCinemaLight,100);
+ loadCinemaLighting();sampleCinemaLight();cinemaLightTimer=setInterval(sampleCinemaLight,125);
 }
 function stopCinemaLight(){
- if(cinemaLightTimer!==null){clearInterval(cinemaLightTimer);cinemaLightTimer=null;}
+ if(cinemaLightTimer===null)return;
+ clearInterval(cinemaLightTimer);cinemaLightTimer=null;cinemaFrames.fill(-1);
  cinemaReflections.forEach(r=>{if(r?.ctx){r.ctx.clearRect(0,0,r.canvas.width,r.canvas.height);delete r.canvas.dataset.live;}});
+ cinemaLightSurfaces.forEach(s=>{delete s.parent.dataset.live;});
 }
 function stopStoryVideo(){
  stopCinemaLight();
@@ -368,6 +390,7 @@ function renderProfessional(p,staticMotion){
  const index=Math.min(professionalPanels.length-1,Math.floor(pos)),fraction=clamp(pos-index);
  const finale=videoOn?0:staticMotion?Number(u>=.87):ease(clamp((u-.86)/.10));
  const opening=videoOn?0:staticMotion?Number(u<.105):1-ease(clamp((u-.075)/.045));
+ if(!staticMotion&&u>.78&&!endingOn)loadCinemaLighting();
  professionalLayer.dataset.phase=endingOn?'ending':videoOn?'video':u<.105?'title':u>=.87?'finale':'montage';
  professionalLayer.dataset.panel=String(index);
  professionalTitle.style.opacity=String(opening);professionalTitle.style.visibility=opening>.001?'visible':'hidden';
