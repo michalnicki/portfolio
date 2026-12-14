@@ -62,8 +62,17 @@ function layoutMobilePhotoSeries(section,items,group){
  function fit(r,w,h){const fh=Math.min(h,w/r);return [fh*r,fh];}
  function rowsFit(groups,limitW,limitH){
   const maxes=groups.map(row=>(limitW-gap*(row.length-1))/row.reduce((sum,item)=>sum+ratio(item),0));
-  const scale=Math.min(1,Math.max(1,limitH-gap*(groups.length-1))/maxes.reduce((a,b)=>a+b,0));
-  const heights=maxes.map(h=>h*scale);
+  // Allocate row height by the narrowest actual photograph, not by the
+  // maximum width of the row. Otherwise a single portrait in the last row
+  // consumes most of the height and reduces the other portraits to stamps.
+  const budget=Math.max(1,limitH-gap*(groups.length-1));
+  const narrowest=groups.map(row=>Math.min(...row.map(ratio)));
+  let lo=0,hi=Math.max(...maxes.map((h,i)=>h*narrowest[i]));
+  for(let n=0;n<28;n++){
+   const mid=(lo+hi)/2,used=maxes.reduce((sum,h,i)=>sum+Math.min(h,mid/narrowest[i]),0);
+   if(used<=budget)lo=mid;else hi=mid;
+  }
+  const heights=maxes.map((h,i)=>Math.min(h,lo/narrowest[i]));
   let y=0,index=0;
   groups.forEach((row,i)=>{
    const h=heights[i],rw=row.reduce((sum,item)=>sum+h*ratio(item),0)+gap*(row.length-1);
@@ -74,7 +83,7 @@ function layoutMobilePhotoSeries(section,items,group){
   return y-gap;
  }
  if(food){
-  const upper=Math.min(available*.48,w*.91),left=w*.49,right=w-left-gap;
+  const upper=Math.min(available*.49,w*.91),left=w*.44,right=w-left-gap;
   const [hw,hh]=fit(ratio(hero),left,upper);
   const groups=[rest.slice(0,2),rest.slice(2)].filter(x=>x.length);
   const rh=rowsFit(groups,right,upper);

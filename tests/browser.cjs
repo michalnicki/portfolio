@@ -234,7 +234,7 @@ for(const [width,height] of [[320,568],[390,844],[1440,900]]){
      const rects=photos.map(i=>i.getBoundingClientRect()),toolbar=s.querySelector('.photo-toolbar').getBoundingClientRect(),header=q('.header').getBoundingClientRect();
      return {minWidth:Math.min(...rects.map(r=>r.width)),allInside:rects.every(r=>r.width>0&&r.height>0&&r.left>=-1&&r.right<=innerWidth+1&&r.top>=header.bottom-1&&r.bottom<=toolbar.top+1),separate:rects.every((r,i)=>rects.every((b,j)=>i===j||r.right<=b.left+1||b.right<=r.left+1||r.bottom<=b.top+1||b.bottom<=r.top+1)),contain:photos.every(i=>getComputedStyle(i).objectFit==='contain')};
     });
-    assert.ok(check.allInside&&check.separate&&check.contain&&check.minWidth>=40,'mobile gallery uses readable, uncropped, non-overlapping photographs '+JSON.stringify(check));
+    assert.ok(check.allInside&&check.separate&&check.contain&&check.minWidth>=40,'mobile gallery uses readable, uncropped, non-overlapping photographs '+JSON.stringify({width,series:series[i].title,...check}));
     await pathPage.screenshot({path:'qa/'+width+'-mobile-gallery-'+k+'-'+i+'.png'});
    }
   }
