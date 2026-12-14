@@ -25,7 +25,7 @@ rail.dataset.count=String(arr.length);cards.forEach((card,j)=>{const item=arr[j]
 
 const allReels=[{"id":"klaudia","title":"Klaudia – kampania","url":"https://drive.google.com/file/d/1sYiZGXLYEERjlqSYvX9USo1C_r-Ua60Y/view?usp=drivesdk"},{"id":"mysliborz","title":"Myślibórz","url":"https://drive.google.com/file/d/1qZGYxlhKF8Tf8SqcQDm0cpzBTNpsy75r/view?usp=drivesdk"},{"id":"mlodziezowa","title":"Młodzieżowa","url":"https://drive.google.com/file/d/1ObaOIOVQqrEV0eSubToUU2_imQ1z6tx9/view"},{"id":"radosna","title":"Radosna","url":"https://drive.google.com/file/d/1SZ3SuZaMTRt3tmPBwl2TlNb-XQxPj7-m/view"},{"id":"kaucja","title":"Najczęstsze pytania · kaucja","url":"https://drive.google.com/file/d/1Oadlul_QDdJaKzDn-tNL-XNn6HjH2OLJ/view"},{"id":"komarowa","title":"Komarowa · Charzykowy","url":"https://drive.google.com/file/d/1NKuPaUBGEhe2HDV7NpkJ_waVYCH2DePp/view"},{"id":"owink","title":"Owink","url":"https://drive.google.com/file/d/1gkD1pNfamXG2E3rMSW9kQV2DCNoaruUX/view"},{"id":"sonda","title":"Sonda uliczna","url":"https://drive.google.com/file/d/1R8qvdBdMtflLWrco2DcmuSFW8KkE9lGO/view"},{"id":"chojnice-info","title":"Chojnice · rolka informacyjna","url":"https://drive.google.com/file/d/1LTjJFoWgWxR5CoUhnDkH358tF_rg2Q_E/view"},{"id":"paulina-sprzedaz","title":"Paulina · rolka sprzedażowa","url":"https://drive.google.com/file/d/1ROgYcui8ieDp-M6VNH_MycC-DO-RvgHi/view"}].map(p=>({...p,category:'vertical',also:'social',type:'drive',aspect:'vertical',poster:'assets/media/'+p.id+'-poster.webp',preview:'assets/media/'+p.id+'-preview.mp4',subtitle:'WIDEO / 9:16',description:'Pełna realizacja z dźwiękiem. Odtwarzacz ładuje się dopiero po otwarciu.'}));
 const reels=['klaudia','mysliborz','radosna','komarowa','owink'].map(id=>allReels.find(p=>p.id===id));
-const storyOrder=[0,18,1,2,3,4,5,6,7,8,9,10,19,12,13,20,16,14,17,15,11],timing=[1,3.2,4.0,6.1,2.1,4.0,2.8,3.8,4.5,4.0,3.2,1.5,1.7,3.3,4.1,1.5,2.8,3.0,1.7,1.2,1.25],starts=[];let total=0;for(const i of storyOrder){starts[i]=total;total+=timing[i]}
+const storyOrder=[0,18,1,2,3,4,5,6,7,8,9,10,11,12,13],timing=[1,3.2,4.0,6.1,2.1,4.0,2.8,3.8,4.5,4.0,3.2,1.5,2.8,4.2,4.1,1.5,2.8,3.0,1.7,1.2,1.25],starts=[];let total=0;for(const i of storyOrder){starts[i]=total;total+=timing[i]}
 const chapters=[0,1,2,3,4,4,4,4,5,6,7,9,8,8,8,8,8,8,0,8,8],labels=['INTRO','WIDEO 16:9','SHORT FORM','DESIGN','FOTOGRAFIA','FOTOGRAFIA','FOTOGRAFIA','FOTOGRAFIA','KOMUNIKACJA','CASE STUDY','TECHNOLOGIA','KONTAKT','POCZĄTEK','PIERWSZE KADRY','WŁASNY STYL','KOLEJNY ROZDZIAŁ','POWRÓT','OD ZDJĘĆ DO FILMU','WYNIKI','MOJA HISTORIA','PRZEŁOMOWY KADR'];
 const palette=[['#e1e5e3','#203448'],['#111b27','#edf2f4'],['#d7e1e4','#1b3341'],['#e7e3d9','#213d45'],['#c8d1d0','#1a303d'],['#14222e','#f2f4f4'],['#d6dad3','#233b47'],['#14222e','#f2f4f4'],['#dce5e6','#183041'],['#e6e5db','#233b48'],['#dce5e6','#203448'],['#e2e7e5','#172d3a'],['#102d48','#eff4f7'],['#151a20','#e9e9e5'],['#202b2c','#f0ece2'],['#102d48','#eff4f7'],['#22282b','#eeeae2'],['#1b2731','#eff4f7'],['#152b3c','#edf2f4'],['#18212b','#f4e9dc'],['#211610','#f5e1ca']];
 const caseVariants=[{"id":"A1C1","hook":"Dwa, trzy czy cztery tysiące miesięcznie?","file":"opel-hook-a1.mp4","url":"https://drive.google.com/file/d/1qWlVsa0tlSmcCzMNurocTI_cxbYHigNu/view","leads":4,"cpl":"20,80"},{"id":"A2C1","hook":"To auto wygląda drogo.","file":"opel-hook-a2.mp4","url":"https://drive.google.com/file/d/1PbPXv25SlZwVEVPl4SE34diFFPp6-OO0/view","leads":2,"cpl":"16,72"},{"id":"A3C1","hook":"Ile wynosi rata za to auto?","file":"opel-hook-a3.mp4","url":"https://drive.google.com/file/d/1cxlZwf_R1vVdokb8Hf0wn3IOS7qfznRL/view","leads":2,"cpl":"10,71"},{"id":"A4C1","hook":"Masz trzy sekundy.","file":"opel-hook-a4.mp4","url":"https://drive.google.com/file/d/1VSEi7lfuYvNsRSKffNk3RQ7D4HLCPF4r/view","leads":10,"cpl":"16,12"}];
@@ -83,7 +83,7 @@ pageImage(q('.paper-right img'),closed&&spread===brochureSpreads.length-1?9:turn
 if(turning){pageImage(q('.book-front'),old[1]);pageImage(q('.book-back'),next[0]);}
 const gi=frameIndex(clamp(((p-2/3)*3-.20)/.80),socialGraphics.length);if(gi!==lastGraphic){lastGraphic=gi;assignImage(q('.flyer img'),socialGraphics[gi].src);q('.flyer img').alt=socialGraphics[gi].title;}const m=reduced.matches?0:1,first=ease(clamp(p/.33)),second=ease(clamp((p-.25)/.43)),third=ease(clamp((p-.57)/.43)),sweep=Math.sin(p*Math.PI);vars(q('.print-art'),{'board-y':m*mix(25,2,first),'board-r':m*mix(-2,1,first),'board-s':mix(1,.79+.21*first-.04*third,m),'book-y':m*mix(22,-12,second),'book-r':m*mix(-2,1,second),'book-s':mix(1,.74+.26*second-.03*third,m),'flyer-y':m*mix(23,-7,third),'flyer-r':m*mix(2,-1.5,third),'flyer-s':mix(1,.76+.24*third,m)});q('.print-art').dataset.focus=p<.33?'billboard':p<.67?'brochure':'flyer'}
 function setActive(i){if(active===i)return;if(active===1&&i!==1){stopFilm();syncTabletPreview(true)}if(active===2&&i!==2)stopReel();if(active===8&&i!==8)stopOrganic();if(active===9&&i!==9)stopCasePreview();active=i;stage.dataset.scene=String(i);q('#chapter-num').textContent=String(chapters[i]+1).padStart(2,'0');q('#chapter-label').textContent=labels[i];q('#scene-index').dataset.index=['all','wide','vertical','design','photo','photo','photo','photo','marketing','case','tech','all','photo','photo','photo','all','photo','photo','marketing','photo','photo'][i];qa('[data-nav]').forEach(x=>Number(x.dataset.nav)===chapters[i]?x.setAttribute('aria-current','step'):x.removeAttribute('aria-current'));scenes.forEach((s,j)=>{if(j!==i&&s.contains(document.activeElement)&&document.activeElement instanceof HTMLElement)document.activeElement.blur();s.setAttribute('aria-hidden',String(i!==j||flowSceneIds.has(j)));s.inert=i!==j||flowSceneIds.has(j)})}
-function go(i,part=.22,behavior='smooth'){i=clamp(Number(i),0,scenes.length-1);const target=i===0&&part===0?0:starts[i]+timing[i]*clamp(part,0,.98),g=scrollGeometry||measureScrollGeometry();window.scrollTo({top:g.start+g.range*target/total,behavior:reduced.matches?'auto':behavior})}
+function go(i,part=.22,behavior='smooth'){i=clamp(Number(i),0,scenes.length-1);if(!storyOrder.includes(i))i=12;const target=i===0&&part===0?0:starts[i]+timing[i]*clamp(part,0,.98),g=scrollGeometry||measureScrollGeometry();window.scrollTo({top:g.start+g.range*target/total,behavior:reduced.matches?'auto':behavior})}
 function frameIndex(p,n){return Math.min(n-1,Math.floor(clamp(p,0,.999999)*n))}
 function setCamera(p){const i=frameIndex(p,portraits.length);if(i!==lastCamera){lastCamera=i;assignImage(q('#camera-image'),portraits[i].src);q('#camera-image').alt=portraits[i].title;q('#camera-count').textContent=String(i+1).padStart(2,'0')+' / '+String(portraits.length).padStart(2,'0')}const z=reduced.matches?1:mix(.94,1.04,ease(p));q('.camera-body').style.transform='scale('+z+')';q('.camera-body').dataset.zoom=z.toFixed(3)}
 function albumDeparture(i){return i+2>=landscapes.length?Infinity:.08+i*(.56/Math.max(1,landscapes.length-3))}
@@ -167,215 +167,46 @@ const personalBeats={"13":[["Pierwszy aparat","Zaczęło się od<br><em>znajomyc
 // Each narrative beat has its own restrained dark photographic palette.
 
 /* ONE continuous Individual canvas. Chapter numbers are navigation anchors, not slides. */
-const flowSceneIds=new Set([12,13,20,16,14,17,15]);
-const flowCanvas=q('#individual-flow'),flowTrack=q('#flow-photo-track'),flowTitle=q('#flow-title'),flowCaption=q('#flow-caption'),flowKicker=q('#flow-kicker'),flowCta=q('#flow-cta');
-const flowStart=starts[12],flowEnd=starts[11],worldAt=t=>(t-flowStart)*.78;
-const flowSpan=k=>[worldAt(starts[k]),worldAt(starts[k]+timing[k])];
-const flowFrames=[],flowTitles=[],flowCaptions=[];
-const flowColors=[['#152735','#c0d5df'],['#211915','#e6b28a'],['#191a22','#dbc2e4'],['#2b1d17','#e9c09c'],['#080808','#f5e7d5'],['#20322e','#c5d6b7'],['#172f3b','#b0d7e1'],['#24202e','#dac7e8'],['#162a3c','#d6e0e7']];
-function addFlowPhoto(id,center,role,layout,slot=0,motion='drift'){
- const item=byId(id);if(!item)throw Error('Missing Individual photo '+id);
- const node=document.createElement('figure');node.className='flow-photo';node.dataset.photoId=id;node.dataset.role=role;
- const img=document.createElement('img');img.alt=item.title;img.decoding='async';node.append(img);flowTrack.append(node);
- flowFrames.push({id,item,node,img,center,role,layout,slot,motion});
-}
-function flowTitleCue(start,end,key,html,kind,theme,path){flowTitles.push({start,end,key,html,kind,theme,path});}
-function flowCaptionCue(start,end,kicker,body){flowCaptions.push({start,end,kicker,body});}
-function spreadFlowGroup(ids,a,b,layout,motion='drift'){
- const span=b-a;addFlowPhoto(ids[0],a+span*.43+.5,'hero',layout,0,motion);
- ids.slice(1).forEach((id,i)=>addFlowPhoto(id,a+span*(.16+.68*(i+1)/ids.length)+.5,'support',layout,i,motion));
-}
-function narrativeGroup(k,i,a,b,kind,theme,layout,path,override){
- const [label,title,body]=personalBeats[k][i];
- if(kind!=='mask')spreadFlowGroup(personalPhotoGroups[k][i].map(x=>x.id),a,b,layout,({13:['fan','horizontal','contact'],16:['still','reveal','zoom'],17:['depth','horizontal','zoom']})[k][i]);
- flowTitleCue(a,b,k+'-'+i,override||title,kind,theme,path);flowCaptionCue(a,b,label.toUpperCase(),body);
-}
-{
- let [a,b]=flowSpan(12);addFlowPhoto('story-first-frame',a+.67,'opening','opening',0,'opening');flowTitleCue(a,b,'origin','Zdjęcie, które zmieniło bieg historii.<br><em>Mojej.</em>','opening',0,[6,13,8,36]);flowCaptionCue(a,b,'2019 / PIERWSZY KADR','Miałem 17 lat. Zrobiłem to zdjęcie telefonem. Zebrało około tysiąca polubień, a niedługo później dostałem od taty pierwszy aparat.');
- [a,b]=flowSpan(13);for(let i=0;i<3;i++)narrativeGroup(13,i,mix(a,b,i/3),mix(a,b,(i+1)/3),['float','kinetic','outline'][i],i+1,['left','right','center'][i],[6,13,24,46],i===1?'Zloty.<br><em>Mój plener.</em>':null);
- [a,b]=flowSpan(20);addFlowPhoto('story-breakthrough',a+(b-a)*.46+.5,'feature','breakthrough',0,'feature');flowTitleCue(a,b,'breakthrough','5000<em>+</em>','number',3,[6,10,6,46]);flowCaptionCue(a,b,'PRZEŁOMOWY KADR / 5000+ REAKCJI','Ponad 5000 reakcji na grupie artystycznej. To zdjęcie utwierdziło mnie w przekonaniu, że właśnie to chcę robić.');
- [a,b]=flowSpan(16);for(let i=0;i<3;i++)narrativeGroup(16,i,mix(a,b,i/3),mix(a,b,(i+1)/3),['mask','float','kinetic'][i],i===0?4:5,i===1?'right':'left',[6,15,28,44],i===0?'TRZY<br><em>LATA.</em>':null);
- // Exactly the same headline moves across three successive photographic passages.
- [a,b]=flowSpan(14);for(let i=0;i<3;i++){const x=mix(a,b,i/3),y=mix(a,b,(i+1)/3);spreadFlowGroup(personalPhotoGroups[14][i].map(p=>p.id),x,y,['right','left','center'][i],['depth','horizontal','portrait'][i]);flowCaptionCue(x,y,personalBeats[14][i][0].toUpperCase(),personalBeats[14][i][2]);}
- flowTitleCue(a,b,'style-long','Nie tylko to,<br><em>co widać.</em>','long',6,[5,12,26,45]);
- [a,b]=flowSpan(17);for(let i=0;i<3;i++)narrativeGroup(17,i,mix(a,b,i/3),mix(a,b,(i+1)/3),['outline','kinetic','float'][i],7,['left','right','center'][i],[6,14,20,45]);
- [a,b]=flowSpan(15);addFlowPhoto('story-33',a+(b-a)*.5+.5,'feature','end',0,'closing');flowTitleCue(a,b,'next','Chcę robić<br><em>więcej.</em>','float',8,[6,13,15,42]);flowCaptionCue(a,b,'KOLEJNY KROK','Przeprowadzam się do Gdańska. Chcę rozwijać produkcję filmową, poznawać nowe środowisko i pracować przy projektach, w których mogę wykorzystać własną wizję.');
-}
-const flowMaskPhoto=personalPhotoGroups[16][0][0],flowMaskURL=new URL(flowMaskPhoto.src,document.baseURI).href,flowMaskPreload=new Image();flowMaskPreload.src=flowMaskURL;flowCanvas.style.setProperty('--flow-mask','url("'+flowMaskURL+'")');
-function flowGeometry(frame,W,H,mobile){
- const aspect=frame.item.width/frame.item.height;let x,w,h;
- if(frame.role==='opening'||frame.role==='feature'){w=mobile?92:frame.layout==='breakthrough'?83:72;h=Math.min(mobile?.60:.77,w/100*W/H/aspect);x=(100-w)/2}
- else if(frame.role==='hero'){if(mobile){w=frame.layout==='center'?90:86;h=Math.min(.59,w/100*W/H/aspect);x=frame.layout==='right'?100-w-3:frame.layout==='center'?(100-w)/2:3}else{w=frame.layout==='center'?57:48;h=Math.min(.76,w/100*W/H/aspect);x=frame.layout==='right'?49:frame.layout==='center'?25:4}}
- else if(mobile){w=42;h=Math.min(.27,w/100*W/H/aspect);x=frame.slot%2?54:4}
- else{w=frame.slot%3===0?22:19;h=Math.min(.34,w/100*W/H/aspect);x=frame.layout==='right'?4+(frame.slot%2)*23:frame.layout==='center'?(frame.slot%2?77:3):54+(frame.slot%2)*23}
- return {x,w,h};
-}
-
-/* The tracks share scroll time, not layout templates. All poses are reversible. */
-const typeDirections={
- origin:{size:.92,width:.78,points:[[0,.08,.04,.68],[.38,.05,.12,1],[1,.20,.63,.94]],caption:[.92,.88,.92,.72]},
- '13-0':{size:1,width:.70,points:[[0,.02,.72,.72],[.4,.05,.35,1],[1,.23,.14,1.04]],caption:[.92,.14,.82,.84]},
- '13-1':{size:1.04,width:.82,points:[[0,1,.20,.86],[.32,.08,.10,1],[.72,.45,.24,1.08],[1,.12,.65,.95]],caption:[.04,.84,.04,.66]},
- '13-2':{size:.95,width:.82,points:[[0,.12,.05,.80],[.5,.48,.28,1],[1,.66,.68,.94]],caption:[.03,.82,.06,.18]},
- breakthrough:{size:1,width:.88,points:[[0,.50,.40,.12],[.42,.12,.10,1],[1,.04,.20,1.07]],caption:[.95,.74,.96,.80]},
- '16-0':{size:1,width:.94,points:[[0,.50,.38,.045],[.18,.50,.37,.26],[.55,.50,.28,.96],[.85,.50,.23,1.08],[1,.50,.22,1.12]],caption:[.50,.90,.50,.83]},
- '16-1':{size:.94,width:.72,points:[[0,1,.72,.80],[.5,.92,.34,1],[1,.12,.09,.96]],caption:[.04,.10,.04,.82]},
- '16-2':{size:.90,width:.77,points:[[0,.05,.88,.70],[.45,.14,.25,1.05],[1,.65,.08,1]],caption:[.91,.09,.91,.80]},
- 'style-long':{size:1,width:.84,points:[[0,.04,.03,.86],[.30,.90,.11,1],[.62,.12,.42,1.10],[1,.67,.56,.88]],caption:[.05,.90,.82,.92]},
- '17-0':{size:1,width:.83,points:[[0,.52,.06,1.12],[.4,.12,.35,.92],[1,.02,.65,1.05]],caption:[.95,.88,.95,.20]},
- '17-1':{size:.92,width:.76,points:[[0,.02,.82,.72],[.5,.35,.45,1.05],[1,.91,.04,1]],caption:[.05,.10,.10,.85]},
- '17-2':{size:.93,width:.75,points:[[0,.91,.28,.65],[.4,.50,.30,1],[1,.06,.10,1.08]],caption:[.85,.84,.05,.80]},
- next:{size:1,width:.78,points:[[0,.50,.56,.60],[.52,.05,.12,1],[1,.05,.10,1]],caption:[.06,.87,.06,.85]}
+// Individual: approved opening and chapter 02 only. Independently authored
+// compositions, no legacy collision solver or unapproved story chapters.
+const flowSceneIds=new Set([12,13]);
+const flowCanvas=q('#individual-flow'),flowTitle=q('#flow-title'),flowCaption=q('#flow-caption');
+const flowStart=starts[12],flowEnd=total;
+const friendsDirection={
+ hero:'story-01',
+ rail:['portret','story-10','story-27','story-26'],
+ strip:['story-26','portret','story-10','story-27'],
+ accent:'#a43d3c',background:'#142120'
 };
-function flowKeyframe(points,p){
- let i=1;while(i<points.length-1&&p>points[i][0])i++;
- const a=points[i-1],b=points[i],f=ease(clamp((p-a[0])/(b[0]-a[0])));
- return a.slice(1).map((v,k)=>mix(v,b[k+1],f));
-}
-function flowPhotoPose(frame,world,W,H,mobile){
- const g=flowGeometry(frame,W,H,mobile),d=world-(frame.center-.5),hero=frame.role!=='support',dir=frame.layout==='right'?-1:frame.layout==='left'?1:frame.slot%2?-1:1;
- const r=hero?.71:.43,p=clamp((d+r)/(2*r)),entry=ease(clamp(p/.33)),exit=ease(clamp((p-.67)/.33)),drift=(1-entry)-exit;
- let x=g.x*W/100,y=(.5-g.h/2)*H,scale=1,angle=0,zoom=1,clip=0,opacity=1,fit='contain';
- if(frame.motion==='opening'){scale=mix(.63,1.10,ease(p));y+=H*.12*drift;zoom=mix(1,1.10,p)}
- else if(frame.motion==='fan'){x-=dir*W*.34*drift;y+=H*(hero?.15:((frame.slot%3)-1)*.18)+H*.32*drift;angle=(hero?0:((frame.slot%3)-1)*5)*Math.sin(Math.PI*p);scale=hero?mix(.8,1.08,entry):mix(.65,1,entry)}
- else if(frame.motion==='horizontal'){x+=dir*W*.66*drift;y+=H*(hero?0:((frame.slot%3)-1)*.20);scale=hero?mix(.91,1.06,entry):1;zoom=mix(1,1.13,p)}
- else if(frame.motion==='contact'){y+=H*((hero?0:((frame.slot%3)-1)*.20)+.23*drift);x+=W*(hero?0:(frame.slot%2?1:-1)*.10*drift);scale=mix(.76,1,entry);angle=hero?0:(frame.slot%2?2:-2)*drift}
- else if(frame.motion==='feature'){scale=mix(1.13,.97,ease(p));y+=H*.08*drift;zoom=mix(1.08,1,p)}
- else if(frame.motion==='reveal'){clip=(1-entry)*100;x+=dir*W*.20*drift;y+=H*(hero?0:(frame.slot%2?-.18:.20));scale=mix(.85,1.03,entry)}
- else if(frame.motion==='zoom'||frame.motion==='depth'){scale=hero?mix(.58,1.20,ease(p)):mix(.62,1.06,entry);x+=dir*W*(hero?.12:.35)*drift;y+=H*(hero?-.02:((frame.slot%3)-1)*.19)+H*.13*drift;zoom=mix(1,hero?1.18:1.07,p)}
- else if(frame.motion==='portrait'){scale=mix(.86,1.12,ease(p));x+=W*.16*drift;y+=H*.12*drift;zoom=mix(1,1.12,p)}
- else if(frame.motion==='closing'){scale=mix(1.18,.94,ease(p));y+=H*.10*drift;zoom=mix(1.11,1,p)}
- else{y+=H*.50*drift;scale=mix(.82,1,entry)}
- if(mobile&&!hero){scale*=.93;fit='cover';}if(reduced.matches){scale=1;angle=0;zoom=1;clip=0;x=g.x*W/100;y=(.5-g.h/2+(hero?0:((frame.slot%3)-1)*.18))*H;}
- opacity=Math.min(ease(clamp(p/.12)),ease(clamp((1-p)/.12)));
- if(reduced.matches)opacity=1;
- // Motion can take an object outside the canvas; the visible interval is measured, not guessed.
- const fw=g.w*W/100,fh=g.h*H;
- const visible=Math.abs(d)<r&&x+fw*scale>0&&x<W&&y+fh*scale>0&&y<H&&opacity>.03;
- return {...g,x,y,scale,angle,zoom,clip,opacity,visible,near:Math.abs(d)<1.55,fit};
-}
-function flowRectOverlap(a,b,gap=12){return a.left<b.right+gap&&a.right>b.left-gap&&a.top<b.bottom+gap&&a.bottom>b.top-gap;}
-let flowLastTitle='',flowLastCaption=-1;
-// Portrait typography uses two reserved reading bands. No collision-driven side switching.
-let mobileFlowMeasure=null;
-function mobileReadingHeight(reading,W,H,cw){
- const key=[W,H,cw,document.fonts?.status].join('/');
- if(mobileFlowMeasure?.key===key)return mobileFlowMeasure.height;
- const oldK=flowKicker.textContent,oldC=flowCaption.textContent,oldHidden=flowCta.hidden;
- let height=0;
- for(const cap of flowCaptions){
-  flowKicker.textContent=cap.kicker;flowCaption.textContent=cap.body;flowCta.hidden=cap.kicker!=='KOLEJNY KROK';
-  height=Math.max(height,reading.offsetHeight);
- }
- flowKicker.textContent=oldK;flowCaption.textContent=oldC;flowCta.hidden=oldHidden;
- mobileFlowMeasure={key,height};return height;
-}
-// Portrait art direction: independent photo, typography and narration tracks.
-// Only a few carefully selected headlines overlap photography. Captions never do.
-const mobileTypeStyles={
- origin:'film', '13-0':'rise', '13-1':'split', '13-2':'wipe',
- breakthrough:'number', '16-0':'mask', '16-1':'wipe', '16-2':'split',
- 'style-long':'travel', '17-0':'outline', '17-1':'rise', '17-2':'film', next:'film'
-};
-function renderMobileFlow(cue,part,capPart,reading,W,H,upper,lower){
- const margin=W*.055,cw=W-2*margin,available=lower-upper;
- reading.style.width=cw+'px';reading.style.maxWidth='none';reading.style.right='auto';reading.style.bottom='auto';
- const maxH=mobileReadingHeight(reading,W,H,cw);
- const capY=Math.max(upper,Math.min(upper+available*.76,lower-maxH));
- const safeCapY=Math.max(upper,Math.min(capY,lower-reading.offsetHeight));
- reading.style.left=margin+'px';reading.style.top=safeCapY+'px';reading.style.opacity='1';
- const area=Math.max(1,safeCapY-upper-12),titleBand=Math.min(area*.43,Math.max(98,W*.34));
- const photoTop=upper+titleBand+12,photoBottom=safeCapY-9;
- const style=mobileTypeStyles[cue.key],motion=reduced.matches?1:part;
- flowCanvas.dataset.typeEffect=style;
- flowCanvas.style.setProperty('--photo-top',photoTop+'px');
- flowCanvas.style.setProperty('--photo-bottom',(H-photoBottom)+'px');
- flowCanvas.style.setProperty('--caption-start',safeCapY+'px');
- flowCanvas.style.setProperty('--reading-focus','0');
- flowCanvas.dataset.photoTop=photoTop.toFixed(2);flowCanvas.dataset.photoBottom=photoBottom.toFixed(2);
- const overlay=style==='film'||style==='number'||style==='travel';
- const titleRoom=cue.kind==='mask'?area:overlay?Math.min(area,titleBand+Math.min(68,area*.19)):titleBand-4;
- const tw=cw;
- flowTitle.style.width=tw+'px';flowTitle.style.left='0px';flowTitle.style.top='0px';
- const th=flowTitle.offsetHeight;
- let limit=Math.min(1,titleRoom/Math.max(1,th)),scale=limit,x=margin,y=upper+Math.max(0,(titleBand-th*limit)*.32);
- const enter=ease(clamp(motion/.32)),late=ease(clamp((motion-.30)/.45));
- if(style==='mask'){
-  scale=limit*flowKeyframe([[0,.045],[.18,.26],[.55,.96],[1,1]],motion)[0];
-  x=(W-tw*scale)/2;y=upper+(area-th*scale)*.43;
- }else if(style==='number'){
-  scale=limit*mix(.32,1,enter);x=(W-tw*scale)/2;y=upper+(titleRoom-th*scale)*.34;
- }else if(style==='film'){
-  // Full-width title approaches the image, rather than oscillating up and down.
-  scale=limit*mix(.86,1,enter);x=(W-tw*scale)/2;y=upper+Math.max(0,titleRoom-th*scale)*(.14+.72*late);
- }else if(style==='travel'){
-  // Same title crosses three photo passages, on one continuous, shallow path.
-  scale=limit*.96;x=margin+(cw-tw*scale)*(.12+.76*motion);y=upper+Math.max(0,titleRoom-th*scale)*mix(.1,.78,ease(motion));
- }else{
-  // Lock the title composition once the individual line animation has settled.
-  x=(W-tw*scale)/2;y=upper+Math.max(0,titleBand-th*scale)*.35;
- }
- flowTitle.style.transform='translate3d('+x.toFixed(2)+'px,'+y.toFixed(2)+'px,0) scale('+scale.toFixed(4)+')';
- flowTitle.style.opacity='1';flowCanvas.dataset.titleScale=scale.toFixed(4);
- // Different treatments per chapter: counter-moving lines, vertical rise, wipe and outline.
- const e1=reduced.matches?1:ease(clamp(motion/.22)),e2=reduced.matches?1:ease(clamp((motion-.065)/.25));
- flowCanvas.style.setProperty('--line-one',String(e1));flowCanvas.style.setProperty('--line-two',String(e2));
- flowTitle.style.setProperty('--type-shift','0');
- // Photograph track is physically clipped before narration. For the rare overlay
- // scenes a full-width graduated veil provides contrast, not a text box.
- const titleEnd=y+th*scale,overlap=Math.max(0,titleEnd-photoTop);
- flowCanvas.style.setProperty('--title-shade-end',Math.min(photoBottom,titleEnd+34)+'px');
- flowCanvas.style.setProperty('--title-shade-core',Math.max(photoTop,titleEnd+5)+'px');
- flowCanvas.style.setProperty('--title-shade',overlay&&overlap>0?'1':'0');
- return {top:photoTop,bottom:photoBottom};
-}
+const originPhoto=q('#origin-photo'),friendsHero=q('#friends-hero'),friendsRail=q('#friends-rail'),friendsStrip=q('#friends-strip');
+function storyImage(el,id){const item=byId(id);if(!item)throw Error('Missing story photo '+id);if(el.dataset.photoId!==id){el.src=item.src;el.alt=item.title;el.dataset.photoId=id}}
+storyImage(originPhoto,'story-first-frame');storyImage(friendsHero,friendsDirection.hero);
+function storySlot(parent,id){const node=document.createElement('img');node.decoding='async';storyImage(node,id);parent.append(node);return node}
+const railPhotos=friendsDirection.rail.map(id=>storySlot(friendsRail,id));
+const stripPhotos=friendsDirection.strip.map(id=>storySlot(friendsStrip,id));
 function renderIndividual(t,alpha){
  const on=alpha>.001;flowCanvas.style.visibility=on?'visible':'hidden';flowCanvas.style.opacity=String(alpha);flowCanvas.setAttribute('aria-hidden',String(!on));flowCanvas.inert=!on;if(!on)return;
- const W=stage.clientWidth,H=stage.clientHeight,mobile=W<=760,world=clamp(worldAt(t),0,worldAt(flowEnd)-.00001);
- const cue=flowTitles.find(c=>world<c.end)||flowTitles.at(-1),part=clamp((world-cue.start)/(cue.end-cue.start)),captionIndex=flowCaptions.findIndex(c=>world<c.end),cap=flowCaptions[Math.max(0,captionIndex)],capPart=clamp((world-cap.start)/(cap.end-cap.start));
- const theme=flowColors[cue.theme],prior=flowColors[flowTitles[Math.max(0,flowTitles.indexOf(cue)-1)].theme],blend=cue.kind==='mask'?1:ease(clamp(part/.20)),spec=typeDirections[cue.key];
- flowCanvas.style.setProperty('--flow-bg',cue.kind==='mask'?'#000000':color(prior[0],theme[0],blend));flowCanvas.style.setProperty('--flow-accent',theme[1]);flowCanvas.dataset.kind=cue.kind;flowCanvas.dataset.titleKey=cue.key;flowCanvas.style.setProperty('--flow-phase',String(part));stage.style.setProperty('--stage-ink','#f6f1e9');
- for(const frame of flowFrames){
-   const g=flowPhotoPose(frame,world,W,H,mobile),visible=g.visible&&cue.kind!=='mask';
-   if(g.near&&!frame.img.getAttribute('src'))frame.img.src=frame.item.src;
-   frame.node.style.visibility=visible?'visible':'hidden';frame.node.style.left='0px';frame.node.style.width=g.w+'%';frame.node.style.height=(g.h*H)+'px';frame.node.style.transform='translate3d('+g.x.toFixed(2)+'px,'+g.y.toFixed(2)+'px,0) scale('+g.scale.toFixed(4)+') rotate('+g.angle.toFixed(2)+'deg)';frame.node.style.opacity=String(g.opacity);frame.node.style.clipPath=g.clip?'inset(0 '+g.clip+'% 0 0)':'none';frame.img.style.transform='scale('+g.zoom.toFixed(4)+')';frame.img.style.objectFit=g.fit;
-   frame.node.dataset.visible=String(visible);frame.node.dataset.motion=frame.motion;
+ const rect=stage.getBoundingClientRect(),top=q('.header').getBoundingClientRect().bottom-rect.top,bottom=rect.bottom-q('#chapter-nav').getBoundingClientRect().top;
+ flowCanvas.style.setProperty('--story-top',Math.max(0,top)+'px');flowCanvas.style.setProperty('--story-bottom',Math.max(0,bottom)+'px');
+ stage.style.setProperty('--stage-ink','#f6f1e9');
+ const chapter=t<starts[13]?12:13,p=clamp((t-starts[chapter])/timing[chapter]),origin=chapter===12,staticMotion=reduced.matches;
+ flowCanvas.dataset.titleKey=origin?'origin':'friends';flowCanvas.dataset.chapter=origin?'origin':'friends';
+ q('#origin-composition').hidden=!origin;q('#friends-composition').hidden=origin;
+ q('#origin-composition').inert=!origin;q('#friends-composition').inert=origin;
+ if(origin){
+  const grow=ease(clamp((p-.23)/.33)),first=1-ease(clamp((p-.19)/.19)),word=ease(clamp((p-.36)/.12))*(1-ease(clamp((p-.66)/.16))),body=ease(clamp((p-.72)/.13));
+  const z=staticMotion?1:grow;
+  flowCanvas.style.setProperty('--origin-grow',String(z));flowCanvas.style.setProperty('--origin-first',String(staticMotion?0:first));flowCanvas.style.setProperty('--origin-word',String(staticMotion?1:word));flowCanvas.style.setProperty('--origin-copy',String(staticMotion?1:body));
+  flowCanvas.style.setProperty('--origin-text-scale',String(mix(.78,1,ease(clamp(p/.18)))));
+ }else{
+  const reveal=staticMotion?1:ease(clamp(p/.19)),second=staticMotion?1:ease(clamp((p-.065)/.20)),photos=staticMotion?1:ease(clamp((p-.19)/.21));
+  flowCanvas.style.setProperty('--friends-in',String(reveal));flowCanvas.style.setProperty('--friends-second',String(second));flowCanvas.style.setProperty('--friends-photos',String(photos));
+  flowCanvas.style.setProperty('--friends-zoom',String(staticMotion?1:mix(1,1.08,ease(p))));
+  flowCanvas.style.setProperty('--friends-rail-offset',String(staticMotion?0:-ease(clamp((p-.25)/.66))*25)+'%');
+  flowCanvas.style.setProperty('--friends-accent',friendsDirection.accent);
+  // One stable reading position, ordered reveals, no swapping the hero or palette.
+  stripPhotos.forEach((img,i)=>{img.style.opacity=String(staticMotion?1:ease(clamp((p-.16-i*.075)/.18)));img.style.transform='translateY('+((staticMotion?0:1-ease(clamp((p-.16-i*.075)/.18)))*18)+'px)'});
  }
- const titleVariant=cue.key+(mobile?'-mobile':'-desktop');if(flowLastTitle!==titleVariant){flowTitle.innerHTML=mobile&&cue.kind!=='mask'&&cue.kind!=='number'?cue.html.split(/<br\s*\/?>/i).map((line,i)=>'<span class="flow-line flow-line-'+(i+1)+'">'+line+'</span>').join(''):cue.html;flowLastTitle=titleVariant;}
- if(flowLastCaption!==captionIndex){flowKicker.textContent=cap.kicker;flowCaption.textContent=cap.body;flowLastCaption=captionIndex;}
- flowCta.hidden=cue.key!=='next';
- // Caption is a separate moving object. Keep it legible and inside chrome.
- const reading=q('#flow-reading'),header=q('.header'),rail=q('#chapter-nav'),stageRect=stage.getBoundingClientRect();
- const upper=header.getBoundingClientRect().bottom-stageRect.top+12,lower=rail.getBoundingClientRect().top-stageRect.top-14,gap=12,margin=W*(mobile?.055:.045);
- if(mobile){const band=renderMobileFlow(cue,part,capPart,reading,W,H,upper,lower);for(const frame of flowFrames){const g=flowPhotoPose(frame,world,W,H,true),height=g.h*H,bh=Math.max(1,band.bottom-band.top),center=(g.y+height/2)/H,scale=Math.min(g.scale,bh*.95/Math.max(1,height));const y=band.top+center*bh-height/2;frame.node.style.transform='translate3d('+g.x.toFixed(2)+'px,'+y.toFixed(2)+'px,0) scale('+scale.toFixed(4)+') rotate('+g.angle.toFixed(2)+'deg)';const visible=g.visible&&cue.kind!=='mask'&&band.top<y+height/2+height*scale/2&&band.bottom>y+height/2-height*scale/2;frame.node.style.visibility=visible?'visible':'hidden';frame.node.dataset.visible=String(visible);}flowCanvas.dataset.world=world.toFixed(4);return;}
- flowCanvas.style.setProperty('--reading-focus','0');
- const cw=Math.min(W-2*margin,cue.kind==='mask'?W*.56:W*.39);
- reading.style.width=cw+'px';reading.style.maxWidth='none';reading.style.right='auto';reading.style.bottom='auto';
- const [cx0,cy0,cx1,cy1]=spec.caption,cp=reduced.matches?.5:ease(capPart),ch=reading.offsetHeight;
- let cx=margin+(W-2*margin-cw)*mix(cx0,cx1,cp),cy=upper+Math.max(0,lower-upper-ch)*mix(cy0,cy1,cp);
- if(cue.kind==='mask'||cue.key==='style-long'){cy=lower-ch;cx=cue.kind==='mask'?(W-cw)/2:cx;}
- // Captions enter by their own path, but never disappear or drift under navigation.
- if(!reduced.matches&&cue.kind!=='mask'&&cue.key!=='style-long'){const enter=1-ease(clamp(capPart/.22));cx=clamp(cx+(cx0>.5?1:-1)*enter*W*.09,margin,W-margin-cw);cy=clamp(cy+(cy0>.5?1:-1)*enter*H*.045,upper,lower-ch);}
- reading.style.left=cx+'px';reading.style.top=cy+'px';reading.style.opacity='1';
- // Title can cross the screen, zoom, stop, or leave from a different direction.
- const [ax,ay,z]=flowKeyframe(spec.points,reduced.matches?.56:part);
- const tw=Math.min(W-2*margin,mobile?W*.89:W*spec.width);
- flowTitle.style.width=tw+'px';flowTitle.style.left='0px';flowTitle.style.top='0px';flowTitle.style.setProperty('--type-shift',String(reduced.matches?0:Math.sin(part*Math.PI)));
- let scale=z*spec.size,th=flowTitle.offsetHeight;
- // Keep the text out of the navigation and narration; allow true two-axis compositions.
- scale=Math.min(scale,(W-2*margin)/tw,(lower-upper)/Math.max(1,th));
- let x=margin+(W-2*margin-tw*scale)*ax,y=upper+Math.max(0,lower-upper-th*scale)*ay;
- const capRect={left:cx,right:cx+cw,top:cy,bottom:cy+ch};
- if(flowRectOverlap({left:x,right:x+tw*scale,top:y,bottom:y+th*scale},capRect,gap)){
-   const above=cy-upper-gap,below=lower-(cy+ch)-gap;
-   const useAbove=cue.kind==='mask'||cue.key==='style-long'||above>=below;
-   const room=Math.max(1,useAbove?above:below);
-   scale=Math.min(scale,room/Math.max(1,th));
-   x=margin+(W-2*margin-tw*scale)*ax;
-   y=useAbove?upper+Math.max(0,above-th*scale)*ay:cy+ch+gap+Math.max(0,below-th*scale)*ay;
- }
- flowTitle.style.transform='translate3d('+x.toFixed(2)+'px,'+y.toFixed(2)+'px,0) scale('+scale.toFixed(4)+')';
- flowTitle.style.opacity='1';flowCanvas.dataset.world=world.toFixed(4);flowCanvas.dataset.titleScale=scale.toFixed(4);
 }
 function animateResultsHook(p){const s=q('.results-hook'),progress=reduced.matches?1:ease(clamp(p/.57));s.style.setProperty('--hook-progress',String(progress));s.querySelectorAll('[data-hook-value]').forEach((el,i)=>{const a=reduced.matches?1:ease(clamp((p-i*.055)/.45)),num=Number(el.dataset.hookValue);el.textContent=(num*a).toLocaleString('pl-PL',{minimumFractionDigits:i===2?2:0,maximumFractionDigits:i===2?2:0});});}
 function render(){raf=0;const t=timeline(),n=sceneAt(t),raw=clamp((t-starts[n])/timing[n]),next=storyOrder[Math.min(storyOrder.indexOf(n)+1,storyOrder.length-1)],trans=n===next?0:clamp((raw-hold(n))/(1-hold(n))),u=reduced.matches?(trans>.5?1:0):ease(trans),shown=u>=.5?next:n;setActive(shown);stage.style.setProperty('--stage-bg',color(palette[n][0],palette[next][0],u));stage.style.setProperty('--stage-ink',color(palette[n][1],palette[next][1],u));const local=clamp(raw/hold(n));
