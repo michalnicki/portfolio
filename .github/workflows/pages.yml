@@ -55,9 +55,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          test "$(gh api repos/michalnicki/portfolio/actions/runs/49317034653 --jq .head_sha)" = "eb32effd920f758cbab0373ee89575b661643766"
-          gh run watch 49317034653 --repo michalnicki/portfolio --exit-status --interval 5
-          test "$(gh api repos/michalnicki/portfolio/actions/runs/49317034653 --jq .conclusion)" = "success"
+          test "$(gh api repos/michalnicki/portfolio/actions/runs/49319143453 --jq .head_sha)" = "720b2da668f2beeacde69936469269526fa1e2e8"
+          gh run watch 49319143453 --repo michalnicki/portfolio --exit-status --interval 5
+          test "$(gh api repos/michalnicki/portfolio/actions/runs/49319143453 --jq .conclusion)" = "success"
       - uses: actions/configure-pages@v5
         with:
           enablement: true
@@ -81,7 +81,7 @@ jobs:
           test -s /tmp/portfolio-site/v3/assets/site.css
           test -s /tmp/portfolio-site/v3/assets/site.js
           # Publish V4 alongside the immutable V2 and V3 reference builds.
-          git fetch --no-tags --depth=1 origin eb32effd920f758cbab0373ee89575b661643766
+          git fetch --no-tags --depth=1 origin 720b2da668f2beeacde69936469269526fa1e2e8
           mkdir -p /tmp/portfolio-site/v4
           git archive FETCH_HEAD index.html assets | tar -x -C /tmp/portfolio-site/v4
           test -s /tmp/portfolio-site/v4/index.html
@@ -94,7 +94,7 @@ jobs:
           name: mysliborz-62-media
           path: /tmp/portfolio-site/v4/assets/media
           github-token: ${{ github.token }}
-          run-id: 49317034653
+          run-id: 49319143453
       - name: Require both tested preview files
         run: |
           test -s /tmp/portfolio-site/v4/assets/media/mysliborz-preview-62.mp4
@@ -191,13 +191,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: eb32effd920f758cbab0373ee89575b661643766
+          ref: 720b2da668f2beeacde69936469269526fa1e2e8
       - uses: actions/download-artifact@v4
         with:
           name: mysliborz-62-media
           path: assets/media
           github-token: ${{ github.token }}
-          run-id: 49317034653
+          run-id: 49319143453
       - name: Verify published V4 code matches tested source
         run: |
           python3 - <<'PY'
