@@ -244,7 +244,7 @@ const travelPanels=travelBeats.map((beat,i)=>{
  return panel;
 });
 function flightGeometry(w){
- const mobile=w<=760,card=w*(mobile?.64:.39),gap=w*(mobile?.11:.12),offset=w*.06;
+ const mobile=w<=760,card=w*(mobile?.84:.56),gap=w*(mobile?.15:.14),offset=w*.08;
  const first=offset+card/2,stride=card+gap,last=first+(flightFrames.length-1)*stride;
  const distance=Math.max(0,last-w*.78);
  return {card,gap,offset,first,stride,distance,centers:flightFrames.map((_,i)=>(first+i*stride+w*.12)/(distance+w*1.24))};
@@ -261,7 +261,11 @@ function renderFlight(p,staticMotion){
  flightFrames.forEach((frame,i)=>{
   const center=g.centers[i],window=.9/Math.max(1,flightFrames.length);
   const reveal=staticMotion?1:ease(clamp((u-center+window)/window));
+  const screenX=g.first+i*g.stride-u*g.distance;
+  const focus=staticMotion?0:ease(clamp(1-Math.abs(screenX-w*.5)/(w*.62)));
   frame.style.setProperty('--cloud-reveal',String(reveal));
+  frame.style.setProperty('--cloud-zoom',String(staticMotion?1:.94+.20*focus));
+  frame.style.setProperty('--cloud-focus',String(focus));
   if(Math.abs(u-center)<Math.max(.24,2.1/flightFrames.length))loadStoryImages([frame.querySelector('img')]);
  });
 }

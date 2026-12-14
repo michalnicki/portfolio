@@ -113,6 +113,7 @@ for(const [width,height] of [[320,568],[390,844],[1536,760],[1920,1080]]){
   const frame=p.locator('.flight-cloud').nth(i);
   await frame.locator('img').evaluate(e=>e.decode());
   assert.ok(await frame.evaluate(e=>{const r=e.getBoundingClientRect();return Number(getComputedStyle(e).opacity)>.85&&r.right>innerWidth*.12&&r.left<innerWidth*.88}),'cloud photo '+i+' visibly passes through the frame');
+  assert.ok(await frame.evaluate(e=>{const r=e.getBoundingClientRect();return parseFloat(e.style.getPropertyValue('--cloud-zoom'))>=.94&&r.width>innerWidth*.45}),'large photograph scales during flight');
  }
 
  await p.evaluate(()=>go(16,.97,'auto'));await p.waitForTimeout(100);

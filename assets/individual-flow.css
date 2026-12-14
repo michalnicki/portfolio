@@ -420,3 +420,17 @@
    through the visible field; adding photos never squeezes the existing ones. */
 .flight-composition .flight-track{left:0;width:max-content;gap:var(--flight-gap,0px)}
 .flight-composition .flight-cloud{flex:0 0 var(--flight-card-width,260px);width:var(--flight-card-width,260px);min-width:0}
+
+/* A right-facing airliner: swept-back wings, smaller tail and visible cockpit.
+   The images, not the plane, are the main visual event. */
+.flight-composition .flight-plane{width:clamp(72px,9vw,150px);color:#fafcfb;filter:drop-shadow(0 5px 5px #274c6550)}
+.flight-composition .flight-track{top:7%;bottom:10%}
+.flight-composition .flight-cloud{height:82%;transform:translateY(calc((1 - var(--cloud-reveal,0))*25px)) scale(var(--cloud-zoom,.94));transform-origin:center;z-index:calc(1 + round(down,var(--cloud-focus,0)*5,1));will-change:transform,opacity}
+.flight-composition .flight-cloud:nth-child(odd){margin-top:0}
+.flight-composition .flight-cloud:nth-child(even){height:77%;margin-bottom:0}
+.flight-composition .flight-cloud img{mask-image:radial-gradient(ellipse at 50% 50%,#000 0%,#000 57%,#000c 68%,transparent 84%)}
+.flight-composition .flight-cloud::after{background:radial-gradient(ellipse at 8% 85%,#eef4f18c,transparent 35%),radial-gradient(ellipse at 91% 13%,#fff7,transparent 32%)}
+.flight-composition .flight-plane{z-index:9}
+.flight-composition .flight-trail{z-index:8}
+.flight-composition .flight-kicker,.flight-composition .flight-caption{z-index:10}
+@media(max-width:760px){.flight-composition .flight-cloud{height:68%}.flight-composition .flight-cloud:nth-child(even){height:63%;margin-bottom:4%}.flight-composition .flight-plane{width:78px}}
