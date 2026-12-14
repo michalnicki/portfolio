@@ -31,6 +31,17 @@ for(const [width,height] of [[320,568],[390,844],[1536,760],[1920,1080]]){
  const d=await jump(13,.88);assert.ok(Math.abs(d-a)<2,'reverse scroll restores the same strip position');
  await p.close();
 }
+// Nested color mixing must accept its own RGB output, not generate NaN channels.
+{
+ const p=await browser.newPage({viewport:{width:1440,height:900},reducedMotion:'reduce'});
+ await p.goto('http://127.0.0.1:8080',{waitUntil:'domcontentloaded'});
+ assert.equal(await p.evaluate(()=>color(color('#000000','#142120',1),'#211710',0)),'rgb(20,33,32)');
+ for(const [scene,expected] of [[12,'rgb(0, 0, 0)'],[13,'rgb(20, 33, 32)'],[14,'rgb(33, 23, 16)'],[20,'rgb(9, 8, 7)']]){
+  await p.evaluate(scene=>go(scene,.5,'auto'),scene);
+  await p.waitForFunction(([scene,expected])=>q('#stage').dataset.scene===String(scene)&&getComputedStyle(flowCanvas).backgroundColor===expected&&getComputedStyle(stage).backgroundColor===expected,[scene,expected]);
+ }
+ await p.close();
+}
 // Viral climax: reactions cover the rail before the unmodified photo and payoff.
 for(const [width,height] of [[320,568],[390,844],[1536,760],[1920,1080]]){
  const p=await browser.newPage({viewport:{width,height},reducedMotion:'no-preference'});

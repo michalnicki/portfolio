@@ -72,7 +72,12 @@ const albumSlots=[q('#album-left'),q('#album-right')];albumSlots.forEach(e=>e.cl
 for(let i=2;i<landscapes.length;i++){const img=document.createElement('img');img.className='album-print';img.loading='lazy';img.src=landscapes[i].src;img.alt=landscapes[i].title;q(i%2===0?'.album-page.left':'.album-page.right').append(img);albumSlots.push(img)}
 for(let i=0;i<landscapes.length;i++){const p=landscapes[i],source=albumSlots[i];source.dataset.albumIndex=String(i);const f=document.createElement('div');f.className='floating-photo';f.style.aspectRatio=p.width+'/'+p.height;const img=document.createElement('img');img.dataset.src=p.src;img.alt='';img.loading='lazy';f.append(img);floating.append(f)}
 const floats=qa('.floating-photo');
-function rgb(s){return [1,3,5].map(i=>parseInt(s.slice(i,i+2),16))}
+function rgb(s){
+ if(/^#[0-9a-f]{6}$/i.test(s))return [1,3,5].map(i=>parseInt(s.slice(i,i+2),16));
+ const m=s.match(/^rgb\(\s*(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)\s*\)$/i);
+ if(m)return m.slice(1).map(Number);
+ throw new Error('Unsupported color: '+s)
+}
 function color(a,b,t){const x=rgb(a),y=rgb(b);return 'rgb('+x.map((v,i)=>Math.round(mix(v,y[i],t))).join(',')+')'}
 // A stable layout-viewport scroll axis; visual-viewport chrome must not change its length.
 let scrollGeometry=null;
