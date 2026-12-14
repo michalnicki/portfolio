@@ -546,8 +546,9 @@
 .cinema-ambient[data-live="true"],.cinema-floor[data-live="true"]{background:none}
 .cinema-ambient[data-live="true"] .cinema-light-surface,.cinema-floor[data-live="true"] .cinema-light-surface{display:block}
 .cinema-floor[data-live="true"]{filter:none}
-.cinema-reflection{filter:saturate(1.25);image-rendering:auto;will-change:contents}
-@media(max-aspect-ratio:1/1){.cinema-reflection{filter:saturate(1.2)}}
+.cinema-reflection{top:calc(100% - 3px);left:-18%;width:136%;height:27%;border-radius:0;filter:none;mask-image:none;transform:none;image-rendering:auto;pointer-events:none}
+.cinema-reflection[data-live="true"]{opacity:.42}
+@media(max-aspect-ratio:1/1){.cinema-reflection{left:-10%;width:120%;height:17%}.cinema-reflection[data-live="true"]{opacity:.28}}
 /* Closing page: the invitation leads; the artist portrait supports it.
    The full-bleed photographic ambience uses the same original, without
    cropping or altering the sharp foreground portrait. */

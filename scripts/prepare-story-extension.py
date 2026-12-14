@@ -52,15 +52,23 @@ with Image.open(target) as im:
     im.verify()
 
 # Portfolio playback renditions: the original archives remain unchanged.
-# Exact half-rate cadence, H.264/YUV420p for hardware decoding, no audio track.
+# Native motion cadence, H.264/YUV420p for hardware decoding, no audio track.
 import json
-renditions = [(1920,1080,25),(720,1280,30),(1280,720,30),(540,960,30)]
+from PIL import ImageFilter
+renditions = [(1920,1080,50),(720,1280,60),(1280,720,60),(540,960,60)]
 tracks = []
 for i,(width,height,fps) in enumerate(renditions):
     path = OUT / f"story-video-{i+1:02d}.mp4"
     temp = path.with_suffix(".optimized.mp4")
     before = path.stat().st_size
-    subprocess.run(["ffmpeg","-v","error","-y","-i",str(path),"-map","0:v:0","-an","-vf",f"fps={fps},scale={width}:{height}:flags=lanczos","-c:v","libx264","-preset","fast","-crf","19","-pix_fmt","yuv420p","-profile:v","high","-g",str(fps*2),"-movflags","+faststart",str(temp)],check=True)
+    probe = lambda f: json.loads(subprocess.check_output(["ffprobe","-v","error","-select_streams","v:0","-show_entries","stream=width,height,avg_frame_rate,nb_frames","-of","json",str(f)],text=True))["streams"][0]
+    source_info=probe(path)
+    if source_info["avg_frame_rate"] != f"{fps}/1":
+        raise RuntimeError(f"Unexpected source cadence: {path.name} {source_info}")
+    subprocess.run(["ffmpeg","-v","error","-y","-i",str(path),"-map","0:v:0","-an","-vf",f"scale={width}:{height}:flags=lanczos","-fps_mode","passthrough","-c:v","libx264","-preset","fast","-crf","19","-pix_fmt","yuv420p","-profile:v","high","-g",str(fps*2),"-movflags","+faststart",str(temp)],check=True)
+    output_info=probe(temp)
+    if output_info["avg_frame_rate"]!=source_info["avg_frame_rate"] or output_info["nb_frames"]!=source_info["nb_frames"] or (output_info["width"],output_info["height"])!=(width,height):
+        raise RuntimeError(f"Native cadence not preserved: {source_info} -> {output_info}")
     temp.replace(path)
     print(f"Cinema optimized {path.name}: {width}x{height} {fps}fps, {before} -> {path.stat().st_size} bytes",flush=True)
     tw,th = ((48,84) if i in (1,3) else (84,48))
@@ -70,7 +78,11 @@ for i,(width,height,fps) in enumerate(renditions):
     if not count or len(raw)%size:
         raise RuntimeError("Invalid cinema lighting frames")
     cols=8
-    atlas=Image.new("RGB",(tw*cols,th*((count+cols-1)//cols)))
+    atlas=Image.new("RGBA",(tw*cols,th*((count+cols-1)//cols)),(0,0,0,0))
+    # Diffuse light only: broad horizontal color bands and feathered edges.
+    # No mirrored video pixels or recognizable image detail survive here.
+    alpha=Image.new("L",(tw,th))
+    alpha.putdata([round(255*max(0,1-((x/(tw-1)-.5)/.50)**2)**1.4*max(0,1-y/(th-1))**1.8) for y in range(th) for x in range(tw)])
     colors=[]
     for n in range(count):
         frame=Image.frombytes("RGB",(tw,th),raw[n*size:(n+1)*size])
@@ -88,7 +100,15 @@ for i,(width,height,fps) in enumerate(renditions):
         boost=min(2.4,235/peak)
         colors.append([*(round(min(255,c*boost)) for c in mean),round(min(.68,.09+.48*energy/160+.24*peak/255),3)])
         if i:
-            atlas.paste(frame.transpose(Image.Transpose.FLIP_TOP_BOTTOM),((n%cols)*tw,(n//cols)*th))
+            # 3x1 color samples eliminate outlines, text, and mirrored subjects.
+            bands=frame.resize((3,1),Image.Resampling.BOX).resize((tw,th),Image.Resampling.BICUBIC)
+            bands=bands.filter(ImageFilter.GaussianBlur(max(2,tw/7)))
+            # Mix with the actual light color so black portions remain subtle
+            # while colored highlights still tint the floor.
+            light=Image.new("RGB",(tw,th),tuple(round(min(255,c*boost)) for c in mean))
+            diffuse=Image.blend(bands,light,.45).convert("RGBA")
+            diffuse.putalpha(alpha.point(lambda a: round(a*min(1,.25+peak/255))))
+            atlas.paste(diffuse,((n%cols)*tw,(n//cols)*th))
     sprite=None
     if i:
         sprite=f"cinema-reflection-{i+1:02d}.webp"

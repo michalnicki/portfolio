@@ -168,7 +168,7 @@ for(const [width,height] of [[320,568],[390,844],[1536,760],[1920,1080]]){
  await p.waitForFunction(()=>professionalLayer.dataset.phase==='video');
  assert.ok(await p.evaluate(async()=>{
   const box=storyVideoLayer.getBoundingClientRect(),rects=storyVideos.map(v=>v.getBoundingClientRect());
-  return storyVideos.length===4&&(await Promise.all(storyVideos.map(async(v,i)=>{const im=new Image();im.src=v.poster;await im.decode();const r=rects[i];return im.naturalWidth>0&&getComputedStyle(v).objectFit===(i===0&&innerWidth>innerHeight?'cover':'contain')&&r.width>0&&r.height>0&&r.left>=box.left-1&&r.top>=box.top-1&&r.right<=box.right+1&&r.bottom<=box.bottom+1&&(!reduced.matches?v.getAttribute('src')?.endsWith('.mp4'):!v.hasAttribute('src'))}))).every(Boolean)&&rects.slice(1).every((r,i)=>rects.slice(1).every((s,j)=>i===j||r.right<=s.left+1||s.right<=r.left+1||r.bottom<=s.top+1||s.bottom<=r.top+1));
+  return storyVideos.length===4&&(await Promise.all(storyVideos.map(async(v,i)=>{const im=new Image();im.src=v.poster;await im.decode();const r=rects[i];return im.naturalWidth>0&&getComputedStyle(v).objectFit===(i===0&&innerWidth>innerHeight?'cover':'contain')&&r.width>0&&r.height>0&&r.left>=box.left-1&&r.top>=box.top-1&&r.right<=box.right+1&&r.bottom<=box.bottom+1&&(!reduced.matches?v.getAttribute('src')?.split('?')[0].endsWith('.mp4'):!v.hasAttribute('src'))}))).every(Boolean)&&rects.slice(1).every((r,i)=>rects.slice(1).every((s,j)=>i===j||r.right<=s.left+1||s.right<=r.left+1||r.bottom<=s.top+1||s.bottom<=r.top+1));
  }),'all four film planes fit on one screen; scenic panorama is intentionally matted');
  assert.ok(await p.evaluate(()=>{
   const roles=storyVideos.map(v=>v.parentElement.dataset.role),areas=storyVideos.map(v=>{const r=v.getBoundingClientRect(),a=['aerial','automotive'].includes(v.parentElement.dataset.role)?16/9:9/16;const w=Math.min(r.width,r.height*a);return w*w/a});
@@ -178,10 +178,16 @@ for(const [width,height] of [[320,568],[390,844],[1536,760],[1920,1080]]){
  if(!await p.evaluate(()=>reduced.matches)){await p.waitForFunction(()=>storyVideos.every(v=>v.readyState>=2&&v.videoWidth>0),undefined,{timeout:20000});assert.ok(await p.evaluate(()=>storyVideos[0].videoWidth===1920&&storyVideos[0].videoHeight===1080),'final aerial is full landscape 16:9');}
  if(!await p.evaluate(()=>reduced.matches)){
   await p.waitForFunction(()=>Number(storyVideoLayer.dataset.lightSources)===4&&cinemaReflections.slice(1).every(r=>r.canvas.dataset.live==='true')&&cinemaLightSurfaces.every(s=>s.parent.dataset.live==='true'),undefined,{timeout:15000});
-  assert.ok(await p.evaluate(()=>storyVideos.map(v=>v.videoWidth+'x'+v.videoHeight).join(',')==='1920x1080,720x1280,1280x720,540x960'&&cinemaTracks.every(t=>t.colors.length>0&&t.fps===10)),'optimized renditions and precomputed light tracks loaded');
+  assert.ok(await p.evaluate(()=>storyVideos.map(v=>v.videoWidth+'x'+v.videoHeight).join(',')==='1920x1080,720x1280,1280x720,540x960'&&cinemaTracks.every(t=>t.colors.length>0&&t.fps===10)),'native-motion renditions and diffuse precomputed light tracks loaded');
   const first=await p.evaluate(()=>({ticks:Number(storyVideoLayer.dataset.lightTicks),colors:storyVideoRoles.map(role=>storyVideoLayer.style.getPropertyValue('--'+role+'-rgb')),times:storyVideos.map(v=>v.currentTime)}));
   await p.waitForFunction(n=>Number(storyVideoLayer.dataset.lightTicks)>n+2,first.ticks);
   assert.ok(await p.evaluate(first=>storyVideos.some((v,i)=>Math.abs(v.currentTime-first.times[i])>.05)&&storyVideoRoles.some((role,i)=>storyVideoLayer.style.getPropertyValue('--'+role+'-rgb')!==first.colors[i]),first),'live footage advances and ambient colors respond to sampled frames');
+ }
+ if(!await p.evaluate(()=>reduced.matches)){
+  const before=await p.evaluate(()=>storyVideos.map(v=>{const q=v.getVideoPlaybackQuality();return {frames:q.totalVideoFrames,dropped:q.droppedVideoFrames,time:v.currentTime}}));
+  await p.waitForTimeout(600);
+  const after=await p.evaluate(()=>storyVideos.map(v=>{const q=v.getVideoPlaybackQuality();return {frames:q.totalVideoFrames,dropped:q.droppedVideoFrames,time:v.currentTime}}));
+  console.log('Cinema playback diagnostics',width,JSON.stringify(after.map((v,i)=>({frames:v.frames-before[i].frames,dropped:v.dropped-before[i].dropped,timeDelta:v.time-before[i].time}))));
  }
  await p.screenshot({path:'qa/'+width+'-story-video-one-screen.png'});
  assert.ok(await p.evaluate(()=>storyVideos.every((v,i)=>{const expected=i===0&&innerWidth>innerHeight?2.55:['hero','water'].includes(v.parentElement.dataset.role)?9/16:16/9;return Math.abs(v.clientWidth/v.clientHeight-expected)<.035})), 'native foreground ratios and wide panorama survive perspective transforms');
