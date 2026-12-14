@@ -108,6 +108,7 @@ for(const [width,height] of [[320,568],[390,844],[1536,760],[1920,1080]]){
  assert.ok(await p.evaluate(x=>flowCanvas.dataset.chapter==='flight'&&flightPlane.getBoundingClientRect().left>x&&flightFrames.length===8&&flightFrames.length===flightPhotoIds.length,flightA),'airplane flies right with scroll');
  assert.ok(await p.evaluate(()=>{const a=flightArc(0,1000,700),b=flightArc(.5,1000,700),c=flightArc(1,1000,700);return a.x<b.x&&b.x<c.x&&b.y<a.y&&b.y<c.y&&a.angle<0&&c.angle>0&&q('#flight-trail-path').getAttribute('d').includes('L')}),'elliptical flight arc and matching trail');
  await p.screenshot({path:'qa/'+width+'-flight.png'});
+ assert.deepEqual(await p.locator('.flight-cloud img').evaluateAll(nodes=>nodes.map(i=>i.dataset.photoId)),['travel-new-01','travel-new-02','travel-new-03','travel-new-04','travel-new-05','travel-new-07','travel-new-08','travel-new-06'],'all eight supplied travel images are used exclusively in the flight');
  const centers=await p.evaluate(()=>flightGeometry(stage.clientWidth).centers);
  for(const [i,center] of centers.entries()){
   await p.evaluate(center=>go(16,center*flightDuration/timing[16],'auto'),center);await p.waitForTimeout(70);
