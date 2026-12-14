@@ -171,8 +171,9 @@ for(const [width,height] of [[320,568],[390,844],[1536,760],[1920,1080]]){
  await p.evaluate(()=>go(17,(professionalDuration+storyVideoDuration+storyEndingDuration*.78)/timing[17],'auto'));
  await p.waitForFunction(()=>professionalLayer.dataset.phase==='ending'&&!storyEnding.hidden&&!storyEnding.inert&&Number(storyEnding.style.opacity)>.99);
  assert.ok(await p.evaluate(()=>{const box=storyEnding.getBoundingClientRect(),r=q('#story-ending-title').getBoundingClientRect(),c=q('.story-ending-contact').getBoundingClientRect();return r.left>=box.left&&r.right<=box.right&&r.top>=box.top&&c.bottom<=box.bottom&&storyVideoLayer.hidden&&storyVideos.every(v=>v.paused&&!v.hasAttribute('src'))}),'one readable final screen and all films unloaded');
+ assert.ok(await p.evaluate(async()=>{const img=q('.story-ending-portrait img');await img.decode();const r=img.getBoundingClientRect(),box=storyEnding.getBoundingClientRect(),copy=q('#story-ending-title').getBoundingClientRect(),style=getComputedStyle(img);return img.naturalWidth===2048&&img.naturalHeight===1939&&style.objectFit==='contain'&&r.left>=box.left-1&&r.right<=box.right+1&&r.top>=box.top-1&&r.bottom<=box.bottom+1&&(r.right<=copy.left+1||r.left>=copy.right-1||r.bottom<=copy.top+1||r.top>=copy.bottom-1)&&getComputedStyle(q('.story-ending-backdrop')).backgroundImage.includes('story-ending-portrait.webp')}),'author portrait and closing copy are fully visible without overlap');
+ assert.equal(await p.locator('.story-ending-contact').getAttribute('href'),'mailto:michalnicki02@gmail.com');
  await p.screenshot({path:'qa/'+width+'-story-ending.png'});
- await p.locator('.story-ending-contact').click();await p.waitForFunction(()=>stage.dataset.scene==='11',undefined,{timeout:10000});
  await p.evaluate(()=>go(14,.8,'auto'));await p.waitForTimeout(100);assert.ok(await p.evaluate(()=>!storyRail.hidden&&breakthroughLayer.hidden),'reverse scroll restores the original rail');assert.ok(await p.evaluate(()=>storyVideoLayer.hidden&&storyVideos.every(v=>v.paused&&!v.hasAttribute('src'))),'film unloads on reverse scroll');
  await p.close();
 }

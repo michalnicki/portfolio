@@ -516,13 +516,20 @@
  }
  .professional-video .story-video-frame[data-role="aerial"],.professional-video .story-video-frame[data-role="automotive"]{align-self:start}
 }
-.story-ending{position:absolute;inset:0;z-index:14;display:grid;place-items:center;isolation:isolate;overflow:hidden;text-align:center;color:#e8e9df;background:radial-gradient(ellipse at 50% 35%,#263d35 0%,#152622 55%,#111b1a 100%);padding:clamp(20px,7vmin,90px)}
-.story-ending-content{position:relative;z-index:2;transform:translateY(var(--ending-rise,0px));max-width:100%}
-.story-ending-kicker{font:500 clamp(10px,1.3cqw,16px)/1.4 var(--mono);letter-spacing:.18em;color:#a7c3ae;margin:0 0 clamp(20px,4cqh,48px)}
-.story-ending h2{margin:0;font-size:min(12cqw,16cqh,166px);line-height:.91;font-weight:800;letter-spacing:-.07em}
-.story-ending h2 em{font-style:normal;color:#a7c3ae}
-.story-ending-contact{display:inline-flex;align-items:center;justify-content:center;gap:14px;margin-top:clamp(26px,5cqh,58px);background:#e8e9df;color:#253d36;border:0;border-radius:100px;padding:13px 26px;min-height:46px;font:600 clamp(14px,1.35cqw,19px)/1.2 inherit;font-family:inherit;font-weight:600;cursor:pointer}
-.story-ending-contact:hover{background:#a7c3ae}
+/* Closing page: the invitation leads; the artist portrait supports it.
+   The full-bleed photographic ambience uses the same original, without
+   cropping or altering the sharp foreground portrait. */
+.story-ending{position:absolute;inset:0;z-index:14;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);align-items:center;gap:clamp(16px,4cqw,65px);isolation:isolate;overflow:hidden;text-align:left;color:#f4ede4;background:#191614;padding:clamp(20px,6cqw,100px);box-sizing:border-box}
+.story-ending-backdrop{position:absolute;inset:-40px;z-index:-2;opacity:0;background-size:cover;background-position:center;filter:blur(22px) brightness(.46);pointer-events:none}
+.story-ending.portrait-ready .story-ending-backdrop{background-image:url('media/story-ending-portrait.webp');opacity:1}
+.story-ending::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#181412f2 0%,#181412c9 42%,#18141240 100%);pointer-events:none}
+.story-ending-content{grid-column:1;grid-row:1;position:relative;z-index:2;min-width:0;transform:translateY(var(--ending-rise,0px))}
+.story-ending-kicker{font:500 clamp(10px,1.1cqw,15px)/1.4 var(--mono);letter-spacing:.15em;color:#d9b795;margin:0 0 clamp(16px,3cqh,32px)}
+.story-ending h2{margin:0;font-size:min(6.6cqw,11cqh,106px);line-height:1.04;font-weight:800;letter-spacing:-.055em;overflow-wrap:normal}
+.story-ending h2 em{font-style:normal;color:#e2bb90}
+.story-ending-portrait{grid-column:2;grid-row:1;position:relative;z-index:1;margin:0;min-width:0;min-height:0;width:100%;height:min(68cqh,43cqw);display:grid;place-items:center}
+.story-ending-portrait img{display:block;width:100%;height:100%;min-width:0;min-height:0;object-fit:contain;object-position:center}
+.story-ending-contact{display:inline-flex;align-items:center;justify-content:center;gap:12px;margin-top:clamp(20px,4cqh,45px);color:#f4ede4;border:1px solid #e2bb9080;border-radius:100px;padding:12px 24px;min-height:46px;font:600 clamp(14px,1.3cqw,19px)/1.2 sans-serif;font-family:inherit;text-decoration:none;box-sizing:border-box}
+.story-ending-contact:hover{background:#e2bb90;color:#181412}
 .story-ending-contact:focus-visible{outline:2px solid #fff;outline-offset:5px}
-.story-ending-signature{position:absolute;right:4%;bottom:3%;font-weight:800;font-size:min(24cqw,31cqh,360px);line-height:.78;letter-spacing:-.10em;color:#a7c3ae0a;pointer-events:none}
-@media(max-width:760px){.story-ending h2{font-size:min(17cqw,14cqh,100px)}.story-ending-kicker{font-size:clamp(10px,2.7cqw,14px);letter-spacing:.10em}}
+@media(max-aspect-ratio:1/1){.story-ending{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;align-content:center;gap:clamp(12px,2.4cqh,24px);padding:clamp(18px,5cqw,40px);text-align:left}.story-ending-portrait{grid-column:1;grid-row:1;height:100%;max-height:47cqh;align-self:end;justify-self:center;width:min(78cqw,49cqh)}.story-ending-content{grid-column:1;grid-row:2;align-self:start}.story-ending h2{font-size:min(9.4cqw,7.8cqh,74px)}.story-ending-kicker{font-size:clamp(10px,2.5cqw,14px);margin-bottom:10px}.story-ending-contact{margin-top:clamp(14px,2.7cqh,26px)}.story-ending::before{background:linear-gradient(0deg,#181412f5 0%,#181412cc 48%,#18141236 100%)}}

@@ -42,3 +42,11 @@ with tempfile.TemporaryDirectory() as directory:
     if dimensions != "1920,1080,50/1":
         raise RuntimeError("Unexpected final drone format: " + dimensions)
     print("Final aerial footage:", dimensions, flush=True)
+
+# Final author portrait: preserve the supplied original WebP.
+target = OUT / "story-ending-portrait.webp"
+if not gdown.download(id="1_KjpMIIkAwyRtlIkZ3OGGjich6WMk578", output=str(target), quiet=False):
+    raise RuntimeError("Unable to download final author portrait")
+with Image.open(target) as im:
+    assert im.size == (2048, 1939)
+    im.verify()

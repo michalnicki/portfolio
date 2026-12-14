@@ -327,6 +327,7 @@ function renderProfessional(p,staticMotion){
  if(u>.72)loadProfessional(professionalFinale);
  professionalFinale.style.opacity=String(finale);professionalFinale.style.visibility=finale>.001?'visible':'hidden';
  if(videoOn&&endingAlpha<.999){renderStoryVideo(clamp((elapsed-professionalDuration)/storyVideoDuration),staticMotion);storyVideoLayer.style.opacity=String(1-endingAlpha);}else stopStoryVideo();
+ if(elapsed>=professionalDuration+storyVideoDuration*.55){loadProfessional(storyEnding);storyEnding.classList.add('portrait-ready');}
  storyEnding.hidden=!endingOn;storyEnding.inert=!endingOn||endingAlpha<.8;storyEnding.style.opacity=String(endingAlpha);storyEnding.style.setProperty('--ending-rise',(staticMotion?0:(1-endingAlpha)*14)+'px');
 }
 const privatePhotoIds=new Set([originPhoto.dataset.photoId,friendsDirection.hero,...friendsDirection.rail,...friendsDirection.strip,meetDirection.hero,...meetDirection.rail,breakthroughPhoto.dataset.photoId,...commissionPhotos.map(img=>img.dataset.photoId),...travelBeats.flatMap(beat=>beat.ids),...flightPhotoIds,...professionalPhotoIds,'foto-koncert-06-11-29']);
