@@ -386,3 +386,8 @@
 .story-return span{display:none}
 .story-return:hover span,.story-return:focus-visible span{display:inline}
 @media(max-width:760px){.story-return{right:7px;bottom:7px;min-width:32px;min-height:32px;justify-content:center;padding:5px}}
+
+/* Scroll-controlled pan: move the existing cover crop rather than zooming
+   beyond the required size. Typography and the contrast scrim remain fixed. */
+.travel-panel[data-beat="0"] .travel-main img{object-position:50% calc(10% + 28% * var(--portrait-pan,.5));image-rendering:auto}
+@media(max-width:760px){.travel-panel[data-beat="0"] .travel-main img{object-position:calc(52% + 22% * var(--portrait-pan,.5)) calc(18% + 24% * var(--portrait-pan,.5))}}

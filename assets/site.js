@@ -224,7 +224,7 @@ const commissionLayer=q('#commission-composition');
 const commissionPhotos=['story-20','story-03','story-41','story-40','story-42'].map((id,i)=>{const el=q('#commission-photo-'+i);storyImage(el,id);return el});
 const travelLayer=q('#travel-composition'),travelTitle=q('#travel-title'),travelCopy=q('#travel-copy');
 const travelBeats=[
- {title:'<span class="travel-line-one">POZA BRIEFEM.</span><em class="travel-line-two">PO SWOJEMU.</em>',copy:'W podróży mogę zwolnić, obserwować i szukać kadru, który zwróci moją uwagę.',ids:['story-portrait-8115','story-28']},
+ {title:'<span class="travel-line-one">POZA BRIEFEM.</span><em class="travel-line-two">PO SWOJEMU.</em>',copy:'W podróży mogę zwolnić, obserwować i fotografować to, co zwróciło moją uwagę.',ids:['story-portrait-8115','story-28']},
  {title:'PATRZĘ<br><em>WARSTWAMI.</em>',copy:'Liście, szyby, ogrodzenia. To, co pozornie przeszkadza, potrafi nadać obrazowi głębi i skierować wzrok odbiorcy.',ids:['story-29','story-39']},
  {title:'NIE TYLKO TO,<br><em>CO WIDAĆ.</em>',copy:'Światło, kolor i pierwszy plan zmieniają odbiór sceny. Ten sposób patrzenia przenoszę również do realizacji komercyjnych.',ids:['story-32','story-35']}
 ];
@@ -243,6 +243,10 @@ function travelWeights(p){
 function renderTravel(p,staticMotion){
  const idx=Math.min(2,Math.floor(clamp(p)*3)),weights=staticMotion?[0,1,2].map(i=>Number(i===idx)):travelWeights(p);
  travelLayer.dataset.beat=String(idx);
+ // Pan the original within its existing cover crop; no extra enlargement.
+ // Use the entire opening beat, including its outgoing dissolve.
+ const pan=staticMotion?.5:ease(clamp(p*3));
+ travelPanels[0].style.setProperty('--portrait-pan',String(pan));
  travelPanels.forEach((panel,i)=>{
   const alpha=weights[i];
   panel.style.opacity=String(alpha);

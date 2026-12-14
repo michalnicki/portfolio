@@ -89,6 +89,11 @@ for(const [width,height] of [[320,568],[390,844],[1536,760],[1920,1080]]){
  assert.ok(await p.evaluate(()=>{const img=q('#travel-0-0'),r=img.getBoundingClientRect(),box=q('.story-inner').getBoundingClientRect();return travelLayer.dataset.beat==='0'&&img.dataset.photoId==='story-portrait-8115'&&img.naturalWidth>0&&getComputedStyle(img).objectFit==='cover'&&getComputedStyle(q('#travel-panel-0 .travel-detail')).display==='none'&&Math.abs(r.height-box.height)<2&&Math.abs(r.width-box.width)<2}),'opening portrait fills the entire photographic canvas');
  assert.ok(await p.evaluate(()=>{const a=q('.travel-line-one').getBoundingClientRect(),b=q('.travel-line-two').getBoundingClientRect(),r=q('.story-inner').getBoundingClientRect();return a.bottom<b.top&&a.top>=r.top&&b.bottom<=r.bottom&&getComputedStyle(travelTitle).mixBlendMode==='normal'&&getComputedStyle(travelTitle).color==='rgb(255, 255, 255)'}),'two independent title lines frame the portrait');
  await p.screenshot({path:'qa/'+width+'-travel-portrait.png'});
+ const portraitPosition=async part=>{await p.evaluate(part=>go(19,part,'auto'),part);await p.waitForTimeout(100);return p.evaluate(()=>getComputedStyle(q('#travel-0-0')).objectPosition)};
+ const panStart=await portraitPosition(.09),panEnd=await portraitPosition(.26);
+ assert.notEqual(panStart,panEnd,'portrait crop pans with scroll');
+ assert.equal(await portraitPosition(.09),panStart,'portrait pan reverses with scroll');
+ assert.equal(await p.locator('#travel-copy').textContent(),'W podróży mogę zwolnić, obserwować i fotografować to, co zwróciło moją uwagę.');
  await p.evaluate(()=>go(19,1/3,'auto'));await p.waitForTimeout(100);
  assert.ok(await p.evaluate(()=>{const a=Number(travelPanels[0].style.opacity),b=Number(travelPanels[1].style.opacity),r=travelPanels[0].getBoundingClientRect(),s=travelPanels[1].getBoundingClientRect();return a>.35&&a<.65&&b>.35&&b<.65&&Math.abs(r.width-s.width)<1&&Math.abs(r.height-s.height)<1}),'both independent compositions overlap smoothly at first transition');
  await p.screenshot({path:'qa/'+width+'-travel-transition.png'});
