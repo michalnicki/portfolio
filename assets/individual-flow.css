@@ -493,51 +493,48 @@
 .professional-finale img{grid-column:2;grid-row:1;transform:none}
 @media(max-aspect-ratio:1/1){.professional-finale{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);gap:clamp(10px,2.4cqh,24px);padding:clamp(16px,5cqw,30px)}.professional-finale h2{grid-column:1;grid-row:1;align-self:end;text-align:center;font-size:min(11cqw,10cqh,78px)}.professional-finale img{grid-column:1;grid-row:2;align-self:center}}
 
-/* Editorial contact sheet. One central portrait, off-axis landscape cuts
-   and a compact right-hand visual counterpoint. All actual film pixels stay intact. */
-.professional-video:not([hidden]){
- --film-unit:min(27cqw,46cqh);
- --film-gap:clamp(8px,2.2vmin,30px);
- display:grid;grid-template-columns:calc(1.28 * var(--film-unit)) var(--film-unit) calc(.75 * var(--film-unit));
- grid-template-rows:repeat(2,calc((var(--film-unit) * 16 / 9 - var(--film-gap)) / 2));
- grid-template-areas:"aerial hero title" "automotive hero title";
- gap:var(--film-gap);padding:0;box-sizing:border-box;align-items:center;justify-items:center;place-content:center;
- height:auto;
- background:radial-gradient(ellipse at 53% 37%,#392a2e 0%,transparent 62%),radial-gradient(ellipse at 12% 72%,#243531 0%,transparent 50%),#14191a;
-}
-.professional-video .story-video-frame{background:transparent;overflow:visible;position:relative;margin:0;min-width:0;min-height:0;width:100%;height:auto;align-self:center;justify-self:center;aspect-ratio:9/16;will-change:opacity,transform}
-.professional-video .story-video-frame[data-role="hero"]{grid-area:hero;z-index:3;box-shadow:0 20px 65px #0007}
-.professional-video .story-video-frame[data-role="aerial"]{grid-area:aerial;aspect-ratio:16/9;align-self:start;justify-self:end;width:100%}
-.professional-video .story-video-frame[data-role="automotive"]{grid-area:automotive;aspect-ratio:16/9;align-self:end;justify-self:start;width:87%}
-.professional-video .story-video-frame[data-role="water"]{grid-area:title;align-self:end;width:92%;justify-self:end}
-.professional-video .story-video-frame video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center}
-.film-editorial-title{grid-area:title;align-self:start;justify-self:start;position:relative;z-index:2;max-width:100%;font-size:calc(var(--film-unit)*.175);font-weight:800;line-height:.89;letter-spacing:-.07em;color:#e8e9df;pointer-events:none}
-.film-editorial-title em{font-style:normal;color:#a7c3ae}
+/* Immersive Cinema — live projections on a single layered cinematic stage.
+   The rear landscape is a scenic plane; foreground films retain their full aspect ratios. */
+.professional-video:not([hidden]){display:block;position:absolute;inset:0;padding:0;overflow:hidden;isolation:isolate;background:#110d13}
+.cinema-stage{position:absolute;left:50%;top:50%;width:min(100cqw,177.7778cqh);aspect-ratio:16/9;transform:translate(-50%,-50%);container-type:size;isolation:isolate}
+.cinema-ambient{position:absolute;inset:-22%;z-index:-3;background:radial-gradient(ellipse at 68% 32%,#8d442f80,transparent 58%),radial-gradient(ellipse at 28% 58%,#66374070,transparent 53%),radial-gradient(ellipse at 87% 76%,#1b4e5e70,transparent 45%),linear-gradient(150deg,#24151d,#120f15 64%,#10171d);pointer-events:none}
+.cinema-floor{position:absolute;inset:74% -10% -18%;z-index:-1;background:radial-gradient(ellipse at 35% 12%,#a9695e66,transparent 42%),radial-gradient(ellipse at 69% 18%,#b53a2a66,transparent 34%),radial-gradient(ellipse at 91% 13%,#277c9260,transparent 34%),linear-gradient(180deg,#100d1150,#100c12 90%);border-top:1px solid #d48d6a25;filter:blur(4px);pointer-events:none}
+.cinema-arc{position:absolute;z-index:-2;left:-30%;top:-54%;width:108%;height:145%;border:1px solid #d68d5e66;border-radius:50%;box-shadow:0 0 42px #b75a3030,inset 0 0 65px #b75a3020;background:linear-gradient(145deg,#2c172155,#15101500 65%);pointer-events:none}
+.professional-video .story-video-frame{position:absolute;margin:0;min-width:0;min-height:0;height:auto;aspect-ratio:9/16;overflow:visible;isolation:isolate;border-radius:clamp(5px,.9cqw,15px);background:#100d12;transform:translate3d(var(--film-enter-x,0px),var(--film-enter-y,0px),0);will-change:opacity,transform;box-shadow:0 18px 42px #0008}
+.professional-video .story-video-frame::before{content:"";position:absolute;inset:0;z-index:2;border-radius:inherit;border:1px solid var(--rim,#d5a09980);box-shadow:0 0 17px var(--glow,#dc998c33);pointer-events:none}
+.professional-video .story-video-frame::after{content:"";position:absolute;left:0;right:0;top:calc(100% + 6px);height:22%;background-image:var(--film-poster);background-size:100% auto;background-position:bottom;transform:scaleY(-1);mask-image:linear-gradient(0deg,#0009,transparent);filter:blur(8px);opacity:.28;pointer-events:none;z-index:-1}
+.professional-video .story-video-frame video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;border-radius:inherit}
+.professional-video .story-video-frame[data-role="hero"]{left:24%;top:9%;width:25%;z-index:4;--rim:#f1b6a8aa;--glow:#e0917955}
+.professional-video .story-video-frame[data-role="aerial"]{left:43%;top:5%;width:53%;aspect-ratio:16/9;z-index:1;--rim:#efae7180;--glow:#ef8c4238}
+.professional-video .story-video-frame[data-role="automotive"]{left:53%;top:54%;width:28%;aspect-ratio:16/9;z-index:3;--rim:#ff9f8570;--glow:#d33c3240}
+.professional-video .story-video-frame[data-role="water"]{left:84%;top:39%;width:12%;z-index:3;--rim:#8bd1e7a0;--glow:#46a9cd44}
+.film-editorial-title{position:absolute;left:4.5%;top:32%;width:18.5%;z-index:5;font-size:clamp(10px,1.52cqw,27px);font-weight:450;font-style:italic;line-height:1.35;letter-spacing:.085em;color:#f6ddd1;pointer-events:none}
+.film-editorial-title em{display:inline;font-style:inherit;font-weight:800;white-space:nowrap;color:inherit}
+.film-editorial-title::after{content:"";display:block;width:30%;height:1px;margin-top:1.15em;background:linear-gradient(90deg,#ffbb82,#ffbb8200)}
+/* The stage has depth without shearing or masking the actual footage. */
 @media(max-aspect-ratio:1/1){
- .professional-video:not([hidden]){
-  --film-unit:min(46cqw,35cqh);--film-gap:clamp(6px,2vmin,16px);
-  grid-template-columns:var(--film-unit) calc(.78 * var(--film-unit));
-  grid-template-rows:auto calc(var(--film-unit) * 16 / 9) auto;
-  grid-template-areas:"title title" "hero water" "aerial automotive";
-  gap:var(--film-gap);
- }
- .film-editorial-title{grid-area:title;font-size:calc(var(--film-unit)*.23);line-height:1;justify-self:start}
- .film-editorial-title br{display:none}.film-editorial-title em{margin-left:.22em}
- .professional-video .story-video-frame[data-role="water"]{grid-area:water;align-self:end;width:100%}
- .professional-video .story-video-frame[data-role="aerial"],.professional-video .story-video-frame[data-role="automotive"]{width:100%;align-self:start}
+ .cinema-stage{width:100%;height:100%;aspect-ratio:auto}
+ .cinema-arc{left:-75%;top:-45%;width:160%;height:110%}
+ .cinema-floor{inset:80% -12% -10%}
+ .film-editorial-title{left:6%;top:6%;width:88%;font-size:clamp(13px,3.8cqw,25px)}
+ .professional-video .story-video-frame[data-role="aerial"]{left:6%;top:17%;width:88%;z-index:1}
+ .professional-video .story-video-frame[data-role="hero"]{left:7%;top:38%;width:min(46cqw,29cqh);z-index:4}
+ .professional-video .story-video-frame[data-role="automotive"]{left:57%;top:40%;width:37%;z-index:3}
+ .professional-video .story-video-frame[data-role="water"]{left:66%;top:55%;width:min(27cqw,17cqh);z-index:3}
+ .professional-video .story-video-frame::after{height:12%;opacity:.18}
 }
 /* Closing page: the invitation leads; the artist portrait supports it.
    The full-bleed photographic ambience uses the same original, without
    cropping or altering the sharp foreground portrait. */
-.story-ending{position:absolute;inset:0;z-index:14;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);align-items:center;gap:clamp(16px,4cqw,65px);isolation:isolate;overflow:hidden;text-align:left;color:#f4ede4;background:#191614;padding:clamp(20px,6cqw,100px);box-sizing:border-box}
+.story-ending{position:absolute;inset:0;z-index:14;display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);align-items:center;gap:clamp(16px,4cqw,65px);isolation:isolate;overflow:hidden;text-align:left;color:#f4ede4;background:#191614;padding:clamp(20px,6cqw,100px);box-sizing:border-box}
 .story-ending-backdrop{position:absolute;inset:-40px;z-index:-2;opacity:0;background-size:cover;background-position:center;filter:blur(22px) brightness(.46);pointer-events:none}
 .story-ending.portrait-ready .story-ending-backdrop{background-image:url('media/story-ending-portrait.webp');opacity:1}
-.story-ending::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#181412f2 0%,#181412c9 42%,#18141240 100%);pointer-events:none}
-.story-ending-content{grid-column:1;grid-row:1;position:relative;z-index:2;min-width:0;transform:translateY(var(--ending-rise,0px))}
+.story-ending::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(270deg,#181412f2 0%,#181412c9 42%,#18141240 100%);pointer-events:none}
+.story-ending-content{grid-column:2;grid-row:1;position:relative;z-index:2;min-width:0;transform:translateY(var(--ending-rise,0px))}
 .story-ending-kicker{font:500 clamp(10px,1.1cqw,15px)/1.4 var(--mono);letter-spacing:.15em;color:#d9b795;margin:0 0 clamp(16px,3cqh,32px)}
 .story-ending h2{margin:0;font-size:min(6.6cqw,11cqh,106px);line-height:1.04;font-weight:800;letter-spacing:-.055em;overflow-wrap:normal}
 .story-ending h2 em{font-style:normal;color:#e2bb90}
-.story-ending-portrait{grid-column:2;grid-row:1;position:relative;z-index:1;margin:0;min-width:0;min-height:0;width:100%;height:min(68cqh,43cqw);display:grid;place-items:center}
+.story-ending-portrait{grid-column:1;grid-row:1;position:relative;z-index:1;margin:0;min-width:0;min-height:0;width:100%;height:min(68cqh,43cqw);display:grid;place-items:center}
 .story-ending-portrait img{display:block;width:100%;height:100%;min-width:0;min-height:0;object-fit:contain;object-position:center}
 .story-ending-contact{display:inline-flex;align-items:center;justify-content:center;gap:12px;margin-top:clamp(20px,4cqh,45px);color:#f4ede4;border:1px solid #e2bb9080;border-radius:100px;padding:12px 24px;min-height:46px;font:600 clamp(14px,1.3cqw,19px)/1.2 sans-serif;font-family:inherit;text-decoration:none;box-sizing:border-box}
 .story-ending-contact:hover{background:#e2bb90;color:#181412}
