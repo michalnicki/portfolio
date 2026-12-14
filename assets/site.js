@@ -55,8 +55,8 @@ const reels=['klaudia','mysliborz','radosna','komarowa','owink'].map(id=>allReel
 const flightPhotoIds=['travel-new-01','travel-new-02','travel-new-03','travel-new-04','travel-new-05','travel-new-07','travel-new-08','travel-new-06'];
 const flightPhotoTitles={'travel-new-01':'Architektura i człowiek w deszczu','travel-new-02':'Zabudowa uliczna i latarnia','travel-new-03':'Rzeźba w świetle słońca','travel-new-04':'Pomnik za zielenią','travel-new-05':'Kolumnada i niebo','travel-new-06':'Samolot nad miejską ulicą','travel-new-07':'Detal klasycznego samochodu na Krecie','travel-new-08':'Wieczorne światło widziane przez liście'};
 const flightPhotoDimensions={'travel-new-01':[1733,2600],'travel-new-02':[1733,2600],'travel-new-03':[1818,2600],'travel-new-04':[1733,2600],'travel-new-05':[2600,1733],'travel-new-06':[2600,1869],'travel-new-07':[1733,2600],'travel-new-08':[2251,2600]};
-const flightDuration=.8+flightPhotoIds.length*.82,pauseDuration=3.9,professionalDuration=7.8,storyVideoDuration=2.8;
-const storyOrder=[0,18,1,2,3,4,5,6,7,8,9,10,11,12,13,14,20,15,19,16,17],timing=[1,3.2,4.0,6.1,2.1,4.0,2.8,3.8,4.5,4.0,3.2,1.5,2.8,4.2,4.1,3.2,flightDuration+pauseDuration,professionalDuration+storyVideoDuration,1.7,3.4,3.8],starts=[];let total=0;for(const i of storyOrder){starts[i]=total;total+=timing[i]}
+const flightDuration=.8+flightPhotoIds.length*.82,pauseDuration=3.9,professionalDuration=7.8,storyVideoDuration=2.8,storyEndingDuration=1.65;
+const storyOrder=[0,18,1,2,3,4,5,6,7,8,9,10,11,12,13,14,20,15,19,16,17],timing=[1,3.2,4.0,6.1,2.1,4.0,2.8,3.8,4.5,4.0,3.2,1.5,2.8,4.2,4.1,3.2,flightDuration+pauseDuration,professionalDuration+storyVideoDuration+storyEndingDuration,1.7,3.4,3.8],starts=[];let total=0;for(const i of storyOrder){starts[i]=total;total+=timing[i]}
 const chapters=[0,1,2,3,4,4,4,4,5,6,7,8,9,9,9,9,9,9,0,9,9],labels=['INTRO','WIDEO 16:9','SHORT FORM','DESIGN','FOTOGRAFIA','FOTOGRAFIA','FOTOGRAFIA','FOTOGRAFIA','KOMUNIKACJA','CASE STUDY','TECHNOLOGIA','KONTAKT','POCZĄTEK','PIERWSZE KADRY','ZLOTY SAMOCHODOWE','PIERWSZE ZLECENIA','PRZERWA','FOTOGRAFIA ZAWODOWA','WYNIKI','WŁASNA PERSPEKTYWA','PRZEŁOMOWY KADR'];
 const palette=[['#e1e5e3','#203448'],['#111b27','#edf2f4'],['#d7e1e4','#1b3341'],['#e7e3d9','#213d45'],['#c8d1d0','#1a303d'],['#14222e','#f2f4f4'],['#d6dad3','#233b47'],['#14222e','#f2f4f4'],['#dce5e6','#183041'],['#e6e5db','#233b48'],['#dce5e6','#203448'],['#e2e7e5','#172d3a'],['#102d48','#eff4f7'],['#151a20','#e9e9e5'],['#202b2c','#f0ece2'],['#102d48','#eff4f7'],['#22282b','#eeeae2'],['#1b2731','#eff4f7'],['#152b3c','#edf2f4'],['#18212b','#f4e9dc'],['#211610','#f5e1ca']];
 const caseVariants=[{"id":"A1C1","hook":"Dwa, trzy czy cztery tysiące miesięcznie?","file":"opel-hook-a1.mp4","url":"https://drive.google.com/file/d/1qWlVsa0tlSmcCzMNurocTI_cxbYHigNu/view","leads":4,"cpl":"20,80"},{"id":"A2C1","hook":"To auto wygląda drogo.","file":"opel-hook-a2.mp4","url":"https://drive.google.com/file/d/1PbPXv25SlZwVEVPl4SE34diFFPp6-OO0/view","leads":2,"cpl":"16,72"},{"id":"A3C1","hook":"Ile wynosi rata za to auto?","file":"opel-hook-a3.mp4","url":"https://drive.google.com/file/d/1cxlZwf_R1vVdokb8Hf0wn3IOS7qfznRL/view","leads":2,"cpl":"10,71"},{"id":"A4C1","hook":"Masz trzy sekundy.","file":"opel-hook-a4.mp4","url":"https://drive.google.com/file/d/1VSEi7lfuYvNsRSKffNk3RQ7D4HLCPF4r/view","leads":10,"cpl":"16,12"}];
@@ -279,7 +279,7 @@ function renderFlight(p,staticMotion){
  });
 }
 
-const professionalLayer=q('#professional-composition'),professionalWall=q('#professional-wall'),professionalTitle=professionalLayer.querySelector('.professional-title'),professionalFinale=professionalLayer.querySelector('.professional-finale'),storyVideoLayer=professionalLayer.querySelector('.professional-video');
+const professionalLayer=q('#professional-composition'),professionalWall=q('#professional-wall'),professionalTitle=professionalLayer.querySelector('.professional-title'),professionalFinale=professionalLayer.querySelector('.professional-finale'),storyVideoLayer=professionalLayer.querySelector('.professional-video'),storyEnding=professionalLayer.querySelector('.story-ending');
 const professionalPhotoIds=[2,3,14,15,6,12,11,16,8,9,17,18].map(n=>'professional-'+String(n).padStart(2,'0'));
 const professionalPanels=professionalPhotoIds.map((id,index)=>{
  const panel=document.createElement('div');panel.className='professional-panel';panel.dataset.frame=String(index);
@@ -308,12 +308,13 @@ function renderStoryVideo(p,staticMotion){
 }
 function loadProfessional(panel){for(const img of panel.querySelectorAll('img[data-pro-src]'))if(!img.hasAttribute('src'))img.src=img.dataset.proSrc}
 function renderProfessional(p,staticMotion){
- const elapsed=p*timing[17],videoOn=elapsed>=professionalDuration;
+ const elapsed=p*timing[17],videoOn=elapsed>=professionalDuration,endingOn=elapsed>=professionalDuration+storyVideoDuration;
+ const endingP=clamp((elapsed-professionalDuration-storyVideoDuration)/storyEndingDuration),endingAlpha=endingOn?(staticMotion?1:ease(clamp(endingP/.23))):0;
  const u=clamp(elapsed/professionalDuration),montage=clamp((u-.105)/.755),pos=montage*professionalPanels.length;
  const index=Math.min(professionalPanels.length-1,Math.floor(pos)),fraction=clamp(pos-index);
  const finale=videoOn?0:staticMotion?Number(u>=.87):ease(clamp((u-.86)/.10));
  const opening=videoOn?0:staticMotion?Number(u<.105):1-ease(clamp((u-.075)/.045));
- professionalLayer.dataset.phase=videoOn?'video':u<.105?'title':u>=.87?'finale':'montage';
+ professionalLayer.dataset.phase=endingOn?'ending':videoOn?'video':u<.105?'title':u>=.87?'finale':'montage';
  professionalLayer.dataset.panel=String(index);
  professionalTitle.style.opacity=String(opening);professionalTitle.style.visibility=opening>.001?'visible':'hidden';
  professionalTitle.style.transform='none';
@@ -325,7 +326,8 @@ function renderProfessional(p,staticMotion){
  });
  if(u>.72)loadProfessional(professionalFinale);
  professionalFinale.style.opacity=String(finale);professionalFinale.style.visibility=finale>.001?'visible':'hidden';
- if(videoOn)renderStoryVideo(clamp((elapsed-professionalDuration)/storyVideoDuration),staticMotion);else stopStoryVideo();
+ if(videoOn&&endingAlpha<.999){renderStoryVideo(clamp((elapsed-professionalDuration)/storyVideoDuration),staticMotion);storyVideoLayer.style.opacity=String(1-endingAlpha);}else stopStoryVideo();
+ storyEnding.hidden=!endingOn;storyEnding.inert=!endingOn||endingAlpha<.8;storyEnding.style.opacity=String(endingAlpha);storyEnding.style.setProperty('--ending-rise',(staticMotion?0:(1-endingAlpha)*14)+'px');
 }
 const privatePhotoIds=new Set([originPhoto.dataset.photoId,friendsDirection.hero,...friendsDirection.rail,...friendsDirection.strip,meetDirection.hero,...meetDirection.rail,breakthroughPhoto.dataset.photoId,...commissionPhotos.map(img=>img.dataset.photoId),...travelBeats.flatMap(beat=>beat.ids),...flightPhotoIds,...professionalPhotoIds,'foto-koncert-06-11-29']);
 const businessPhotos=portfolioPhotos.filter(p=>!privatePhotoIds.has(p.id));

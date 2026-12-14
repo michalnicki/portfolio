@@ -487,36 +487,42 @@
 .story-video-frame video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 @media(max-width:760px){.flight-composition .flight-cloud:nth-child(n){height:70%}.professional-finale{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;gap:12px;padding:18px}.professional-finale h2{font-size:min(11vw,10cqh,78px);text-align:center}}
 
-/* Editorial film composition: beauty leads, three native-ratio supporting shots.
-   The aerial slot is independent and can be replaced without editing the layout. */
+/* Native-ratio film prints: the portrait hero anchors the visual center.
+   Exact media geometry, not stretched grid cells, determines the spacing. */
 .professional-video:not([hidden]){
- display:grid;grid-template-columns:minmax(0,1.10fr) minmax(0,1.22fr) minmax(0,.52fr);
- grid-template-rows:minmax(0,1.12fr) minmax(0,.88fr);
- grid-template-areas:"hero aerial water" "hero automotive water";
- gap:clamp(8px,2.1vmin,30px);padding:clamp(14px,4.2vmin,52px) clamp(18px,7vw,150px);
- box-sizing:border-box;align-items:stretch;justify-items:stretch;
+ --film-unit:min(25cqw,42cqh);
+ --film-gap:clamp(7px,1.7vmin,24px);
+ display:grid;grid-template-columns:var(--film-unit) calc(1.45 * var(--film-unit)) calc(.62 * var(--film-unit));
+ grid-template-rows:repeat(2,minmax(0,1fr));grid-template-areas:"hero aerial water" "hero automotive water";
+ gap:var(--film-gap);padding:0;box-sizing:border-box;align-items:center;justify-items:center;place-content:center;
+ height:auto;
  background:radial-gradient(ellipse at 29% 42%,#35242c 0%,transparent 53%),radial-gradient(ellipse at 82% 25%,#182c2c 0%,transparent 55%),#101417;
+ /* A fixed-height inner composition centered within the whole viewport. */
+ grid-template-rows:repeat(2,calc((var(--film-unit) * 16 / 9 - var(--film-gap)) / 2));
 }
-.professional-video .story-video-frame{background:transparent;overflow:hidden;min-width:0;min-height:0;position:relative;margin:0}
+.professional-video .story-video-frame{background:transparent;overflow:hidden;position:relative;margin:0;min-width:0;min-height:0;width:100%;height:auto;align-self:center;justify-self:center;aspect-ratio:9/16}
 .professional-video .story-video-frame[data-role="hero"]{grid-area:hero}
-.professional-video .story-video-frame[data-role="aerial"]{grid-area:aerial;align-self:stretch}
-.professional-video .story-video-frame[data-role="water"]{grid-area:water;align-self:stretch}
-.professional-video .story-video-frame[data-role="automotive"]{grid-area:automotive}
+.professional-video .story-video-frame[data-role="aerial"]{grid-area:aerial;aspect-ratio:16/9;align-self:end}
+.professional-video .story-video-frame[data-role="automotive"]{grid-area:automotive;aspect-ratio:16/9;align-self:start}
+.professional-video .story-video-frame[data-role="water"]{grid-area:water}
 .professional-video .story-video-frame video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center}
-.professional-video .story-video-frame[data-role="hero"] video{object-position:right center}
-.professional-video .story-video-frame[data-role="aerial"] video{object-position:right bottom}
-.professional-video .story-video-frame[data-role="water"] video{object-position:left center}
-.professional-video .story-video-frame[data-role="automotive"] video{object-position:center top}
-@media(max-width:760px) and (orientation:portrait){
+@media(max-aspect-ratio:1/1){
  .professional-video:not([hidden]){
-  grid-template-columns:minmax(0,1.55fr) minmax(0,.85fr);
-  grid-template-rows:minmax(0,2fr) minmax(0,.64fr);
+  --film-unit:min(50cqw,39cqh);
+  grid-template-columns:var(--film-unit) calc(.77 * var(--film-unit));
+  grid-template-rows:calc(var(--film-unit) * 16 / 9) auto;
   grid-template-areas:"hero water" "aerial automotive";
-  gap:clamp(6px,2vw,14px);padding:clamp(14px,4.5vmin,24px) clamp(9px,3vw,20px);
+  gap:var(--film-gap);
  }
- .professional-video .story-video-frame[data-role="hero"] video{object-position:center}
- .professional-video .story-video-frame[data-role="aerial"] video,.professional-video .story-video-frame[data-role="water"] video{object-position:center}
- .professional-video .story-video-frame[data-role="automotive"]{width:100%;justify-self:stretch}
- .professional-video .story-video-frame[data-role="automotive"] video{object-position:center top}
- .professional-video .story-video-frame[data-role="aerial"] video{object-position:center top}
+ .professional-video .story-video-frame[data-role="aerial"],.professional-video .story-video-frame[data-role="automotive"]{align-self:start}
 }
+.story-ending{position:absolute;inset:0;z-index:14;display:grid;place-items:center;isolation:isolate;overflow:hidden;text-align:center;color:#e8e9df;background:radial-gradient(ellipse at 50% 35%,#263d35 0%,#152622 55%,#111b1a 100%);padding:clamp(20px,7vmin,90px)}
+.story-ending-content{position:relative;z-index:2;transform:translateY(var(--ending-rise,0px));max-width:100%}
+.story-ending-kicker{font:500 clamp(10px,1.3cqw,16px)/1.4 var(--mono);letter-spacing:.18em;color:#a7c3ae;margin:0 0 clamp(20px,4cqh,48px)}
+.story-ending h2{margin:0;font-size:min(12cqw,16cqh,166px);line-height:.91;font-weight:800;letter-spacing:-.07em}
+.story-ending h2 em{font-style:normal;color:#a7c3ae}
+.story-ending-contact{display:inline-flex;align-items:center;justify-content:center;gap:14px;margin-top:clamp(26px,5cqh,58px);background:#e8e9df;color:#253d36;border:0;border-radius:100px;padding:13px 26px;min-height:46px;font:600 clamp(14px,1.35cqw,19px)/1.2 inherit;font-family:inherit;font-weight:600;cursor:pointer}
+.story-ending-contact:hover{background:#a7c3ae}
+.story-ending-contact:focus-visible{outline:2px solid #fff;outline-offset:5px}
+.story-ending-signature{position:absolute;right:4%;bottom:3%;font-weight:800;font-size:min(24cqw,31cqh,360px);line-height:.78;letter-spacing:-.10em;color:#a7c3ae0a;pointer-events:none}
+@media(max-width:760px){.story-ending h2{font-size:min(17cqw,14cqh,100px)}.story-ending-kicker{font-size:clamp(10px,2.7cqw,14px);letter-spacing:.10em}}
