@@ -436,3 +436,11 @@ dialog{border:0;padding:clamp(18px,4vw,48px);width:min(1200px,calc(100% - 24px))
  .case-visual #case-image .edit-timeline{padding-inline:clamp(12px,2cqw,30px)}
  .case-visual #case-image .edit-track>b{width:clamp(28px,3cqw,48px)}
 }
+
+/* Click anywhere in the preview to engage. Until then the page keeps its
+   native scroll behavior; the footer always offers an explicit exit. */
+.app-activate-surface{position:absolute;inset:0;z-index:3;display:flex;align-items:flex-end;justify-content:center;border:0;background:transparent;padding:12px;cursor:pointer;touch-action:pan-y;color:#fff}
+.app-activate-surface[hidden],.app-activate-surface:disabled{display:none}
+.app-activate-surface span{pointer-events:none;background:#142b3de8;border:1px solid #ffffff50;border-radius:20px;padding:7px 12px;font:600 clamp(10px,1vw,13px)/1.2 var(--mono);box-shadow:0 3px 12px #142b3d40}
+.app-activate-surface:focus-visible{outline:2px solid #496d88;outline-offset:-3px}
+.app-window[data-state=loaded]:not([data-interactive=true]) .app-window-bar{cursor:pointer}

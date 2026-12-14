@@ -505,12 +505,12 @@ if(trans>0&&!reduced.matches){const out=scenes[n].querySelector('.visual'),incom
 const mp=n===8?(reduced.matches?1:ease(clamp((local-.72)/.18))):storyOrder.indexOf(n)>storyOrder.indexOf(8)?1:0;q('#lead-count').textContent=String(Math.round(94*mp));q('.chart-line').style.strokeDashoffset=String(100*(1-mp));q('.chart-area').style.opacity=String(mp*.65);
 q('#progress').style.width=(t/total*100)+'%'}
 function schedule(){if(!raf)raf=requestAnimationFrame(render)}
-const inlineApp=q('#app-inline'),appWindow=q('.app-window'),appLoading=q('.app-loading'),appToggle=q('.app-toggle');let appStarted=false,appLoadTimer=0;
+const inlineApp=q('#app-inline'),appWindow=q('.app-window'),appLoading=q('.app-loading'),appToggle=q('.app-toggle'),appSurface=q('.app-activate-surface');let appStarted=false,appLoadTimer=0;
 function prepareInlineApp(){if(appStarted)return;appStarted=true;appWindow.dataset.state='loading';inlineApp.src=inlineApp.dataset.src;appLoadTimer=setTimeout(()=>{if(appWindow.dataset.state==='loading'){appLoading.querySelector('strong').textContent='AppSheet nadal się ładuje';appLoading.querySelector('p').textContent='Możesz też otworzyć aplikację w osobnej karcie.'}},12000)}
-inlineApp.addEventListener('load',()=>{if(!appStarted)return;clearTimeout(appLoadTimer);appWindow.dataset.state='loaded';appToggle.disabled=false});
-function releaseInlineApp(){if(!appStarted)return;clearTimeout(appLoadTimer);appStarted=false;inlineApp.removeAttribute('src');appWindow.dataset.state='idle';appToggle.disabled=true;engageApp(false)}
-function engageApp(on){appWindow.dataset.interactive=String(on);appToggle.setAttribute('aria-pressed',String(on));appToggle.textContent=on?'Wróć do przewijania ↓':'Włącz interakcję ↗'}
-appToggle.addEventListener('click',()=>engageApp(appWindow.dataset.interactive!=='true'));document.addEventListener('keydown',e=>{if(e.key==='Escape')engageApp(false)});
+inlineApp.addEventListener('load',()=>{if(!appStarted)return;clearTimeout(appLoadTimer);appWindow.dataset.state='loaded';appToggle.disabled=false;appSurface.disabled=false});
+function releaseInlineApp(){if(!appStarted)return;clearTimeout(appLoadTimer);appStarted=false;inlineApp.removeAttribute('src');appWindow.dataset.state='idle';appToggle.disabled=true;appSurface.disabled=true;engageApp(false)}
+function engageApp(on){on=!!on&&appStarted&&appWindow.dataset.state==='loaded';appWindow.dataset.interactive=String(on);appSurface.hidden=on;inlineApp.tabIndex=on?0:-1;appToggle.setAttribute('aria-pressed',String(on));appToggle.textContent=on?'Wróć do przewijania ↓':'Włącz interakcję ↗'}
+appSurface.addEventListener('click',()=>engageApp(true));appWindow.querySelector('.app-window-bar').addEventListener('click',()=>engageApp(true));inlineApp.tabIndex=-1;appToggle.addEventListener('click',()=>engageApp(appWindow.dataset.interactive!=='true'));document.addEventListener('keydown',e=>{if(e.key==='Escape')engageApp(false)});
 function animateTechnology(p){
 const flow=q('.tech-pipeline'),showcase=q('.tech-showcase'),track=q('.pipeline-track'),wire=q('.pipeline-wire'),nodes=qa('.pipeline-node'),z=reduced.matches?(p>=.62?1:0):ease(clamp((p-.59)/.17)),progress=reduced.matches?1:ease(clamp(p/.56));
 flow.style.opacity=String(1-z);flow.style.visibility=z>.999?'hidden':'visible';flow.inert=z>.5;flow.setAttribute('aria-hidden',String(z>.5));flow.style.transform='translateY('+(-24*z)+'px)';
