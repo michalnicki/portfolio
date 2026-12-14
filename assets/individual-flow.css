@@ -448,20 +448,22 @@
 .pause-face{font:500 clamp(54px,9cqh,108px)/1 var(--mono);letter-spacing:-.08em;margin:.4em 0 0;color:#aab8bc;opacity:var(--pause-face,0)}
 @media(max-width:760px){.pause-beat{padding:7%}.pause-beat h2{font-size:min(10vw,11cqh,74px)}.pause-face{font-size:clamp(48px,9cqh,88px)}}
 
-/* One complete photograph at a time: an editorial projection, never a cropped collage. */
+/* A physically bounded projection: intrinsic image size cannot enlarge the frame. */
 .professional-composition{position:absolute;inset:0;z-index:13;overflow:hidden;isolation:isolate;background:#101816;color:#f5f2e9}
-.professional-wall,.professional-panel,.professional-title,.professional-finale{position:absolute;inset:0}
-.professional-panel{display:grid;place-items:center;visibility:hidden;padding:clamp(12px,2.4vmin,40px);box-sizing:border-box}
-.professional-frame{margin:0;width:100%;height:100%;min-width:0;min-height:0;display:grid;place-items:center;overflow:hidden}
-.professional-frame img{display:block;width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain}
-.professional-title{z-index:9;display:grid;place-items:center;background:#e8e9df;color:#253d36;pointer-events:none}
+.professional-wall,.professional-panel,.professional-title,.professional-finale,.professional-video{position:absolute;inset:0}
+.professional-panel{display:block;visibility:hidden;overflow:hidden}
+.professional-frame{position:absolute;inset:clamp(10px,2.4vmin,40px);margin:0;min-width:0;min-height:0;overflow:hidden}
+.professional-frame img{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none;max-height:none;object-fit:contain;object-position:center;transform:none}
+.professional-title{z-index:9;display:grid;place-items:center;background:#253d36;color:#e8e9df;pointer-events:none}
 .professional-title h2{margin:0;font:900 min(15vw,24cqh,230px)/.85 'Barlow Condensed',sans-serif;letter-spacing:-.045em;white-space:nowrap}
-.professional-title span{color:#52735e}
-.professional-finale{z-index:10;display:grid;grid-template-rows:minmax(0,1fr) auto;place-items:center;padding:clamp(14px,3vmin,42px);gap:clamp(10px,2vmin,26px);box-sizing:border-box;overflow:hidden;visibility:hidden;background:#101816}
-.professional-finale img{display:block;width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;min-height:0;min-width:0}
-.professional-finale h2{margin:0;font-size:min(6vw,9cqh,94px);line-height:.98;letter-spacing:-.055em;text-align:center}
+.professional-title span{color:#e4b78d}
+.professional-finale{z-index:10;display:grid;place-items:center;padding:clamp(14px,3vmin,42px);box-sizing:border-box;overflow:hidden;visibility:hidden;background:#101816}
+.professional-finale h2{margin:0;font-size:min(9vw,15cqh,140px);line-height:.98;letter-spacing:-.055em;text-align:center}
 .professional-finale h2 em{font-style:normal;color:#e5d4bd}
-@media(max-width:760px){.professional-title h2{font-size:min(16vw,14cqh,100px)}.professional-finale h2{font-size:min(11vw,9cqh,74px)}}
+.professional-video{z-index:11;background:#080b0c;overflow:hidden}
+.professional-video[hidden]{display:none}
+.professional-video video{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none;max-height:none;object-fit:contain;object-position:center}
+@media(max-width:760px){.professional-title h2{font-size:min(16vw,14cqh,100px)}.professional-finale h2{font-size:min(13vw,12cqh,92px)}}
 
 /* Preserve the photographer's full original composition. The flight still
    uses feathered cloud edges, but no center crop or opaque foreground haze. */
