@@ -306,7 +306,6 @@ function renderStoryVideo(p,staticMotion){
  }
  storyVideos.forEach((v,i)=>{const delay=[.075,0,.15,.11][i],reveal=staticMotion?1:ease(clamp((p-delay)/.24));v.parentElement.style.opacity=String(reveal);v.parentElement.style.setProperty('--film-enter-x',((1-reveal)*[-22,0,-12,16][i])+'px');v.parentElement.style.setProperty('--film-enter-y',((1-reveal)*[12,18,24,12][i])+'px');v.style.transform='none';});
  storyVideoLayer.style.setProperty('--cinema-depth',String(staticMotion?0:ease(clamp(p))));
- const title=q('.film-editorial-title');title.style.opacity=String(staticMotion?1:ease(clamp((p-.12)/.24)));
 }
 function loadProfessional(panel){for(const img of panel.querySelectorAll('img[data-pro-src]'))if(!img.hasAttribute('src'))img.src=img.dataset.proSrc}
 function renderProfessional(p,staticMotion){

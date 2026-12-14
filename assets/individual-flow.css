@@ -504,23 +504,19 @@
 .professional-video .story-video-frame::before{content:"";position:absolute;inset:0;z-index:2;border-radius:inherit;border:1px solid var(--rim,#d5a09980);box-shadow:0 0 17px var(--glow,#dc998c33);pointer-events:none}
 .professional-video .story-video-frame::after{content:"";position:absolute;left:0;right:0;top:calc(100% + 6px);height:22%;background-image:var(--film-poster);background-size:100% auto;background-position:bottom;transform:scaleY(-1);mask-image:linear-gradient(0deg,#0009,transparent);filter:blur(8px);opacity:.28;pointer-events:none;z-index:-1}
 .professional-video .story-video-frame video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;border-radius:inherit}
-.professional-video .story-video-frame[data-role="hero"]{left:24%;top:9%;width:25%;z-index:4;--rim:#f1b6a8aa;--glow:#e0917955}
-.professional-video .story-video-frame[data-role="aerial"]{left:43%;top:5%;width:53%;aspect-ratio:16/9;z-index:1;--rim:#efae7180;--glow:#ef8c4238}
-.professional-video .story-video-frame[data-role="automotive"]{left:53%;top:54%;width:28%;aspect-ratio:16/9;z-index:3;--rim:#ff9f8570;--glow:#d33c3240}
-.professional-video .story-video-frame[data-role="water"]{left:84%;top:39%;width:12%;z-index:3;--rim:#8bd1e7a0;--glow:#46a9cd44}
-.film-editorial-title{position:absolute;left:4.5%;top:32%;width:18.5%;z-index:5;font-size:clamp(10px,1.52cqw,27px);font-weight:450;font-style:italic;line-height:1.35;letter-spacing:.085em;color:#f6ddd1;pointer-events:none}
-.film-editorial-title em{display:inline;font-style:inherit;font-weight:800;white-space:nowrap;color:inherit}
-.film-editorial-title::after{content:"";display:block;width:30%;height:1px;margin-top:1.15em;background:linear-gradient(90deg,#ffbb82,#ffbb8200)}
+.professional-video .story-video-frame[data-role="hero"]{left:15%;top:7%;width:27%;z-index:4;--rim:#f1b6a8aa;--glow:#e0917955}
+.professional-video .story-video-frame[data-role="aerial"]{left:36%;top:5%;width:59%;aspect-ratio:16/9;z-index:1;--rim:#efae7180;--glow:#ef8c4238}
+.professional-video .story-video-frame[data-role="automotive"]{left:46%;top:55%;width:33%;aspect-ratio:16/9;z-index:3;--rim:#ff9f8570;--glow:#d33c3240}
+.professional-video .story-video-frame[data-role="water"]{left:82%;top:37%;width:13%;z-index:3;--rim:#8bd1e7a0;--glow:#46a9cd44}
 /* The stage has depth without shearing or masking the actual footage. */
 @media(max-aspect-ratio:1/1){
  .cinema-stage{width:100%;height:100%;aspect-ratio:auto}
  .cinema-arc{left:-75%;top:-45%;width:160%;height:110%}
  .cinema-floor{inset:80% -12% -10%}
- .film-editorial-title{left:6%;top:6%;width:88%;font-size:clamp(13px,3.8cqw,25px)}
- .professional-video .story-video-frame[data-role="aerial"]{left:6%;top:17%;width:88%;z-index:1}
- .professional-video .story-video-frame[data-role="hero"]{left:7%;top:38%;width:min(46cqw,29cqh);z-index:4}
- .professional-video .story-video-frame[data-role="automotive"]{left:57%;top:40%;width:37%;z-index:3}
- .professional-video .story-video-frame[data-role="water"]{left:66%;top:55%;width:min(27cqw,17cqh);z-index:3}
+ .professional-video .story-video-frame[data-role="aerial"]{left:6%;top:12%;width:88%;z-index:1}
+ .professional-video .story-video-frame[data-role="hero"]{left:7%;top:33%;width:min(46cqw,29cqh);z-index:4}
+ .professional-video .story-video-frame[data-role="automotive"]{left:57%;top:36%;width:37%;z-index:3}
+ .professional-video .story-video-frame[data-role="water"]{left:66%;top:53%;width:min(27cqw,17cqh);z-index:3}
  .professional-video .story-video-frame::after{height:12%;opacity:.18}
 }
 /* Closing page: the invitation leads; the artist portrait supports it.
