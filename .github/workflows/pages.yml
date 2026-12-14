@@ -18,6 +18,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Validate JavaScript syntax before media preparation
+        run: |
+          node --check assets/site.js
+          node --check tests/browser.cjs
       - name: Install browser test dependency
         run: |
           npm install --no-save playwright
