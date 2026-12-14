@@ -325,3 +325,7 @@ dialog{border:0;padding:clamp(18px,4vw,48px);width:min(1200px,calc(100% - 24px))
  .portrait-full[data-series="Gastronomia"] .editorial-rail{inset:59px 4% 60% 51%}
  .inline-publication{top:41%;bottom:105px}
 }
+
+/* Contain the complete cross-origin publication, not just its top portion. */
+.inline-publication-content{position:relative;background:transparent;border-radius:0;box-shadow:none}
+.inline-publication-content iframe{position:absolute;width:400px;height:810px;max-width:none;max-height:none;transform-origin:top left;border-radius:8px;background:#fff;box-shadow:none}

@@ -17,11 +17,38 @@ const personalPhotoGroups=Object.fromEntries(Object.entries({"13":[["story-01","
 const highlights=photoSeries[7].map(s=>s.photos[0]);
 // Additional, exclusive editorial selections. Images load only near their scene.
 const editorialPhotos={5:photoSeries[5].flatMap(s=>s.photos.slice(1)),7:photoSeries[7].flatMap(s=>s.photos.slice(1))};
+// Keep the real Instagram document at its native layout width. Its reported
+// height determines the scale of the entire post, rather than clipping it.
+const inlineInstagramFrame=q('#dagrasso-inline-frame');
+const inlineInstagramBox=inlineInstagramFrame.parentElement;
+let inlineInstagramHeight=810;
+const inlineInstagramWidth=400;
+function fitInlineInstagram(){
+ const w=inlineInstagramBox.clientWidth,h=inlineInstagramBox.clientHeight;
+ if(!w||!h)return;
+ const scale=Math.min(w/inlineInstagramWidth,h/inlineInstagramHeight,1.3);
+ inlineInstagramFrame.style.width=inlineInstagramWidth+'px';
+ inlineInstagramFrame.style.height=inlineInstagramHeight+'px';
+ inlineInstagramFrame.style.transform='scale('+scale+')';
+ inlineInstagramFrame.style.left=((w-inlineInstagramWidth*scale)/2)+'px';
+ inlineInstagramFrame.style.top=((h-inlineInstagramHeight*scale)/2)+'px';
+ inlineInstagramFrame.dataset.fitHeight=String(inlineInstagramHeight);
+}
+new ResizeObserver(fitInlineInstagram).observe(inlineInstagramBox);
+window.addEventListener('message',event=>{
+ if(event.origin!=='https://www.instagram.com'||event.source!==inlineInstagramFrame.contentWindow)return;
+ let data=event.data;
+ if(typeof data==='string'){try{data=JSON.parse(data)}catch{return}}
+ if(data?.type!=='MEASURE')return;
+ const height=Number(data.details?.height);
+ if(!Number.isFinite(height)||height<100||height>4000)return;
+ inlineInstagramHeight=Math.ceil(height)+2;fitInlineInstagram();
+});
 function animateEditorial(scene,p){
 const s=q('section[data-scene="'+scene+'"]'),rail=s.querySelector('.editorial-rail');if(!rail)return;
 const cards=[...rail.querySelectorAll('figure')],series=photoSeries[scene],groups=series?series.length:personalBeats[scene].length,group=frameIndex(p,groups),part=clamp(p*groups-group);
 const arr=series?series[group].photos.slice(1):personalPhotoGroups[scene][group].slice(1);
-rail.dataset.count=String(arr.length);cards.forEach((card,j)=>{const item=arr[j];card.hidden=!item;if(!item){delete card.dataset.photoId;return}const img=card.querySelector('img');if(img.getAttribute('src')!==item.src){assignImage(img,item.src);img.alt=item.title;card.querySelector('figcaption').textContent=String(j+2).padStart(2,'0')+' / '+item.title;}card.dataset.photoId=item.id;const drift=reduced.matches?0:Math.sin(part*Math.PI)*(j%2?-1:1);card.style.setProperty('--editorial-drift',String(drift));const reveal=reduced.matches?1:ease(clamp((part-j*.075)/.25));card.style.setProperty('--card-reveal',String(reveal));});rail.dataset.group=String(group);rail.style.setProperty('--editorial-phase',String(reduced.matches?1:part));if(series){s.querySelector('.photo-toolbar .eyebrow').textContent=series[group].title.toUpperCase();s.dataset.series=series[group].title;if(scene===5){const food=series[group].title==='Gastronomia';const publication=q('#dagrasso-inline');publication.hidden=!food;if(food){const frame=q('#dagrasso-inline-frame');if(!frame.hasAttribute('src'))frame.src='https://www.instagram.com/p/DQG5_ZADzy2/embed/';}}}}
+rail.dataset.count=String(arr.length);cards.forEach((card,j)=>{const item=arr[j];card.hidden=!item;if(!item){delete card.dataset.photoId;return}const img=card.querySelector('img');if(img.getAttribute('src')!==item.src){assignImage(img,item.src);img.alt=item.title;card.querySelector('figcaption').textContent=String(j+2).padStart(2,'0')+' / '+item.title;}card.dataset.photoId=item.id;const drift=reduced.matches?0:Math.sin(part*Math.PI)*(j%2?-1:1);card.style.setProperty('--editorial-drift',String(drift));const reveal=reduced.matches?1:ease(clamp((part-j*.075)/.25));card.style.setProperty('--card-reveal',String(reveal));});rail.dataset.group=String(group);rail.style.setProperty('--editorial-phase',String(reduced.matches?1:part));if(series){s.querySelector('.photo-toolbar .eyebrow').textContent=series[group].title.toUpperCase();s.dataset.series=series[group].title;if(scene===5){const food=series[group].title==='Gastronomia';const publication=q('#dagrasso-inline');publication.hidden=!food;if(food){const frame=q('#dagrasso-inline-frame');if(!frame.hasAttribute('src'))frame.src='https://www.instagram.com/p/DQG5_ZADzy2/embed/';fitInlineInstagram();}}}}
 
 const allReels=[{"id":"klaudia","title":"Klaudia – kampania","url":"https://drive.google.com/file/d/1sYiZGXLYEERjlqSYvX9USo1C_r-Ua60Y/view?usp=drivesdk"},{"id":"mysliborz","title":"Myślibórz","url":"https://drive.google.com/file/d/1qZGYxlhKF8Tf8SqcQDm0cpzBTNpsy75r/view?usp=drivesdk"},{"id":"mlodziezowa","title":"Młodzieżowa","url":"https://drive.google.com/file/d/1ObaOIOVQqrEV0eSubToUU2_imQ1z6tx9/view"},{"id":"radosna","title":"Radosna","url":"https://drive.google.com/file/d/1SZ3SuZaMTRt3tmPBwl2TlNb-XQxPj7-m/view"},{"id":"kaucja","title":"Najczęstsze pytania · kaucja","url":"https://drive.google.com/file/d/1Oadlul_QDdJaKzDn-tNL-XNn6HjH2OLJ/view"},{"id":"komarowa","title":"Komarowa · Charzykowy","url":"https://drive.google.com/file/d/1NKuPaUBGEhe2HDV7NpkJ_waVYCH2DePp/view"},{"id":"owink","title":"Owink","url":"https://drive.google.com/file/d/1gkD1pNfamXG2E3rMSW9kQV2DCNoaruUX/view"},{"id":"sonda","title":"Sonda uliczna","url":"https://drive.google.com/file/d/1R8qvdBdMtflLWrco2DcmuSFW8KkE9lGO/view"},{"id":"chojnice-info","title":"Chojnice · rolka informacyjna","url":"https://drive.google.com/file/d/1LTjJFoWgWxR5CoUhnDkH358tF_rg2Q_E/view"},{"id":"paulina-sprzedaz","title":"Paulina · rolka sprzedażowa","url":"https://drive.google.com/file/d/1ROgYcui8ieDp-M6VNH_MycC-DO-RvgHi/view"}].map(p=>({...p,category:'vertical',also:'social',type:'drive',aspect:'vertical',poster:'assets/media/'+p.id+'-poster.webp',preview:'assets/media/'+p.id+'-preview.mp4',subtitle:'WIDEO / 9:16',description:'Pełna realizacja z dźwiękiem. Odtwarzacz ładuje się dopiero po otwarciu.'}));
 const reels=['klaudia','mysliborz','radosna','komarowa','owink'].map(id=>allReels.find(p=>p.id===id));
