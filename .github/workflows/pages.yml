@@ -23,7 +23,12 @@ jobs:
           npm install --no-save playwright
           npx playwright install --with-deps chromium
       - name: Prepare exact Myślibórz excerpt from verified source
-        run: bash scripts/prepare-mysliborz.sh
+        run: |
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          bash scripts/prepare-mysliborz.sh
       - name: Test four viewport sizes
         run: |
           mkdir -p qa
@@ -40,7 +45,6 @@ jobs:
         with:
           name: mysliborz-62-media
           path: |
-            assets/media/mysliborz-from-62.mp4
             assets/media/mysliborz-preview-62.mp4
             assets/media/mysliborz-poster-62.webp
       - name: Save independent V4 preview
