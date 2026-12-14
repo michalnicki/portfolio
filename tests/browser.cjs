@@ -64,6 +64,21 @@ for(const [width,height] of [[320,568],[390,844],[1440,900]]){
   }
  }
  await pathPage.evaluate(async()=>{await Promise.all([originPhoto,friendsHero,...railPhotos,...stripPhotos].map(i=>i.decode()))});assert.ok(await pathPage.evaluate(()=>[originPhoto,friendsHero,...railPhotos,...stripPhotos].every(i=>getComputedStyle(i).objectFit==='contain')),'preserve complete photo compositions');assert.ok(await pathPage.evaluate(()=>{const ids=[friendsHero,...railPhotos,...stripPhotos].map(i=>i.dataset.photoId);return new Set(ids).size===ids.length}),'no duplicated pictures in chapter 02');
+ if(width>=1440){
+  await pathPage.evaluate(()=>go(13,.55,'auto'));
+  await pathPage.waitForFunction(()=>flowCanvas.dataset.chapter==='friends');
+  await pathPage.evaluate(()=>document.fonts.ready);
+  const editorial=await pathPage.evaluate(()=>{
+   const image=friendsHero.getBoundingClientRect(),line=q('.friends-heading em').getBoundingClientRect(),first=q('.friends-heading span').getBoundingClientRect(),body=q('.friends-copy').getBoundingClientRect(),foreground=friendsForeground.getBoundingClientRect();
+   const overlap=r=>Math.max(0,Math.min(r.right,image.right)-Math.max(r.left,image.left))*Math.max(0,Math.min(r.bottom,image.bottom)-Math.max(r.top,image.top));
+   return {redOverlap:overlap(line),firstOverlap:overlap(first),imageArea:image.width*image.height,redRight:line.right,photoLeft:image.left,bodyTop:body.top,titleBottom:line.bottom,mask:getComputedStyle(friendsForeground).clipPath,maskAligned:Math.abs(image.left-foreground.left)<1&&Math.abs(image.top-foreground.top)<1&&Math.abs(image.width-foreground.width)<1,chrome:getComputedStyle(flowCanvas).backgroundColor,stageBg:getComputedStyle(stage).backgroundColor,nav:getComputedStyle(q('.header')).backgroundColor,footer:getComputedStyle(q('.rail')).backgroundColor};
+  });
+  assert.ok(editorial.redOverlap>editorial.imageArea*.08&&editorial.firstOverlap>editorial.imageArea*.025,'both text lines actually cross photograph '+JSON.stringify(editorial));
+  assert.ok(editorial.mask!=='none'&&editorial.maskAligned,'foreground matches original photograph '+JSON.stringify(editorial));
+  assert.ok(editorial.titleBottom<=editorial.bodyTop+2,'headline and reading copy do not collide '+JSON.stringify(editorial));
+  assert.ok(editorial.chrome==='rgb(20, 33, 32)'&&editorial.stageBg===editorial.chrome&&editorial.nav==='rgba(0, 0, 0, 0)'&&editorial.footer==='rgba(0, 0, 0, 0)','no blue navigation bands '+JSON.stringify(editorial));
+  await pathPage.screenshot({path:'qa/'+width+'-friends-actual-layered.png'});
+ }
  for(const [part,selector] of [[.12,'.organic-view'],[.48,'.social-results'],[.70,'.performance-view']]){
   await pathPage.evaluate(p=>go(8,p,'auto'),part);
   await pathPage.waitForFunction(s=>{const e=document.querySelector(s);return e.getAttribute('aria-hidden')==='false'&&getComputedStyle(e).visibility==='visible'},selector);

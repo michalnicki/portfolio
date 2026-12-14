@@ -171,17 +171,35 @@ const personalBeats={"13":[["Pierwszy aparat","Zaczęło się od<br><em>znajomyc
 const flowSceneIds=new Set([12,13]);
 const flowCanvas=q('#individual-flow'),flowTitle=q('#flow-title'),flowCaption=q('#flow-caption');
 const flowStart=starts[12],flowEnd=total;
-const friendsDirection={hero:'story-01',rail:['portret','story-27','foto-koncert-maski-9','koncert-02'],strip:['story-26','story-10'],accent:'#bc4945',background:'#142120'};
+const friendsDirection={hero:'story-01',rail:['story-27','foto-koncert-maski-9','koncert-02','koncert'],strip:['story-26','story-10','portret'],accent:'#bc4945',background:'#142120'};
 const originPhoto=q('#origin-photo'),friendsHero=q('#friends-hero'),friendsRail=q('#friends-rail'),friendsStrip=q('#friends-strip'),storyRail=q('#story-filmstrip');
-const originLayer=q('#origin-composition'),friendsLayer=q('#friends-composition');
+const originLayer=q('#origin-composition'),friendsLayer=q('#friends-composition'),friendsForeground=q('#friends-foreground');
 function storyImage(el,id){const item=byId(id);if(!item)throw Error('Missing story photo '+id);if(el.dataset.photoId!==id){el.src=item.src;el.alt=item.title;el.dataset.photoId=id}}
 storyImage(originPhoto,'story-first-frame');storyImage(friendsHero,friendsDirection.hero);
+friendsForeground.style.backgroundImage='url("'+friendsHero.src+'")';
+friendsForeground.hidden=friendsDirection.hero!=='story-01';
 function storySlot(parent,id){const node=document.createElement('img');node.decoding='async';storyImage(node,id);parent.append(node);return node}
 // A single filmstrip container, with chapter-specific image lists. No duplicated frames.
 const railPhotos=friendsDirection.rail.map(id=>storySlot(friendsRail,id));
 const stripPhotos=friendsDirection.strip.map(id=>storySlot(friendsStrip,id));
+// Fit each actual line to the available composition, not to an arbitrary viewport font cap.
+let friendsTypeSizeKey='';
+function fitFriendsType(){
+ const w=friendsLayer.clientWidth,h=friendsLayer.clientHeight;if(!w||!h)return;
+ const key=w+'x'+h+'-'+document.fonts.status;if(key===friendsTypeSizeKey)return;friendsTypeSizeKey=key;
+ const mobile=innerWidth<=760;
+ const lines=[q('.friends-heading span'),q('.friends-heading em')];
+ lines.forEach((line,i)=>{
+  line.style.fontSize='100px';
+  const base=line.offsetWidth;if(!base)return;
+  const target=w*(mobile?(i?.91:.84):(i?.90:.76));
+  const size=Math.min(target*100/base,h*(mobile?.13:(i?.245:.205)));
+  line.style.fontSize=size.toFixed(2)+'px';
+ });
+}
+document.fonts.ready.then(()=>{friendsTypeSizeKey='';if(!friendsLayer.hidden)fitFriendsType();});
 function renderIndividual(t,alpha){
- const on=alpha>.001;flowCanvas.style.visibility=on?'visible':'hidden';flowCanvas.style.opacity=String(alpha);flowCanvas.setAttribute('aria-hidden',String(!on));flowCanvas.inert=!on;if(!on)return;
+ const on=alpha>.001;stage.dataset.individual=String(on);flowCanvas.style.visibility=on?'visible':'hidden';flowCanvas.style.opacity=String(alpha);flowCanvas.setAttribute('aria-hidden',String(!on));flowCanvas.inert=!on;if(!on)return;
  const rect=stage.getBoundingClientRect(),top=q('.header').getBoundingClientRect().bottom-rect.top,bottom=rect.bottom-q('#chapter-nav').getBoundingClientRect().top;
  flowCanvas.style.setProperty('--story-top',Math.max(0,top)+'px');flowCanvas.style.setProperty('--story-bottom',Math.max(0,bottom)+'px');
  stage.style.setProperty('--stage-ink','#f6f1e9');
@@ -189,8 +207,9 @@ function renderIndividual(t,alpha){
  // Continuous, reversible blend across the chapter boundary; no hidden/show cut.
  const transitionStart=starts[13]-timing[12]*.055,transitionEnd=starts[13]+timing[13]*.12;
  const blend=staticMotion?(origin?0:1):ease(clamp((t-transitionStart)/(transitionEnd-transitionStart)));
+ const chrome=color('#112c43','#142120',blend);flowCanvas.style.setProperty('--story-chrome',chrome);stage.style.setProperty('--stage-bg',chrome);
  flowCanvas.dataset.titleKey=origin?'origin':'friends';flowCanvas.dataset.chapter=origin?'origin':'friends';flowCanvas.dataset.blend=blend.toFixed(4);
- originLayer.hidden=blend>=1;friendsLayer.hidden=blend<=0;
+ originLayer.hidden=blend>=1;friendsLayer.hidden=blend<=0;if(!friendsLayer.hidden)fitFriendsType();
  originLayer.inert=!origin;friendsLayer.inert=origin;
  originLayer.style.opacity=String(1-blend);friendsLayer.style.opacity=String(blend);
  storyRail.style.opacity=String(blend);storyRail.hidden=blend<=0;storyRail.inert=true;
@@ -201,7 +220,7 @@ function renderIndividual(t,alpha){
  const reveal=staticMotion?1:ease(clamp(incoming/.75)),second=staticMotion?1:ease(clamp((incoming-.12)/.88)),photos=staticMotion?1:ease(clamp((p1-.04)/.28));
  flowCanvas.style.setProperty('--friends-in',String(reveal));flowCanvas.style.setProperty('--friends-second',String(second));flowCanvas.style.setProperty('--friends-photos',String(photos));
  flowCanvas.style.setProperty('--friends-accent',friendsDirection.accent);
- const maxTravel=Math.max(0,friendsRail.scrollHeight-storyRail.clientHeight+20);
+ const railStyle=getComputedStyle(storyRail),railPadding=parseFloat(railStyle.paddingTop)+parseFloat(railStyle.paddingBottom);const maxTravel=Math.max(0,friendsRail.scrollHeight-storyRail.clientHeight+railPadding);
  friendsRail.style.transform='translate3d(0,'+(-(staticMotion?0:ease(clamp((p1-.13)/.8)))*maxTravel)+'px,0)';
  stripPhotos.forEach((img,i)=>{const a=staticMotion?1:ease(clamp((p1-.10-i*.10)/.22));img.style.opacity=String(a);img.style.transform='translateY('+((1-a)*22)+'px)'});
 }
