@@ -37,7 +37,7 @@ jobs:
       - name: Prepare professional photography from supplied Drive folder
         run: |
           python3 -m venv /tmp/portfolio-photo-env
-          /tmp/portfolio-photo-env/bin/pip install --quiet gdown Pillow
+          /tmp/portfolio-photo-env/bin/pip install --quiet gdown Pillow numpy opencv-python-headless
           /tmp/portfolio-photo-env/bin/python scripts/prepare-professional.py
           /tmp/portfolio-photo-env/bin/python scripts/prepare-friends.py
           /tmp/portfolio-photo-env/bin/python scripts/prepare-story-extension.py

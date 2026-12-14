@@ -167,37 +167,26 @@ for(const [width,height] of [[320,568],[390,844],[1536,760],[1920,1080]]){
  await p.evaluate(()=>go(17,(professionalDuration+storyVideoDuration*.7)/timing[17],'auto'));
  await p.waitForFunction(()=>professionalLayer.dataset.phase==='video');
  assert.ok(await p.evaluate(async()=>{
-  const box=storyVideoLayer.getBoundingClientRect(),rects=storyVideos.map(v=>v.getBoundingClientRect());
-  return storyVideos.length===4&&(await Promise.all(storyVideos.map(async(v,i)=>{const im=new Image();im.src=v.poster;await im.decode();const r=rects[i];return im.naturalWidth>0&&getComputedStyle(v).objectFit===(i===0&&innerWidth>innerHeight?'cover':'contain')&&r.width>0&&r.height>0&&r.left>=box.left-1&&r.top>=box.top-1&&r.right<=box.right+1&&r.bottom<=box.bottom+1&&(!reduced.matches?v.getAttribute('src')?.split('?')[0].endsWith('.mp4'):!v.hasAttribute('src'))}))).every(Boolean)&&rects.slice(1).every((r,i)=>rects.slice(1).every((s,j)=>i===j||r.right<=s.left+1||s.right<=r.left+1||r.bottom<=s.top+1||s.bottom<=r.top+1));
- }),'all four film planes fit on one screen; scenic panorama is intentionally matted');
- assert.ok(await p.evaluate(()=>{
-  const roles=storyVideos.map(v=>v.parentElement.dataset.role),areas=storyVideos.map(v=>{const r=v.getBoundingClientRect(),a=['aerial','automotive'].includes(v.parentElement.dataset.role)?16/9:9/16;const w=Math.min(r.width,r.height*a);return w*w/a});
-  return roles.join(',')==='aerial,hero,automotive,water'&&areas[1]>Math.max(areas[2],areas[3])*1.10&&Number(getComputedStyle(storyVideos[1].parentElement).zIndex)>Number(getComputedStyle(storyVideos[0].parentElement).zIndex);
- }),'beauty leads the foreground while aerial is the scenic rear plane');
- assert.ok(await p.evaluate(()=>{const water=storyVideos[3].getBoundingClientRect(),hero=storyVideos[1].getBoundingClientRect(),aerial=storyVideos[0].getBoundingClientRect(),auto=storyVideos[2].getBoundingClientRect();return !storyVideoLayer.querySelector('.film-editorial-title')&&storyVideoLayer.textContent.trim()===''&&hero.right<=auto.left+1&&(auto.right<=water.left+1||auto.bottom<=water.top+1)&&aerial.width>auto.width}),'pure cinematic stage without redundant copy and with separate foreground projections');
- if(!await p.evaluate(()=>reduced.matches)){await p.waitForFunction(()=>storyVideos.every(v=>v.readyState>=2&&v.videoWidth>0),undefined,{timeout:20000});assert.ok(await p.evaluate(()=>storyVideos[0].videoWidth===1920&&storyVideos[0].videoHeight===1080),'final aerial is full landscape 16:9');}
+  const v=cinemaMaster,box=storyVideoLayer.getBoundingClientRect(),r=v.getBoundingClientRect(),im=new Image();im.src=v.poster;await im.decode();
+  const mobile=innerWidth<=innerHeight;
+  return storyVideoLayer.querySelectorAll('video').length===1&&storyVideoLayer.querySelectorAll('canvas').length===0&&getComputedStyle(v).objectFit==='contain'&&r.left>=box.left-1&&r.right<=box.right+1&&r.top>=box.top-1&&r.bottom<=box.bottom+1&&im.naturalWidth===(mobile?720:1920)&&im.naturalHeight===(mobile?1280:1080)&&storyVideoLayer.dataset.variant===(mobile?'mobile':'desktop')&&(!reduced.matches?v.getAttribute('src').includes('cinema-master-'):!v.hasAttribute('src'));
+ }),'one offline master, no live rendering, correct orientation and complete frame');
  if(!await p.evaluate(()=>reduced.matches)){
-  await p.waitForFunction(()=>Number(storyVideoLayer.dataset.lightSources)===4&&cinemaReflections.slice(1).every(r=>r.canvas.dataset.live==='true')&&cinemaLightSurfaces.every(s=>s.parent.dataset.live==='true'),undefined,{timeout:15000});
-  assert.ok(await p.evaluate(()=>storyVideos.map(v=>v.videoWidth+'x'+v.videoHeight).join(',')==='1920x1080,720x1280,1280x720,540x960'&&cinemaTracks.every(t=>t.colors.length>0&&t.fps===10)),'native-motion renditions and diffuse precomputed light tracks loaded');
-  const first=await p.evaluate(()=>({ticks:Number(storyVideoLayer.dataset.lightTicks),colors:storyVideoRoles.map(role=>storyVideoLayer.style.getPropertyValue('--'+role+'-rgb')),times:storyVideos.map(v=>v.currentTime)}));
-  await p.waitForFunction(n=>Number(storyVideoLayer.dataset.lightTicks)>n+2,first.ticks);
-  assert.ok(await p.evaluate(first=>storyVideos.some((v,i)=>Math.abs(v.currentTime-first.times[i])>.05)&&storyVideoRoles.some((role,i)=>storyVideoLayer.style.getPropertyValue('--'+role+'-rgb')!==first.colors[i]),first),'live footage advances and ambient colors respond to sampled frames');
- }
- if(!await p.evaluate(()=>reduced.matches)){
-  const before=await p.evaluate(()=>storyVideos.map(v=>{const q=v.getVideoPlaybackQuality();return {frames:q.totalVideoFrames,dropped:q.droppedVideoFrames,time:v.currentTime}}));
-  await p.waitForTimeout(600);
-  const after=await p.evaluate(()=>storyVideos.map(v=>{const q=v.getVideoPlaybackQuality();return {frames:q.totalVideoFrames,dropped:q.droppedVideoFrames,time:v.currentTime}}));
-  console.log('Cinema playback diagnostics',width,JSON.stringify(after.map((v,i)=>({frames:v.frames-before[i].frames,dropped:v.dropped-before[i].dropped,timeDelta:v.time-before[i].time}))));
+  await p.waitForFunction(()=>cinemaMaster.readyState>=2&&cinemaMaster.currentTime>.1,undefined,{timeout:30000});
+  const first=await p.evaluate(()=>({time:cinemaMaster.currentTime,quality:cinemaMaster.getVideoPlaybackQuality()}));
+  await p.waitForFunction(t=>cinemaMaster.currentTime>t+.2,first.time);
+  assert.ok(await p.evaluate(()=>{const v=cinemaMaster,mobile=innerWidth<=innerHeight;return !v.paused&&v.videoWidth===(mobile?720:1920)&&v.videoHeight===(mobile?1280:1080)&&Math.abs(v.duration-6)<.1}),'single synchronized master is playing at the expected resolution');
+  const diag=await p.evaluate(()=>{const q=cinemaMaster.getVideoPlaybackQuality();return {frames:q.totalVideoFrames,dropped:q.droppedVideoFrames,time:cinemaMaster.currentTime}});
+  console.log('Cinema master playback',width,JSON.stringify(diag));
  }
  await p.screenshot({path:'qa/'+width+'-story-video-one-screen.png'});
- assert.ok(await p.evaluate(()=>storyVideos.every((v,i)=>{const expected=i===0&&innerWidth>innerHeight?2.55:['hero','water'].includes(v.parentElement.dataset.role)?9/16:16/9;return Math.abs(v.clientWidth/v.clientHeight-expected)<.035})), 'native foreground ratios and wide panorama survive perspective transforms');
  await p.evaluate(()=>go(17,(professionalDuration+storyVideoDuration+storyEndingDuration*.78)/timing[17],'auto'));
  await p.waitForFunction(()=>professionalLayer.dataset.phase==='ending'&&!storyEnding.hidden&&!storyEnding.inert&&Number(storyEnding.style.opacity)>.99);
- assert.ok(await p.evaluate(()=>{const box=storyEnding.getBoundingClientRect(),r=q('#story-ending-title').getBoundingClientRect(),c=q('.story-ending-contact').getBoundingClientRect();return r.left>=box.left&&r.right<=box.right&&r.top>=box.top&&c.bottom<=box.bottom&&storyVideoLayer.hidden&&cinemaLightTimer===null&&storyVideos.every(v=>v.paused&&!v.hasAttribute('src'))}),'one readable final screen and all films unloaded');
+ assert.ok(await p.evaluate(()=>{const box=storyEnding.getBoundingClientRect(),r=q('#story-ending-title').getBoundingClientRect(),c=q('.story-ending-contact').getBoundingClientRect();return r.left>=box.left&&r.right<=box.right&&r.top>=box.top&&c.bottom<=box.bottom&&storyVideoLayer.hidden&&!cinemaMasterActive&&cinemaMaster.paused&&!cinemaMaster.hasAttribute('src')}),'one readable final screen and all films unloaded');
  assert.ok(await p.evaluate(async()=>{const img=q('.story-ending-portrait img');await img.decode();const r=img.getBoundingClientRect(),box=storyEnding.getBoundingClientRect(),copy=q('#story-ending-title').getBoundingClientRect(),style=getComputedStyle(img);return img.naturalWidth===2048&&img.naturalHeight===1939&&style.objectFit==='contain'&&r.left>=box.left-1&&r.right<=box.right+1&&r.top>=box.top-1&&r.bottom<=box.bottom+1&&(innerWidth>innerHeight?r.right<=copy.left+1:r.bottom<=copy.top+1)&&style.transform==='none'&&getComputedStyle(q('.story-ending-backdrop')).backgroundImage.includes('story-ending-portrait.webp')}),'author portrait and closing copy are fully visible without overlap');
  assert.equal(await p.locator('.story-ending-contact').getAttribute('href'),'mailto:michalnicki02@gmail.com');
  await p.screenshot({path:'qa/'+width+'-story-ending.png'});
- await p.evaluate(()=>go(14,.8,'auto'));await p.waitForTimeout(100);assert.ok(await p.evaluate(()=>!storyRail.hidden&&breakthroughLayer.hidden),'reverse scroll restores the original rail');assert.ok(await p.evaluate(()=>storyVideoLayer.hidden&&cinemaLightTimer===null&&storyVideos.every(v=>v.paused&&!v.hasAttribute('src'))),'film unloads on reverse scroll');
+ await p.evaluate(()=>go(14,.8,'auto'));await p.waitForTimeout(100);assert.ok(await p.evaluate(()=>!storyRail.hidden&&breakthroughLayer.hidden),'reverse scroll restores the original rail');assert.ok(await p.evaluate(()=>storyVideoLayer.hidden&&!cinemaMasterActive&&cinemaMaster.paused&&!cinemaMaster.hasAttribute('src')),'film unloads on reverse scroll');
  await p.close();
 }
 // Traverse the real scroll timeline instead of relying exclusively on scene jumps.

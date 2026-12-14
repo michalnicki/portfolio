@@ -260,7 +260,7 @@ function loadStoryImages(images){for(const img of images){if(!img.hasAttribute('
 storyImage(originPhoto,'story-first-frame');storyImage(friendsHero,friendsDirection.hero);
 // Background duplicates are activated with their original image, not at page load.
 friendsForeground.hidden=friendsDirection.hero!=='story-01';
-function storySlot(parent,id){const node=document.createElement('img');node.decoding='async';storyImage(node,id);parent.append(node);return node}
+function storySlot(parent,id){const node=document.createElement('img'),item=byId(id);node.decoding='async';node.width=item.width;node.height=item.height;storyImage(node,id);parent.append(node);return node}
 // A single filmstrip container, with chapter-specific image lists. No duplicated frames.
 const railPhotos=friendsDirection.rail.map(id=>storySlot(friendsRail,id));
 const meetLayer=q('#meet-composition'),meetHero=q('#meet-hero'),meetMask=q('#meet-mask');
@@ -332,100 +332,25 @@ const professionalPanels=professionalPhotoIds.map((id,index)=>{
  const img=document.createElement('img');img.dataset.proSrc=byId(id).src;img.alt=byId(id).title;img.decoding='async';figure.append(img);panel.append(figure);
  professionalWall.append(panel);return panel;
 });
-const storyVideoIds=['story-video-01','story-video-02','story-video-03','story-video-04'];
-const storyVideoRoles=['aerial','hero','automotive','water'];
-const storyVideos=storyVideoIds.map((id,i)=>{
- const frame=document.createElement('figure');frame.className='story-video-frame';frame.dataset.role=storyVideoRoles[i];
- const video=document.createElement('video');video.muted=true;video.playsInline=true;video.loop=true;video.preload='none';video.setAttribute('aria-label',['Ujęcie z drona','Beauty · Inglot','Motoryzacja','Łódka'][i]);frame.append(video);
- if(i!==0){const reflection=document.createElement('canvas');reflection.className='cinema-reflection';reflection.width=i===2?84:48;reflection.height=i===2?48:84;reflection.setAttribute('aria-hidden','true');frame.append(reflection);}
- storyVideoLayer.querySelector('.cinema-stage').append(frame);return video;
-});
-let storyVideosActive=false,storyVideoStatic=false;
-// Lighting is authored from the exact playback renditions at build time.
- // No video-to-canvas readback or synchronous GPU stalls during playback.
-const cinemaColors=[[231,139,62],[207,135,128],[226,45,33],[62,158,188]];
-const cinemaLevels=[.34,.26,.24,.25];
-const cinemaReflections=storyVideos.map(v=>{const c=v.parentElement.querySelector('canvas');return c?{canvas:c,ctx:c.getContext('2d')}:null;});
-const cinemaLightSurfaces=['.cinema-ambient','.cinema-floor'].map((selector,i)=>{
- const parent=storyVideoLayer.querySelector(selector),canvas=document.createElement('canvas');
- canvas.className='cinema-light-surface';canvas.width=240;canvas.height=i?56:135;canvas.setAttribute('aria-hidden','true');parent.append(canvas);
- return {parent,canvas,ctx:canvas.getContext('2d')};
-});
-let cinemaLightTimer=null,cinemaTicks=0,cinemaTracks=null,cinemaLightLoad=null;
-const cinemaFrames=[-1,-1,-1,-1];
-function loadCinemaLighting(){
- if(cinemaLightLoad)return cinemaLightLoad;
- cinemaLightLoad=fetch('assets/media/cinema-light.json?v=3').then(r=>{if(!r.ok)throw Error('lighting unavailable');return r.json()}).then(async tracks=>{
-  if(tracks.length!==4)throw Error('lighting tracks');
-  await Promise.all(tracks.map(async t=>{if(t.sprite){const im=new Image();im.src='assets/media/'+t.sprite+'?v=3';await im.decode();t.image=im;}}));
-  cinemaTracks=tracks;return tracks;
- }).catch(()=>null);
- return cinemaLightLoad;
-}
-function paintCinemaLight(surface,spots,base){
- const {ctx,canvas,parent}=surface;if(!ctx)return;
- const w=canvas.width,h=canvas.height;
- ctx.clearRect(0,0,w,h);
- const bg=ctx.createLinearGradient(0,0,w,h);base.forEach(([p,c])=>bg.addColorStop(p,c));ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
- for(let j=spots.length-1;j>=0;j--){
-  const [i,x,y,rx,ry]=spots[j],rgb=cinemaColors[i].map(Math.round).join(',');
-  ctx.save();ctx.translate(w*x,h*y);ctx.scale(w*rx,h*ry);
-  const grad=ctx.createRadialGradient(0,0,0,0,0,1);grad.addColorStop(0,'rgba('+rgb+','+cinemaLevels[i]+')');grad.addColorStop(1,'rgba('+rgb+',0)');ctx.fillStyle=grad;ctx.fillRect(-1,-1,2,2);ctx.restore();
- }
- if(parent.dataset.live!=='true')parent.dataset.live='true';
-}
-function sampleCinemaLight(){
- if(!storyVideosActive||storyVideoStatic||storyVideoLayer.hidden||document.hidden||!cinemaTracks)return;
- let sampled=0,changed=false;
- storyVideos.forEach((v,i)=>{
-  if(v.readyState<2||!v.videoWidth)return;
-  const t=cinemaTracks[i],n=Math.min(t.colors.length-1,Math.max(0,Math.floor(v.currentTime*t.fps)));
-  if(n!==cinemaFrames[i]){
-   cinemaFrames[i]=n;const c=t.colors[n];
-   cinemaColors[i]=cinemaColors[i].map((x,k)=>x*.55+c[k]*.45);
-   cinemaLevels[i]=cinemaLevels[i]*.55+c[3]*.45;
-   const role=storyVideoRoles[i];
-   storyVideoLayer.style.setProperty('--'+role+'-rgb',cinemaColors[i].map(Math.round).join(' '));
-   storyVideoLayer.style.setProperty('--'+role+'-level',cinemaLevels[i].toFixed(3));
-   const reflection=cinemaReflections[i];
-   if(reflection?.ctx&&t.image){
-    reflection.ctx.drawImage(t.image,(n%t.cols)*t.width,Math.floor(n/t.cols)*t.height,t.width,t.height,0,0,reflection.canvas.width,reflection.canvas.height);
-    if(reflection.canvas.dataset.live!=='true')reflection.canvas.dataset.live='true';
-   }
-   changed=true;
-  }
-  sampled++;
- });
- if(changed){
-  paintCinemaLight(cinemaLightSurfaces[0],[[0,.68,.28,.60,.60],[1,.33,.48,.49,.49],[2,.70,.77,.36,.36],[3,.91,.65,.32,.32]],[[0,'#24151d'],[.65,'#100e15'],[1,'#0d141a']]);
-  paintCinemaLight(cinemaLightSurfaces[1],[[1,.37,.10,.30,.80],[2,.66,.08,.27,.76],[3,.88,.12,.27,.76],[0,.13,.06,.32,.78]],[[0,'rgba(16,13,17,.32)'],[1,'#100c12']]);
- }
- if(sampled){storyVideoLayer.dataset.lightTicks=String(++cinemaTicks);storyVideoLayer.dataset.lightSources=String(sampled);}
-}
-function startCinemaLight(){
- if(cinemaLightTimer!==null||storyVideoStatic)return;
- loadCinemaLighting();sampleCinemaLight();cinemaLightTimer=setInterval(sampleCinemaLight,125);
-}
-function stopCinemaLight(){
- if(cinemaLightTimer===null)return;
- clearInterval(cinemaLightTimer);cinemaLightTimer=null;cinemaFrames.fill(-1);
- cinemaReflections.forEach(r=>{if(r?.ctx){r.ctx.clearRect(0,0,r.canvas.width,r.canvas.height);delete r.canvas.dataset.live;}});
- cinemaLightSurfaces.forEach(s=>{delete s.parent.dataset.live;});
-}
+// One offline-composited master film. No per-video clocks, canvases, or live effects.
+const cinemaMaster=q('#cinema-master');
+let cinemaMasterKey='',cinemaMasterActive=false;
+function cinemaVariant(){return innerWidth<=innerHeight?'mobile':'desktop'}
 function stopStoryVideo(){
- stopCinemaLight();
- if(storyVideosActive){storyVideos.forEach(v=>{v.onloadedmetadata=null;v.preload='none';v.pause();v.removeAttribute('src');v.removeAttribute('poster');v.load()});storyVideosActive=false;}
+ if(cinemaMasterActive){cinemaMaster.pause();cinemaMaster.removeAttribute('src');cinemaMaster.removeAttribute('poster');cinemaMaster.preload='none';cinemaMaster.load();cinemaMasterActive=false;cinemaMasterKey='';}
  storyVideoLayer.hidden=true;
 }
 function renderStoryVideo(p,staticMotion){
  storyVideoLayer.hidden=false;
- if(!storyVideosActive||staticMotion!==storyVideoStatic){
-  storyVideosActive=true;storyVideoStatic=staticMotion;
-  storyVideos.forEach((v,i)=>{const source='assets/media/'+storyVideoIds[i];v.pause();v.removeAttribute('src');v.poster=source+'.webp';v.muted=true;if(!staticMotion){v.onloadedmetadata=null;if(i===1){v.onloadedmetadata=()=>{if(storyVideosActive&&!storyVideoStatic){v.currentTime=Math.max(0,Math.min(3,v.duration-.15));v.play().catch(()=>{});}};v.preload='auto';v.src=source+'.mp4?v=3';v.load();}else{v.src=source+'.mp4?v=3';v.play().catch(()=>{});}}else{v.onloadedmetadata=null;v.load()}});
+ const variant=cinemaVariant(),key=variant+':'+staticMotion,source='assets/media/cinema-master-'+variant;
+ if(!cinemaMasterActive||cinemaMasterKey!==key){
+  cinemaMaster.pause();cinemaMaster.removeAttribute('src');cinemaMaster.poster=source+'.webp?v=1';
+  cinemaMaster.muted=true;cinemaMaster.playsInline=true;cinemaMaster.loop=true;
+  cinemaMaster.preload=staticMotion?'none':'auto';
+  cinemaMasterActive=true;cinemaMasterKey=key;storyVideoLayer.dataset.variant=variant;
+  if(!staticMotion){cinemaMaster.src=source+'.mp4?v=1';cinemaMaster.load();cinemaMaster.play().catch(()=>{});}
+  else cinemaMaster.load();
  }
- if(staticMotion)stopCinemaLight();else startCinemaLight();
- storyVideos.forEach((v,i)=>{const delay=[.02,0,.15,.11][i],reveal=staticMotion?1:ease(clamp((p-delay)/.24));v.parentElement.style.opacity=String(reveal);v.parentElement.style.setProperty('--film-enter-x',((1-reveal)*[-22,0,-12,16][i])+'px');v.parentElement.style.setProperty('--film-enter-y',((1-reveal)*[12,18,24,12][i])+'px');v.style.transform='none';});
- storyVideoLayer.style.setProperty('--cinema-depth',String(staticMotion?0:ease(clamp(p))));
 }
 function loadProfessional(panel){for(const img of panel.querySelectorAll('img[data-pro-src]'))if(!img.hasAttribute('src'))img.src=img.dataset.proSrc}
 function renderProfessional(p,staticMotion){
@@ -435,7 +360,7 @@ function renderProfessional(p,staticMotion){
  const index=Math.min(professionalPanels.length-1,Math.floor(pos)),fraction=clamp(pos-index);
  const finale=videoOn?0:staticMotion?Number(u>=.87):ease(clamp((u-.86)/.10));
  const opening=videoOn?0:staticMotion?Number(u<.105):1-ease(clamp((u-.075)/.045));
- if(!staticMotion&&u>.78&&!endingOn)loadCinemaLighting();
+
  professionalLayer.dataset.phase=endingOn?'ending':videoOn?'video':u<.105?'title':u>=.87?'finale':'montage';
  professionalLayer.dataset.panel=String(index);
  professionalTitle.style.opacity=String(opening);professionalTitle.style.visibility=opening>.001?'visible':'hidden';
@@ -579,7 +504,7 @@ function fitFriendsType(){
  const lines=[q('.friends-heading span'),q('.friends-heading em')];
  lines.forEach((line,i)=>{
   line.style.fontSize='100px';
-  const base=line.offsetWidth;if(!base)return;
+  const base=Math.max(line.offsetWidth,line.scrollWidth);if(!base)return;
   const contentWidth=mobile?w-parseFloat(getComputedStyle(friendsLayer).paddingLeft)-parseFloat(getComputedStyle(friendsLayer).paddingRight):w;
   const target=contentWidth*(mobile?(i?.98:.95):(i?.955:.86));
   const size=Math.min(target*100/base,h*(mobile?.14:(i?.28:.235)));
