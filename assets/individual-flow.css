@@ -96,7 +96,7 @@
 .friends-heading em{margin-top:.015em;transform:translateX(calc(-4vw * (1 - var(--friends-second,0))));color:#bc4945}
 .friends-copy{z-index:5;top:54%;left:4%;width:34%;font-size:clamp(14px,1.15vw,20px);padding-left:1.2%;line-height:1.35}
 .friends-strip{position:absolute;inset:0;display:block;z-index:5;overflow:visible;pointer-events:none}
-.friends-strip img{position:absolute;display:block;height:auto;width:auto;max-width:30%;max-height:34%;object-fit:contain;object-position:center;filter:drop-shadow(0 6px 12px #0006);border:1px solid #e6c6ab55}
+.friends-strip img{position:absolute;display:block;height:auto;width:auto;max-width:30%;max-height:34%;object-fit:contain;object-position:center;filter:drop-shadow(0 6px 12px #0006);border:0}
 .friends-strip img:nth-child(1){left:5%;bottom:3%;height:30%;rotate:-4deg}
 .friends-strip img:nth-child(2){left:23%;bottom:3%;height:29%;rotate:3deg}
 .friends-strip img:nth-child(3){right:3.5%;bottom:5%;height:32%;rotate:4deg}
@@ -131,7 +131,7 @@
 .friends-shade{opacity:.55;background:linear-gradient(90deg,#142120 0%,#142120e0 22%,#14212022 47%,transparent 60%)}
 .friends-copy{top:55%;width:35%;font-size:clamp(14px,1.12vw,20px)}
 .friends-strip{inset:0;width:100%;height:100%;max-height:none;display:block;overflow:visible;z-index:5}
-.friends-strip img{height:auto;max-height:none;width:auto;max-width:none;transform-origin:center bottom;object-fit:contain;filter:drop-shadow(0 6px 12px #0007);border:1px solid #e6c6ab55}
+.friends-strip img{height:auto;max-height:none;width:auto;max-width:none;transform-origin:center bottom;object-fit:contain;filter:drop-shadow(0 6px 12px #0007);border:0}
 .friends-strip img:nth-child(1){left:4%;right:auto;top:auto;bottom:3.5%;height:29%;max-width:16%;rotate:-4deg}
 .friends-strip img:nth-child(2){left:18%;right:auto;top:auto;bottom:3%;height:29%;max-width:24%;rotate:3deg}
 .friends-strip img:nth-child(3){left:43%;right:auto;top:auto;bottom:3%;height:27%;max-width:18%;rotate:-3deg}
