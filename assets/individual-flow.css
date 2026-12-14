@@ -258,3 +258,15 @@
 @media(prefers-reduced-motion:reduce){.meet-title .meet-neon{animation:none}.meet-photo,.meet-title em{translate:none}}
 /* Adaptive reaction sizes are set by the field geometry, not viewport caps. */
 .story-reaction{max-width:none;filter:none}
+
+/* Continuous outline: only the independent inner fill catches and loses light. */
+.meet-title .meet-neon{position:relative;display:inline-block;animation:none;color:transparent;-webkit-text-stroke:clamp(1px,.12cqw,2.4px) #f5f1e8;filter:drop-shadow(0 0 5px #f2a36050);text-shadow:none}
+.meet-title .meet-neon::after{content:attr(data-neon);position:absolute;inset:0;white-space:nowrap;pointer-events:none;color:#f5f1e8;-webkit-text-stroke:0;text-shadow:0 0 9px #fff5,0 0 22px #f2a36065;opacity:0;animation:meet-neon-core 8.6s steps(1,end) infinite}
+@keyframes meet-neon-core{
+ 0%,13%,34%,74%{opacity:0}
+ 8%,29%,67%{opacity:.26}
+ 18%,47%{opacity:.62}
+ 24%,39%,56%,82%,100%{opacity:1}
+}
+@media(min-width:761px){.meet-photo{left:calc(36% + min(4.5cqw,76px) + .65cqw)}}
+@media(prefers-reduced-motion:reduce){.meet-title .meet-neon::after{animation:none;opacity:1}}

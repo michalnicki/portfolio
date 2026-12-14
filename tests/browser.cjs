@@ -26,6 +26,9 @@ for(const [width,height] of [[320,568],[390,844],[1536,760],[1920,1080]]){
  const jump=async(i,part)=>{await p.evaluate(([i,part])=>go(i,part,'auto'),[i,part]);await p.waitForTimeout(100);return p.evaluate(()=>Number(flowCanvas.dataset.railTravel))};
  const a=await jump(13,.88),b=await jump(14,.22),c=await jump(14,.85);
  assert.ok(a<=b+1&&b<c,'filmstrip continues instead of restarting');
+ const continuity=await p.evaluate(()=>{const a=0,b=4,c=8,f=200,m=1200,d=.001,at=t=>stripTravelAt(t,a,b,c,f,m);return {left:(at(b)-at(b-d))/d,right:(at(b+d)-at(b))/d,monotone:Array.from({length:80},(_,i)=>at(i/10+.1)>=at(i/10)).every(Boolean)}});
+ assert.ok(continuity.monotone&&continuity.left>0&&Math.abs(continuity.left-continuity.right)<1,'filmstrip velocity is continuous at chapter boundary '+JSON.stringify(continuity));
+ assert.ok(await p.evaluate(()=>{const el=q('.meet-neon'),outline=getComputedStyle(el),fill=getComputedStyle(el,'::after');return outline.color==='rgba(0, 0, 0, 0)'&&parseFloat(outline.webkitTextStrokeWidth)>0&&fill.animationName==='meet-neon-core'}),'neon outline stays separate from animated fill');
  assert.ok(await p.evaluate(()=>{const a=meetHero.getBoundingClientRect(),b=meetMask.getBoundingClientRect(),body=q('.meet-copy').getBoundingClientRect(),box=q('.story-inner').getBoundingClientRect();return flowCanvas.dataset.chapter==='meet'&&a.width>0&&Math.abs(a.x-b.x)<1&&Math.abs(a.y-b.y)<1&&getComputedStyle(meetMask).clipPath!=='none'&&body.bottom<=box.bottom+1}));
  await p.screenshot({path:'qa/'+width+'-car-meets.png'});
  const d=await jump(13,.88);assert.ok(Math.abs(d-a)<2,'reverse scroll restores the same strip position');
@@ -54,6 +57,7 @@ for(const [width,height] of [[320,568],[390,844],[1536,760],[1920,1080]]){
  let holes=0;for(let y=0;y<=h;y+=Math.max(1,h/40))for(let x=0;x<=w;x+=Math.max(1,w/60)){if(!opaque.some(r=>Math.hypot(x-r.x,y-r.y)<=r.diameter*r.size*23/48))holes++}
  return {holes,count:opaque.length}});
  assert.equal(coverage.holes,0,'reaction wall covers the viewport '+JSON.stringify(coverage));
+ assert.ok(coverage.count<=Math.ceil(width/44)*Math.ceil(height/44)&&coverage.count>12,'adaptive reaction count');
  await p.screenshot({path:'qa/'+width+'-reaction-wall.png'});
  const b=await jump(.65);assert.ok(b.rail&&b.photo>0&&b.number===0,'photo appears alone after the rail disappears');
  const c=await jump(.98);assert.ok(c.rail&&c.photo>.95&&c.number>.95,'final payoff has no filmstrip');
