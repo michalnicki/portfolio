@@ -72,12 +72,15 @@ for(const [width,height] of [[320,568],[390,844],[1536,760],[1920,1080]]){
  await p.screenshot({path:'qa/'+width+'-commissions.png'});
  await p.evaluate(()=>go(19,.24,'auto'));await p.waitForTimeout(100);
  await p.locator('#travel-0-0').evaluate(e=>e.decode());
- assert.ok(await p.evaluate(()=>{const img=q('#travel-0-0'),r=img.getBoundingClientRect(),box=q('.story-inner').getBoundingClientRect();return travelLayer.dataset.beat==='0'&&img.dataset.photoId==='story-portrait-8115'&&img.naturalWidth>0&&getComputedStyle(img).objectFit==='contain'&&getComputedStyle(q('.travel-detail')).display==='none'&&r.height>box.height*.38&&Math.abs((r.left+r.right-box.left-box.right)/2)<2}),'opening portrait is centered and the sole large photograph');
- assert.ok(await p.evaluate(()=>{const a=q('.travel-line-one').getBoundingClientRect(),b=q('.travel-line-two').getBoundingClientRect(),r=q('.story-inner').getBoundingClientRect();return a.bottom<b.top&&a.top>=r.top&&b.bottom<=r.bottom&&getComputedStyle(travelTitle).mixBlendMode==='difference'}),'two independent title lines frame the portrait');
+ assert.ok(await p.evaluate(()=>{const img=q('#travel-0-0'),r=img.getBoundingClientRect(),box=q('.story-inner').getBoundingClientRect();return travelLayer.dataset.beat==='0'&&img.dataset.photoId==='story-portrait-8115'&&img.naturalWidth>0&&getComputedStyle(img).objectFit==='cover'&&getComputedStyle(q('#travel-panel-0 .travel-detail')).display==='none'&&Math.abs(r.height-box.height)<2&&Math.abs(r.width-box.width)<2}),'opening portrait fills the entire photographic canvas');
+ assert.ok(await p.evaluate(()=>{const a=q('.travel-line-one').getBoundingClientRect(),b=q('.travel-line-two').getBoundingClientRect(),r=q('.story-inner').getBoundingClientRect();return a.bottom<b.top&&a.top>=r.top&&b.bottom<=r.bottom&&getComputedStyle(travelTitle).mixBlendMode==='normal'&&getComputedStyle(travelTitle).color==='rgb(255, 255, 255)'}),'two independent title lines frame the portrait');
  await p.screenshot({path:'qa/'+width+'-travel-portrait.png'});
+ await p.evaluate(()=>go(19,1/3,'auto'));await p.waitForTimeout(100);
+ assert.ok(await p.evaluate(()=>{const a=Number(travelPanels[0].style.opacity),b=Number(travelPanels[1].style.opacity),r=travelPanels[0].getBoundingClientRect(),s=travelPanels[1].getBoundingClientRect();return a>.35&&a<.65&&b>.35&&b<.65&&Math.abs(r.width-s.width)<1&&Math.abs(r.height-s.height)<1}),'both independent compositions overlap smoothly at first transition');
+ await p.screenshot({path:'qa/'+width+'-travel-transition.png'});
  await p.evaluate(()=>go(19,.85,'auto'));await p.waitForTimeout(100);
  assert.ok(await p.evaluate(()=>flowCanvas.dataset.chapter==='travel'&&travelLayer.dataset.beat==='2'&&storyRail.hidden&&getComputedStyle(flowCanvas).backgroundColor==='rgb(235, 236, 225)'),'bright travel composition');
- assert.ok(await p.evaluate(()=>{const a=q('.travel-text').getBoundingClientRect(),b=q('.travel-main').getBoundingClientRect(),r=q('.story-inner').getBoundingClientRect();return (a.right<=b.left+1||b.right<=a.left+1||a.bottom<=b.top+1)&&b.bottom<=r.bottom+1}));
+ assert.ok(await p.evaluate(()=>{const a=q('#travel-panel-2 .travel-text').getBoundingClientRect(),b=q('#travel-panel-2 .travel-main').getBoundingClientRect(),r=q('.story-inner').getBoundingClientRect();return (a.right<=b.left+1||b.right<=a.left+1||a.bottom<=b.top+1)&&b.bottom<=r.bottom+1}));
  await p.screenshot({path:'qa/'+width+'-travel.png'});
  await p.evaluate(()=>go(14,.8,'auto'));await p.waitForTimeout(100);assert.ok(await p.evaluate(()=>!storyRail.hidden&&breakthroughLayer.hidden),'reverse scroll restores the original rail');
  await p.close();

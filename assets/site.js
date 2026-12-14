@@ -228,23 +228,30 @@ const travelBeats=[
  {title:'PATRZĘ<br><em>WARSTWAMI.</em>',copy:'Liście, szyby, ogrodzenia. To, co pozornie przeszkadza, potrafi nadać obrazowi głębi i skierować wzrok odbiorcy.',ids:['story-29','story-39']},
  {title:'NIE TYLKO TO,<br><em>CO WIDAĆ.</em>',copy:'Światło, kolor i pierwszy plan zmieniają odbiór sceny. Ten sposób patrzenia przenoszę również do realizacji komercyjnych.',ids:['story-32','story-35']}
 ];
-const travelFrames=travelBeats.map((beat,i)=>beat.ids.map((id,k)=>{const img=q('#travel-'+i+'-'+k);storyImage(img,id);return img.parentElement}));
-let currentTravel=-1;
+const travelPanels=travelBeats.map((beat,i)=>{
+ const panel=q('#travel-panel-'+i);
+ panel.querySelector('h2').innerHTML=beat.title;
+ panel.querySelector('.travel-copy').textContent=beat.copy;
+ beat.ids.forEach((id,k)=>storyImage(q('#travel-'+i+'-'+k),id));
+ return panel;
+});
+function travelWeights(p){
+ const u=clamp(p)*3;
+ const first=ease(clamp((u-.83)/.34)),second=ease(clamp((u-1.83)/.34));
+ return [1-first,first*(1-second),second];
+}
 function renderTravel(p,staticMotion){
- const u=clamp(p)*3,idx=Math.min(2,Math.floor(u)),local=u-idx;
- if(currentTravel!==idx){currentTravel=idx;travelTitle.innerHTML=travelBeats[idx].title;travelCopy.textContent=travelBeats[idx].copy}
+ const idx=Math.min(2,Math.floor(clamp(p)*3)),weights=staticMotion?[0,1,2].map(i=>Number(i===idx)):travelWeights(p);
  travelLayer.dataset.beat=String(idx);
- const reveal=staticMotion?1:ease(clamp(local/.28));
- travelLayer.style.setProperty('--travel-text',String(staticMotion?1:.72+.28*reveal));
- travelLayer.style.setProperty('--travel-opening',String(staticMotion?1:ease(clamp(local/.30))));
- travelFrames.forEach((frames,i)=>frames.forEach((frame,k)=>{
-  const active=i===idx,previous=i===idx-1,transition=staticMotion?1:ease(clamp(local/.32));
-  frame.style.visibility=(active||previous&&transition<1)&&!(i===0&&k===1)?'visible':'hidden';
-  frame.style.opacity=String(active?1:previous?1-transition:0);
-  frame.style.zIndex=String(active?2:1);
-  frame.style.clipPath=active&&idx>0&&!staticMotion?'inset(0 '+(100*(1-transition))+'% 0 0)':'none';
-  frame.style.transform='translateX('+((active?1-transition:previous?-transition:0)*(k?12:24))+'px)';
- }));
+ travelPanels.forEach((panel,i)=>{
+  const alpha=weights[i];
+  panel.style.opacity=String(alpha);
+  panel.style.visibility=alpha>0?'visible':'hidden';
+  panel.inert=idx!==i;
+  panel.setAttribute('aria-hidden',String(idx!==i));
+  panel.style.setProperty('--travel-text','1');
+  panel.style.setProperty('--travel-opening','1');
+ });
 }
 function renderCommission(p,staticMotion){
  const reveal=staticMotion?1:ease(clamp(p/.23));
