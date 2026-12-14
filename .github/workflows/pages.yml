@@ -55,9 +55,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          test "$(gh api repos/michalnicki/portfolio/actions/runs/49380656429 --jq .head_sha)" = "5f4d06eb3db7db49c4aeb14ec2f190c44f6e257b"
-          gh run watch 49380656429 --repo michalnicki/portfolio --exit-status --interval 5
-          test "$(gh api repos/michalnicki/portfolio/actions/runs/49380656429 --jq .conclusion)" = "success"
+          test "$(gh api repos/michalnicki/portfolio/actions/runs/49382515287 --jq .head_sha)" = "33b032cdd65565217e3cdea3b442eb738b5728af"
+          gh run watch 49382515287 --repo michalnicki/portfolio --exit-status --interval 5
+          test "$(gh api repos/michalnicki/portfolio/actions/runs/49382515287 --jq .conclusion)" = "success"
       - uses: actions/configure-pages@v5
         with:
           enablement: true
@@ -81,10 +81,11 @@ jobs:
           test -s /tmp/portfolio-site/v3/assets/site.css
           test -s /tmp/portfolio-site/v3/assets/site.js
           # Publish V4 alongside the immutable V2 and V3 reference builds.
-          git fetch --no-tags --depth=1 origin 5f4d06eb3db7db49c4aeb14ec2f190c44f6e257b
+          git fetch --no-tags --depth=1 origin 33b032cdd65565217e3cdea3b442eb738b5728af
           mkdir -p /tmp/portfolio-site/v4
           git archive FETCH_HEAD index.html assets | tar -x -C /tmp/portfolio-site/v4
           test -s /tmp/portfolio-site/v4/index.html
+          test -s /tmp/portfolio-site/v4/assets/media/story-ending-portrait.webp
           test -s /tmp/portfolio-site/v4/assets/site.css
           test -s /tmp/portfolio-site/v4/assets/site.js
 
@@ -94,7 +95,7 @@ jobs:
           name: v4-static-preview
           path: /tmp/portfolio-site/v4
           github-token: ${{ github.token }}
-          run-id: 49380656429
+          run-id: 49382515287
       - name: Require all tested V4 media
         run: |
           test -s /tmp/portfolio-site/v4/index.html
@@ -205,13 +206,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 5f4d06eb3db7db49c4aeb14ec2f190c44f6e257b
+          ref: 33b032cdd65565217e3cdea3b442eb738b5728af
       - uses: actions/download-artifact@v4
         with:
           name: v4-static-preview
           path: .
           github-token: ${{ github.token }}
-          run-id: 49380656429
+          run-id: 49382515287
       - name: Verify published V4 code matches tested source
         run: |
           python3 - <<'PY'
@@ -224,6 +225,7 @@ jobs:
           files += [f'assets/media/travel-new-{i:02d}.webp' for i in range(1,9)]
           files += [f'assets/media/friends-new-{i:02d}.webp' for i in range(1,14)]
           files += [f'assets/media/story-video-{i:02d}.{ext}' for i in range(1,5) for ext in ('mp4','webp')]
+          files += ['assets/media/story-ending-portrait.webp']
           for attempt in range(6):
               failed = []
               for name in files:
