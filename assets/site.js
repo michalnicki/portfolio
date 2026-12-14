@@ -260,7 +260,7 @@ function loadStoryImages(images){for(const img of images){if(!img.hasAttribute('
 storyImage(originPhoto,'story-first-frame');storyImage(friendsHero,friendsDirection.hero);
 // Background duplicates are activated with their original image, not at page load.
 friendsForeground.hidden=friendsDirection.hero!=='story-01';
-function storySlot(parent,id){const node=document.createElement('img'),item=byId(id);node.decoding='async';node.width=item.width;node.height=item.height;storyImage(node,id);parent.append(node);return node}
+function storySlot(parent,id){const node=document.createElement('img'),item=byId(id);node.decoding='async';node.width=item.width;node.height=item.height;node.style.setProperty('--rail-ratio',String(item.width/item.height));storyImage(node,id);parent.append(node);return node}
 // A single filmstrip container, with chapter-specific image lists. No duplicated frames.
 const railPhotos=friendsDirection.rail.map(id=>storySlot(friendsRail,id));
 const meetLayer=q('#meet-composition'),meetHero=q('#meet-hero'),meetMask=q('#meet-mask');
@@ -588,9 +588,12 @@ function renderIndividual(t,alpha){
  flowCanvas.style.setProperty('--friends-in',String(reveal));flowCanvas.style.setProperty('--friends-second',String(second));flowCanvas.style.setProperty('--friends-photos',String(photos));
  flowCanvas.style.setProperty('--friends-accent',friendsDirection.accent);
  if(!storyRail.hidden){const railStyle=getComputedStyle(storyRail),railPadding=parseFloat(railStyle.paddingTop)+parseFloat(railStyle.paddingBottom);
- const firstHeight=railPhotos.at(-1).offsetTop+railPhotos.at(-1).offsetHeight;
+ const railWidth=friendsRail.clientWidth,gap=parseFloat(getComputedStyle(friendsRail).rowGap)||0;
+ const stableHeight=images=>images.reduce((sum,img)=>sum+railWidth/Number(img.style.getPropertyValue('--rail-ratio')),0)+gap*Math.max(0,images.length-1);
+ const firstHeight=innerWidth<=760?stableHeight(railPhotos):railPhotos.at(-1).offsetTop+railPhotos.at(-1).offsetHeight;
+ const totalHeight=innerWidth<=760?stableHeight([...railPhotos,...meetRailPhotos]):friendsRail.scrollHeight;
  const firstTravel=Math.max(0,firstHeight-storyRail.clientHeight+railPadding);
- const maxTravel=Math.max(firstTravel,friendsRail.scrollHeight-storyRail.clientHeight+railPadding);
+ const maxTravel=Math.max(firstTravel,totalHeight-storyRail.clientHeight+railPadding);
  const travel=staticMotion?(t>=starts[14]?firstTravel+(maxTravel-firstTravel)*p2:0):stripTravelAt(t,starts[13]+timing[13]*.10,starts[14],starts[20]+timing[20]*.06,firstTravel,maxTravel);
  friendsRail.style.transform='translate3d(0,'+(-travel)+'px,0)';
  flowCanvas.style.setProperty('--meet-title',String(staticMotion?1:ease(clamp((t-meetStart)/(timing[14]*.35)))));

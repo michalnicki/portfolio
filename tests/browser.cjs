@@ -47,7 +47,7 @@ for(const [width,height] of [[320,568],[390,844],[1536,760],[1920,1080]]){
  assert.ok(await p.evaluate(()=>{const el=q('.meet-neon'),outline=getComputedStyle(el),fill=getComputedStyle(el,'::after');return outline.color==='rgba(0, 0, 0, 0)'&&parseFloat(outline.webkitTextStrokeWidth)>0&&fill.animationName==='meet-neon-core'}),'neon outline stays separate from animated fill');
  assert.ok(await p.evaluate(()=>{const a=meetHero.getBoundingClientRect(),b=meetMask.getBoundingClientRect(),body=q('.meet-copy').getBoundingClientRect(),box=q('.story-inner').getBoundingClientRect();return flowCanvas.dataset.chapter==='meet'&&a.width>0&&Math.abs(a.x-b.x)<1&&Math.abs(a.y-b.y)<1&&getComputedStyle(meetMask).clipPath!=='none'&&body.bottom<=box.bottom+1}));
  await p.screenshot({path:'qa/'+width+'-car-meets.png'});
- const d=await jump(13,.88);assert.ok(Math.abs(d-a)<2,'reverse scroll restores the same strip position');
+ const d=await jump(13,.88);assert.ok(Math.abs(d-a)<2,'reverse scroll restores the same strip position '+JSON.stringify({width,a,b,c,d}));
  await p.close();
 }
 // Nested color mixing must accept its own RGB output, not generate NaN channels.
