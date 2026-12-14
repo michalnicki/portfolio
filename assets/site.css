@@ -397,3 +397,10 @@ dialog{border:0;padding:clamp(18px,4vw,48px);width:min(1200px,calc(100% - 24px))
  .case-visual #case-image .edit-layers{grid-template-columns:1fr;font-size:clamp(7px,5cqh,10px)}
  .case-visual #case-image .edit-timeline{padding-inline:6px}
 }
+
+/* Keep the two lines, metadata and four layer labels inside the measured row. */
+.case-visual #case-image .edit-message{align-self:stretch;justify-content:center;gap:clamp(2px,2cqh,10px)}
+.case-visual #case-image .edit-message>strong{font-size:clamp(12px,min(4.2vw,16cqh),68px);line-height:.96}
+.case-visual #case-image .edit-message>small{font-size:clamp(7px,4cqh,12px);line-height:1.15}
+.case-visual #case-image .edit-layers{font-size:clamp(7px,4cqh,13px);gap:clamp(1px,1cqh,5px);line-height:1.1}
+@media(max-width:760px){.case-visual #case-image .edit-message>strong{font-size:clamp(12px,min(5vw,16cqh),28px)}}

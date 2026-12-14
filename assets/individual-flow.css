@@ -216,3 +216,8 @@
  .meet-title{top:9%;font-size:min(7.7vw,10cqh,46px)}
  .meet-copy{font-size:13px;line-height:1.23;bottom:2%}
 }
+
+/* The orange-lit trunk intersects the second line, not merely its bounding box. */
+@media(min-width:761px){.meet-photo{left:36%;width:min(62%,72cqh)}.meet-title{top:19%}.meet-title em{transform:translateY(3cqh)}}
+@media(max-width:760px){.meet-title{top:0;height:100%}.meet-title span{position:absolute;top:10%;left:0}.meet-title em{position:absolute;top:35%;left:0;font-size:1.42em}.meet-photo{left:10%;top:17%}}
+@media(max-width:760px) and (max-height:680px){.meet-title span{top:9%}.meet-title em{top:32%}.meet-photo{top:16%}}
