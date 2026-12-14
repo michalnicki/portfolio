@@ -580,7 +580,8 @@ function fitFriendsType(){
  lines.forEach((line,i)=>{
   line.style.fontSize='100px';
   const base=line.offsetWidth;if(!base)return;
-  const target=w*(mobile?(i?.95:.90):(i?.955:.86));
+  const contentWidth=mobile?w-parseFloat(getComputedStyle(friendsLayer).paddingLeft)-parseFloat(getComputedStyle(friendsLayer).paddingRight):w;
+  const target=contentWidth*(mobile?(i?.98:.95):(i?.955:.86));
   const size=Math.min(target*100/base,h*(mobile?.14:(i?.28:.235)));
   line.style.fontSize=size.toFixed(2)+'px';
  });
