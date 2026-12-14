@@ -154,6 +154,7 @@ for(const [width,height] of [[320,568],[390,844],[1536,760],[1920,1080]]){
  assert.equal(await p.locator('.professional-frame').count(),photoCount);
  await p.evaluate(()=>go(17,.97*professionalDuration/timing[17],'auto'));await p.waitForTimeout(100);
  assert.ok(await p.evaluate(()=>professionalLayer.dataset.phase==='finale'&&Number(professionalFinale.style.opacity)>.99&&professionalFinale.querySelector('img').getAttribute('src').endsWith('foto-koncert-06-11-29.webp')),'restored portrait transitions to film');
+ assert.ok(await p.evaluate(()=>{const h=professionalFinale.querySelector('h2').getBoundingClientRect(),im=professionalFinale.querySelector('img'),r=im.getBoundingClientRect(),landscape=innerWidth>innerHeight;return getComputedStyle(im).transform==='none'&&getComputedStyle(im).objectFit==='contain'&&(landscape?h.right<=r.left+1:h.bottom<=r.top+1)}),'original concert portrait faces the text from the right on landscape screens');
  await p.screenshot({path:'qa/'+width+'-professional-finale.png'});
  await p.evaluate(()=>go(17,(professionalDuration+storyVideoDuration*.7)/timing[17],'auto'));
  await p.waitForFunction(()=>professionalLayer.dataset.phase==='video');
@@ -165,6 +166,7 @@ for(const [width,height] of [[320,568],[390,844],[1536,760],[1920,1080]]){
   const roles=storyVideos.map(v=>v.parentElement.dataset.role),areas=storyVideos.map(v=>{const r=v.getBoundingClientRect(),a=['aerial','automotive'].includes(v.parentElement.dataset.role)?16/9:9/16;const w=Math.min(r.width,r.height*a);return w*w/a});
   return roles.join(',')==='aerial,hero,automotive,water'&&areas[1]>Math.max(areas[0],areas[2],areas[3])*1.10;
  }),'beauty hero dominates the actual visible film area at every viewport');
+ assert.ok(await p.evaluate(()=>{const title=q('.film-editorial-title').getBoundingClientRect(),water=storyVideos[3].getBoundingClientRect(),hero=storyVideos[1].getBoundingClientRect(),aerial=storyVideos[0].getBoundingClientRect(),auto=storyVideos[2].getBoundingClientRect();return title.bottom<=water.top+1&&(innerWidth<=innerHeight||aerial.right<=hero.left+1&&auto.right<=hero.left+1&&hero.right<=water.left+1&&aerial.width>auto.width)&&Number(getComputedStyle(q('.film-editorial-title')).opacity)>.95}),'editorial title and distinct nonoverlapping film hierarchy');
  if(!await p.evaluate(()=>reduced.matches)){await p.waitForFunction(()=>storyVideos.every(v=>v.readyState>=2&&v.videoWidth>0),undefined,{timeout:20000});assert.ok(await p.evaluate(()=>storyVideos[0].videoWidth===1920&&storyVideos[0].videoHeight===1080),'final aerial is full landscape 16:9');}
  await p.screenshot({path:'qa/'+width+'-story-video-one-screen.png'});
  assert.ok(await p.evaluate(()=>storyVideos.every(v=>{const r=v.getBoundingClientRect();const expected=['hero','water'].includes(v.parentElement.dataset.role)?9/16:16/9;return Math.abs(r.width/r.height-expected)<.025})), 'film frame boxes match source aspect ratios without wasted space');

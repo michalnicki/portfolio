@@ -487,34 +487,44 @@
 .story-video-frame video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 @media(max-width:760px){.flight-composition .flight-cloud:nth-child(n){height:70%}.professional-finale{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;gap:12px;padding:18px}.professional-finale h2{font-size:min(11vw,10cqh,78px);text-align:center}}
 
-/* Native-ratio film prints: the portrait hero anchors the visual center.
-   Exact media geometry, not stretched grid cells, determines the spacing. */
+/* A gaze-led transition: the original, unmirrored portrait faces the words. */
+.professional-finale{grid-template-columns:minmax(0,1.08fr) minmax(0,1fr)}
+.professional-finale h2{grid-column:1;grid-row:1;justify-self:center;text-align:left}
+.professional-finale img{grid-column:2;grid-row:1;transform:none}
+@media(max-aspect-ratio:1/1){.professional-finale{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);gap:clamp(10px,2.4cqh,24px);padding:clamp(16px,5cqw,30px)}.professional-finale h2{grid-column:1;grid-row:1;align-self:end;text-align:center;font-size:min(11cqw,10cqh,78px)}.professional-finale img{grid-column:1;grid-row:2;align-self:center}}
+
+/* Editorial contact sheet. One central portrait, off-axis landscape cuts
+   and a compact right-hand visual counterpoint. All actual film pixels stay intact. */
 .professional-video:not([hidden]){
- --film-unit:min(25cqw,42cqh);
- --film-gap:clamp(7px,1.7vmin,24px);
- display:grid;grid-template-columns:var(--film-unit) calc(1.45 * var(--film-unit)) calc(.62 * var(--film-unit));
- grid-template-rows:repeat(2,minmax(0,1fr));grid-template-areas:"hero aerial water" "hero automotive water";
+ --film-unit:min(27cqw,46cqh);
+ --film-gap:clamp(8px,2.2vmin,30px);
+ display:grid;grid-template-columns:calc(1.28 * var(--film-unit)) var(--film-unit) calc(.75 * var(--film-unit));
+ grid-template-rows:repeat(2,calc((var(--film-unit) * 16 / 9 - var(--film-gap)) / 2));
+ grid-template-areas:"aerial hero title" "automotive hero title";
  gap:var(--film-gap);padding:0;box-sizing:border-box;align-items:center;justify-items:center;place-content:center;
  height:auto;
- background:radial-gradient(ellipse at 29% 42%,#35242c 0%,transparent 53%),radial-gradient(ellipse at 82% 25%,#182c2c 0%,transparent 55%),#101417;
- /* A fixed-height inner composition centered within the whole viewport. */
- grid-template-rows:repeat(2,calc((var(--film-unit) * 16 / 9 - var(--film-gap)) / 2));
+ background:radial-gradient(ellipse at 53% 37%,#392a2e 0%,transparent 62%),radial-gradient(ellipse at 12% 72%,#243531 0%,transparent 50%),#14191a;
 }
-.professional-video .story-video-frame{background:transparent;overflow:hidden;position:relative;margin:0;min-width:0;min-height:0;width:100%;height:auto;align-self:center;justify-self:center;aspect-ratio:9/16}
-.professional-video .story-video-frame[data-role="hero"]{grid-area:hero}
-.professional-video .story-video-frame[data-role="aerial"]{grid-area:aerial;aspect-ratio:16/9;align-self:end}
-.professional-video .story-video-frame[data-role="automotive"]{grid-area:automotive;aspect-ratio:16/9;align-self:start}
-.professional-video .story-video-frame[data-role="water"]{grid-area:water}
+.professional-video .story-video-frame{background:transparent;overflow:visible;position:relative;margin:0;min-width:0;min-height:0;width:100%;height:auto;align-self:center;justify-self:center;aspect-ratio:9/16;will-change:opacity,transform}
+.professional-video .story-video-frame[data-role="hero"]{grid-area:hero;z-index:3;box-shadow:0 20px 65px #0007}
+.professional-video .story-video-frame[data-role="aerial"]{grid-area:aerial;aspect-ratio:16/9;align-self:start;justify-self:end;width:100%}
+.professional-video .story-video-frame[data-role="automotive"]{grid-area:automotive;aspect-ratio:16/9;align-self:end;justify-self:start;width:87%}
+.professional-video .story-video-frame[data-role="water"]{grid-area:title;align-self:end;width:92%;justify-self:end}
 .professional-video .story-video-frame video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center}
+.film-editorial-title{grid-area:title;align-self:start;justify-self:start;position:relative;z-index:2;max-width:100%;font-size:calc(var(--film-unit)*.175);font-weight:800;line-height:.89;letter-spacing:-.07em;color:#e8e9df;pointer-events:none}
+.film-editorial-title em{font-style:normal;color:#a7c3ae}
 @media(max-aspect-ratio:1/1){
  .professional-video:not([hidden]){
-  --film-unit:min(50cqw,39cqh);
-  grid-template-columns:var(--film-unit) calc(.77 * var(--film-unit));
-  grid-template-rows:calc(var(--film-unit) * 16 / 9) auto;
-  grid-template-areas:"hero water" "aerial automotive";
+  --film-unit:min(46cqw,35cqh);--film-gap:clamp(6px,2vmin,16px);
+  grid-template-columns:var(--film-unit) calc(.78 * var(--film-unit));
+  grid-template-rows:auto calc(var(--film-unit) * 16 / 9) auto;
+  grid-template-areas:"title title" "hero water" "aerial automotive";
   gap:var(--film-gap);
  }
- .professional-video .story-video-frame[data-role="aerial"],.professional-video .story-video-frame[data-role="automotive"]{align-self:start}
+ .film-editorial-title{grid-area:title;font-size:calc(var(--film-unit)*.23);line-height:1;justify-self:start}
+ .film-editorial-title br{display:none}.film-editorial-title em{margin-left:.22em}
+ .professional-video .story-video-frame[data-role="water"]{grid-area:water;align-self:end;width:100%}
+ .professional-video .story-video-frame[data-role="aerial"],.professional-video .story-video-frame[data-role="automotive"]{width:100%;align-self:start}
 }
 /* Closing page: the invitation leads; the artist portrait supports it.
    The full-bleed photographic ambience uses the same original, without

@@ -295,16 +295,17 @@ const storyVideos=storyVideoIds.map((id,i)=>{
 });
 let storyVideosActive=false,storyVideoStatic=false;
 function stopStoryVideo(){
- if(storyVideosActive){storyVideos.forEach(v=>{v.pause();v.removeAttribute('src');v.removeAttribute('poster');v.load()});storyVideosActive=false;}
+ if(storyVideosActive){storyVideos.forEach(v=>{v.onloadedmetadata=null;v.pause();v.removeAttribute('src');v.removeAttribute('poster');v.load()});storyVideosActive=false;}
  storyVideoLayer.hidden=true;
 }
 function renderStoryVideo(p,staticMotion){
  storyVideoLayer.hidden=false;
  if(!storyVideosActive||staticMotion!==storyVideoStatic){
   storyVideosActive=true;storyVideoStatic=staticMotion;
-  storyVideos.forEach((v,i)=>{const source='assets/media/'+storyVideoIds[i];v.pause();v.removeAttribute('src');v.poster=source+'.webp';v.muted=true;if(!staticMotion){v.src=source+'.mp4';v.play().catch(()=>{});}else v.load()});
+  storyVideos.forEach((v,i)=>{const source='assets/media/'+storyVideoIds[i];v.pause();v.removeAttribute('src');v.poster=source+'.webp';v.muted=true;if(!staticMotion){v.onloadedmetadata=null;if(i===1){v.onloadedmetadata=()=>{if(storyVideosActive&&!storyVideoStatic){v.currentTime=Math.max(0,Math.min(3,v.duration-.15));v.play().catch(()=>{});}};v.src=source+'.mp4';}else{v.src=source+'.mp4';v.play().catch(()=>{});}}else{v.onloadedmetadata=null;v.load()}});
  }
- storyVideos.forEach((v,i)=>{const delay=[.09,0,.15,.06][i],reveal=staticMotion?1:ease(clamp((p-delay)/.25));v.parentElement.style.opacity=String(.35+.65*reveal);v.style.transform='translateY('+((1-reveal)*(i===1?10:18))+'px)';});
+ storyVideos.forEach((v,i)=>{const delay=[.075,0,.15,.11][i],reveal=staticMotion?1:ease(clamp((p-delay)/.24));v.parentElement.style.opacity=String(reveal);v.parentElement.style.transform='translate3d('+((1-reveal)*[-22,0,-12,16][i])+'px,'+((1-reveal)*[12,18,24,12][i])+'px,0)';v.style.transform='none';});
+ const title=q('.film-editorial-title');title.style.opacity=String(staticMotion?1:ease(clamp((p-.12)/.24)));
 }
 function loadProfessional(panel){for(const img of panel.querySelectorAll('img[data-pro-src]'))if(!img.hasAttribute('src'))img.src=img.dataset.proSrc}
 function renderProfessional(p,staticMotion){
