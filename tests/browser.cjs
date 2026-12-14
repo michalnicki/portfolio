@@ -90,6 +90,17 @@ for(const [width,height] of [[320,568],[390,844],[1536,760],[1920,1080]]){
   const scale=Math.min(r.width/hero.naturalWidth,r.height/hero.naturalHeight),paintedHeight=hero.naturalHeight*scale;
   return (innerWidth<=760?figure.width>=Math.max(...others.map(b=>b.width))-.5:figure.width>=Math.max(...others.map(b=>b.width))*1.55)&&getComputedStyle(hero).objectFit==='contain'&&r.left>=gallery.left-1&&r.right<=gallery.right+1&&r.top>=gallery.top-1&&caption.bottom<=gallery.bottom+1&&caption.top-(r.top+(r.height+paintedHeight)/2)<=12;
  }),'first commission has a dominant uncropped hero and adjacent caption');
+ if(width>760){
+  const grid=await p.evaluate(()=>{
+   const frames=commissionPhotos.map(img=>{
+    const r=img.getBoundingClientRect(),s=Math.min(r.width/img.naturalWidth,r.height/img.naturalHeight),w=img.naturalWidth*s,h=img.naturalHeight*s;
+    return {top:r.top+(r.height-h)/2,bottom:r.top+(r.height+h)/2,left:r.left+(r.width-w)/2,right:r.left+(r.width+w)/2};
+   });
+   const [hero,a,b,c,d]=frames;
+   return {top:Math.max(Math.abs(hero.top-a.top),Math.abs(hero.top-b.top)),bottom:Math.max(Math.abs(hero.bottom-c.bottom),Math.abs(hero.bottom-d.bottom)),rowGap:Math.max(c.top-a.bottom,d.top-b.bottom),separate:frames.every((r,i)=>frames.every((s,j)=>i===j||r.right<=s.left+1||s.right<=r.left+1||r.bottom<=s.top+1||s.bottom<=r.top+1))};
+  });
+  assert.ok(grid.top<=2&&grid.bottom<=2&&grid.rowGap<=14&&grid.separate,'desktop commission photos align without cropping or large empty gaps '+JSON.stringify(grid));
+ }
  await p.screenshot({path:'qa/'+width+'-commissions.png'});
  await p.evaluate(()=>go(19,.24,'auto'));await p.waitForTimeout(100);
  await p.locator('#travel-0-0').evaluate(e=>e.decode());
