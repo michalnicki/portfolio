@@ -18,7 +18,21 @@ for(const [width,height] of [[1920,1080],[1536,760],[1280,650],[1024,600]]){
  await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
  const bounds=await p.evaluate(()=>{const a=q('#case-image .edit-message').getBoundingClientRect(),l=q('#case-image .edit-layers').getBoundingClientRect(),t=q('#case-image .edit-timeline').getBoundingClientRect(),c=q('#case-image .edit-caption').getBoundingClientRect(),box=q('#case-image').getBoundingClientRect();return {copy:a.bottom,layers:l.bottom,timeline:t.top,timelineEnd:t.bottom,caption:c.top,captionEnd:c.bottom,boxEnd:box.bottom}});
  assert.ok(bounds.copy<=bounds.timeline+1&&bounds.layers<=bounds.timeline+1&&bounds.timelineEnd<=bounds.caption+1&&bounds.captionEnd<=bounds.boxEnd+1,'edit content does not overlap '+JSON.stringify(bounds));
+ assert.ok(await p.evaluate(()=>{const box=q('#case-image').getBoundingClientRect(),timeline=q('#case-image .edit-timeline').getBoundingClientRect();return timeline.width>=box.width*.97&&Math.abs(timeline.left-box.left)<2}),'timeline spans full panel');
  await p.screenshot({path:'qa/'+width+'-edit-fit.png'});await p.close();
+}
+// Cold entry does not fetch story images; navigation is restored when exiting.
+{
+ const p=await browser.newPage({viewport:{width:1440,height:900},reducedMotion:'reduce'});
+ await p.goto('http://127.0.0.1:8080',{waitUntil:'domcontentloaded'});
+ assert.equal(await p.locator('#individual-flow img[src]').count(),0,'no story photos requested on initial business screen');
+ await p.evaluate(()=>go(12,.5,'auto'));
+ await p.waitForFunction(()=>q('#stage').dataset.storyImmersive==='true');
+ assert.ok(await p.evaluate(()=>q('.header').inert&&q('#chapter-nav').inert&&getComputedStyle(q('.header')).visibility==='hidden'&&getComputedStyle(q('#chapter-nav')).visibility==='hidden'&&q('.story-inner').clientHeight===stage.clientHeight&&originPhoto.hasAttribute('src')&&!q('#travel-0-0').hasAttribute('src')));
+ await p.locator('#story-return').click();
+ await p.waitForFunction(()=>q('#stage').dataset.scene==='11'&&q('#stage').dataset.storyImmersive==='false');
+ assert.ok(await p.evaluate(()=>!q('.header').inert&&!q('#chapter-nav').inert&&q('#story-return').hidden));
+ await p.close();
 }
 // The same physical strip moves forward through friends and car meets.
 for(const [width,height] of [[320,568],[390,844],[1536,760],[1920,1080]]){
