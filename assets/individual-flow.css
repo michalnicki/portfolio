@@ -496,6 +496,9 @@
 /* Offline master: the whole cinematic scene is a single decoded video. */
 .professional-video:not([hidden]){display:block;position:absolute;inset:0;padding:0;overflow:hidden;background:#100d12}
 .professional-video #cinema-master{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;object-fit:contain;object-position:center;background:#100d12;transform:none;filter:none}
+/* The wide master contains pre-rendered optical overscan. Crop only the extra
+   side ambience, never stretch the approved central composition. */
+.professional-video[data-variant="wide"] #cinema-master{object-fit:cover}
 /* Closing page: the invitation leads; the artist portrait supports it.
    The full-bleed photographic ambience uses the same original, without
    cropping or altering the sharp foreground portrait. */

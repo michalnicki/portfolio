@@ -133,10 +133,15 @@ class Stage:
                 ([(.61,.56),(.90,.55),(.90,.84),(.61,.845)],9/16,.028,False)]
             ambient=[(.52,.20,.62,.34),(.15,.43,.65,.56),(.77,.49,.43,.35),(.86,.70,.38,.40)]
             floor=[(.48,.37,.45,.16),(.25,.815,.33,.23),(.76,.55,.30,.15),(.76,.845,.26,.20)]
+        # Landscape overscan extends the original optical field horizontally.
+        # The approved 1920x1080 centre is unchanged: no stretched panels.
+        scale_x=W/(H*16/9) if not mobile else 1.0
+        if not mobile:
+            quads=[([((x-.5)/scale_x+.5,y) for x,y in quad],ratio,radius,drone) for quad,ratio,radius,drone in quads]
         self.planes=[Plane(W,H,*q) for q in quads]
         # Smooth continuous light fields: no rectangular floor or alpha seams.
-        lw,lh=360,round(360*H/W)
-        x,y=np.meshgrid(np.linspace(0,1,lw,dtype=np.float32),np.linspace(0,1,lh,dtype=np.float32))
+        lw,lh=round(360*scale_x),round(360*H/W*scale_x)
+        x,y=np.meshgrid(np.linspace(.5-scale_x/2,.5+scale_x/2,lw,dtype=np.float32),np.linspace(0,1,lh,dtype=np.float32))
         self.x,self.y=x,y
         def g(cx,cy,rx,ry):return np.exp(-2.2*(((x-cx)/rx)**2+((y-cy)/ry)**2))
         self.ambient=np.stack([g(*p) for p in ambient],axis=0)
@@ -201,5 +206,6 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         clips=[Clip(args.media/f"story-video-{i+1:02d}.mp4",pathlib.Path(tmp)/f"{i}.raw",*s) for i,s in enumerate(SOURCES)]
         render(clips,args.media,"desktop",1920,1080,args.preview)
+        render(clips,args.media,"wide",2560,1080,args.preview)
         render(clips,args.media,"mobile",720,1280,args.preview)
 if __name__=="__main__":main()

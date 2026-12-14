@@ -344,7 +344,7 @@ const professionalPanels=professionalPhotoIds.map((id,index)=>{
 // One offline-composited master film. No per-video clocks, canvases, or live effects.
 const cinemaMaster=q('#cinema-master');
 let cinemaMasterKey='',cinemaMasterActive=false;
-function cinemaVariant(){return innerWidth<=innerHeight?'mobile':'desktop'}
+function cinemaVariant(){const w=storyVideoLayer.clientWidth||innerWidth,h=storyVideoLayer.clientHeight||innerHeight;return w<=h?'mobile':w/h>16/9+.001?'wide':'desktop'}
 function stopStoryVideo(){
  if(cinemaMasterActive){cinemaMaster.pause();cinemaMaster.removeAttribute('src');cinemaMaster.removeAttribute('poster');cinemaMaster.preload='none';cinemaMaster.load();cinemaMasterActive=false;cinemaMasterKey='';}
  storyVideoLayer.hidden=true;

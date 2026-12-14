@@ -168,14 +168,14 @@ for(const [width,height] of [[320,568],[390,844],[1536,760],[1920,1080]]){
  await p.waitForFunction(()=>professionalLayer.dataset.phase==='video');
  assert.ok(await p.evaluate(async()=>{
   const v=cinemaMaster,box=storyVideoLayer.getBoundingClientRect(),r=v.getBoundingClientRect(),im=new Image();im.src=v.poster;await im.decode();
-  const mobile=innerWidth<=innerHeight;
-  return storyVideoLayer.querySelectorAll('video').length===1&&storyVideoLayer.querySelectorAll('canvas').length===0&&getComputedStyle(v).objectFit==='contain'&&r.left>=box.left-1&&r.right<=box.right+1&&r.top>=box.top-1&&r.bottom<=box.bottom+1&&im.naturalWidth===(mobile?720:1920)&&im.naturalHeight===(mobile?1280:1080)&&storyVideoLayer.dataset.variant===(mobile?'mobile':'desktop')&&(!reduced.matches?v.getAttribute('src').includes('cinema-master-'):!v.hasAttribute('src'));
+  const variant=cinemaVariant(),mobile=variant==='mobile',wide=variant==='wide';
+  return storyVideoLayer.querySelectorAll('video').length===1&&storyVideoLayer.querySelectorAll('canvas').length===0&&getComputedStyle(v).objectFit===(wide?'cover':'contain')&&r.left>=box.left-1&&r.right<=box.right+1&&r.top>=box.top-1&&r.bottom<=box.bottom+1&&im.naturalWidth===(mobile?720:wide?2560:1920)&&im.naturalHeight===(mobile?1280:1080)&&storyVideoLayer.dataset.variant===variant&&(!reduced.matches?v.getAttribute('src').includes('cinema-master-'):!v.hasAttribute('src'));
  }),'one offline master, no live rendering, correct orientation and complete frame');
  if(!await p.evaluate(()=>reduced.matches)){
   await p.waitForFunction(()=>cinemaMaster.readyState>=2&&cinemaMaster.currentTime>.1,undefined,{timeout:30000});
   const first=await p.evaluate(()=>({time:cinemaMaster.currentTime,quality:cinemaMaster.getVideoPlaybackQuality()}));
   await p.waitForFunction(t=>cinemaMaster.currentTime>t+.2,first.time);
-  assert.ok(await p.evaluate(()=>{const v=cinemaMaster,mobile=innerWidth<=innerHeight;return !v.paused&&v.videoWidth===(mobile?720:1920)&&v.videoHeight===(mobile?1280:1080)&&Math.abs(v.duration-6)<.1}),'single synchronized master is playing at the expected resolution');
+  assert.ok(await p.evaluate(()=>{const v=cinemaMaster,variant=cinemaVariant(),mobile=variant==='mobile';return !v.paused&&v.videoWidth===(mobile?720:variant==='wide'?2560:1920)&&v.videoHeight===(mobile?1280:1080)&&Math.abs(v.duration-6)<.1}),'single synchronized master is playing at the expected resolution');
   const diag=await p.evaluate(()=>{const q=cinemaMaster.getVideoPlaybackQuality();return {frames:q.totalVideoFrames,dropped:q.droppedVideoFrames,time:cinemaMaster.currentTime}});
   console.log('Cinema master playback',width,JSON.stringify(diag));
  }
