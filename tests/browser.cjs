@@ -49,6 +49,12 @@ for(const [width,height] of [[320,568],[390,844],[1536,760],[1920,1080]]){
  await p.evaluate(()=>document.fonts.ready);
  const jump=async(part)=>{await p.evaluate(part=>go(20,part,'auto'),part);await p.waitForTimeout(100);return p.evaluate(()=>({phase:flowCanvas.dataset.breakPhase,rail:storyRail.hidden,photo:Number(getComputedStyle(q('.breakthrough-photo')).opacity),number:Number(getComputedStyle(q('.breakthrough-result')).opacity),particles:qa('.story-reaction').filter(e=>Number(getComputedStyle(e).opacity)>.3).length}))};
  const a=await jump(.29);assert.ok(a.particles>12&&a.photo===0&&a.number===0,'reactions precede the reveal');
+ await jump(.39);
+ const coverage=await p.evaluate(()=>{const w=reactionField.clientWidth,h=reactionField.clientHeight,opaque=reactionParticles.filter(r=>Number(r.node.style.opacity)>.99);
+ let holes=0;for(let y=0;y<=h;y+=Math.max(1,h/40))for(let x=0;x<=w;x+=Math.max(1,w/60)){if(!opaque.some(r=>Math.hypot(x-r.x,y-r.y)<=r.diameter*r.size*23/48))holes++}
+ return {holes,count:opaque.length}});
+ assert.equal(coverage.holes,0,'reaction wall covers the viewport '+JSON.stringify(coverage));
+ await p.screenshot({path:'qa/'+width+'-reaction-wall.png'});
  const b=await jump(.65);assert.ok(b.rail&&b.photo>0&&b.number===0,'photo appears alone after the rail disappears');
  const c=await jump(.98);assert.ok(c.rail&&c.photo>.95&&c.number>.95,'final payoff has no filmstrip');
  await p.locator('#breakthrough-photo').evaluate(e=>e.decode());

@@ -225,17 +225,29 @@ const reactionShapes=[
  '<circle cx="24" cy="24" r="23" fill="#1877f2"/><path fill="#fff" d="M12 22h6v15h-6zM20 22l6-9c2-3 5-1 5 2l-1 7h7c2 0 3 2 2 4l-3 9c-.5 2-2 2-4 2H20z"/>',
  '<circle cx="24" cy="24" r="23" fill="#ed4059"/><path fill="#fff" d="M24 37 12 25C3 15 16 7 24 17c8-10 21-2 12 8z"/>',
  '<circle cx="24" cy="24" r="23" fill="#ffca55"/><ellipse cx="17" cy="18" rx="3" ry="5" fill="#573221"/><ellipse cx="31" cy="18" rx="3" ry="5" fill="#573221"/><ellipse cx="24" cy="32" rx="7" ry="9" fill="#573221"/>'];
-const reactionParticles=Array.from({length:76},(_,i)=>{
- const rnd=k=>{const x=Math.sin((i+1)*127.1+k*311.7)*43758.5453;return x-Math.floor(x)};
- const node=document.createElement('span');node.className='story-reaction';node.innerHTML='<svg viewBox="0 0 48 48" aria-hidden="true">'+reactionShapes[i%3]+'</svg>';reactionField.append(node);
- const col=i%10,row=Math.floor(i/10);
- return {node,x:Math.min(96,3+col*10+rnd(1)*6),y:Math.min(95,4+row*12+rnd(2)*9),dx:(rnd(3)-.5)*55,dy:18+rnd(4)*42,delay:i<12?i*.009:.11+rnd(5)*.24,size:.65+rnd(6)*1.1,rot:(rnd(7)-.5)*65}
-});
+let reactionParticles=[],reactionLayoutKey='';
+function layoutReactions(){
+ const w=reactionField.clientWidth,h=reactionField.clientHeight;if(!w||!h)return;
+ const key=w+'x'+h;if(key===reactionLayoutKey)return;reactionLayoutKey=key;
+ const target=Math.max(36,Math.min(96,w/(w<761?8:20)));
+ const cols=Math.ceil(w/target),rows=Math.ceil(h/target),cw=w/cols,ch=h/rows;
+ // Overlapping circles cover the complete field at peak, including corners.
+ const diameter=1.38*Math.hypot(cw,ch);
+ reactionField.replaceChildren();
+ reactionParticles=Array.from({length:cols*rows},(_,i)=>{
+  const rnd=k=>{const x=Math.sin((i+1)*127.1+k*311.7)*43758.5453;return x-Math.floor(x)};
+  const node=document.createElement('span');node.className='story-reaction';node.innerHTML='<svg viewBox="0 0 48 48" aria-hidden="true">'+reactionShapes[Math.floor(rnd(8)*3)]+'</svg>';reactionField.append(node);
+  const x=(i%cols+.5+(rnd(1)-.5)*.16)*cw,y=(Math.floor(i/cols)+.5+(rnd(2)-.5)*.16)*ch;
+  node.style.left=x+'px';node.style.top=y+'px';node.style.width=diameter+'px';
+  return {node,x,y,diameter,dx:(rnd(3)-.5)*w*.55,dy:(rnd(4)-.25)*h*.65,delay:i<5?i*.009:.04+rnd(5)*.185,size:1+rnd(6)*.32,rot:(rnd(7)-.5)*65}
+ });
+}
 function renderBreakthrough(p,staticMotion){
  const photo=staticMotion?1:ease(clamp((p-.52)/.19)),number=staticMotion?1:ease(clamp((p-.72)/.18)),caption=staticMotion?1:ease(clamp((p-.88)/.10));
  breakthroughLayer.style.setProperty('--break-photo',String(photo));breakthroughLayer.style.setProperty('--break-number',String(number));breakthroughLayer.style.setProperty('--break-caption',String(caption));
- reactionParticles.forEach(r=>{const appear=ease(clamp((p-r.delay)/.13)),leave=ease(clamp((p-.39-r.delay*.3)/.23)),a=staticMotion?0:appear*(1-leave);
- r.node.style.opacity=String(a);r.node.style.left=r.x+'%';r.node.style.top=r.y+'%';r.node.style.transform='translate3d(calc(-50% + '+(r.dx*(1-appear))+'vw),calc(-50% + '+(r.dy*(1-appear)-leave*18)+'vh),0) rotate('+(r.rot*(1-appear)+leave*18)+'deg) scale('+((.3+.7*appear)*r.size)+')'});
+ if(!staticMotion)layoutReactions();
+ reactionParticles.forEach(r=>{const appear=ease(clamp((p-r.delay)/.105)),leave=ease(clamp((p-.43-r.delay*.18)/.19)),a=staticMotion?0:appear*(1-leave);
+ r.node.style.opacity=String(a);r.node.style.transform='translate3d(calc(-50% + '+(r.dx*(1-appear))+'px),calc(-50% + '+(r.dy*(1-appear)-leave*innerHeight*.22)+'px),0) rotate('+(r.rot*(1-appear)+leave*18)+'deg) scale('+((.3+.7*appear)*r.size)+')'});
  flowCanvas.dataset.breakPhase=staticMotion?'payoff':p<.39?'reactions':p<.52?'clear':p<.72?'photo':'payoff';
 }
 const stripPhotos=friendsDirection.strip.map(id=>storySlot(friendsStrip,id));
@@ -269,7 +281,7 @@ function renderIndividual(t,alpha){
  const meetBlend=staticMotion?(t>=starts[14]?1:0):ease(clamp((t-meetStart)/(meetEnd-meetStart)));
  const p3=clamp((t-starts[20])/timing[20]),breakStart=starts[20]-timing[14]*.045;
  const burst=staticMotion?(t>=starts[20]?1:0):clamp((t-breakStart)/(starts[20]+timing[20]-breakStart));
- const blackout=staticMotion?(t>=starts[20]?1:0):ease(clamp((burst-.12)/.28));
+ const blackout=staticMotion?(t>=starts[20]?1:0):ease(clamp((burst-.32)/.10));
  const chrome=color(color(color('#000000','#142120',blend),'#211710',meetBlend),'#090807',blackout);flowCanvas.style.setProperty('--story-chrome',chrome);stage.style.setProperty('--stage-bg',chrome);
  flowCanvas.dataset.titleKey=origin?'origin':t>=starts[20]?'breakthrough':t>=starts[14]?'meet':'friends';flowCanvas.dataset.chapter=flowCanvas.dataset.titleKey;flowCanvas.dataset.blend=blend.toFixed(4);
  originLayer.hidden=blend>=1;friendsLayer.hidden=blend<=0||meetBlend>=1;meetLayer.hidden=meetBlend<=0||blackout>=1;breakthroughLayer.hidden=staticMotion?t<starts[20]:t<breakStart;breakthroughLayer.inert=t<starts[20];if(!friendsLayer.hidden)fitFriendsType();
@@ -302,6 +314,8 @@ function renderIndividual(t,alpha){
  friendsRail.style.transform='translate3d(0,'+(-travel)+'px,0)';
  flowCanvas.style.setProperty('--meet-title',String(staticMotion?1:ease(clamp((t-meetStart)/(timing[14]*.35)))));
  flowCanvas.style.setProperty('--meet-copy',String(staticMotion?1:ease(clamp((p2-.16)/.25))));
+ flowCanvas.style.setProperty('--meet-drift',String(staticMotion?0:ease(p2)));
+ flowCanvas.style.setProperty('--meet-line',String(staticMotion?1:ease(clamp((p2+.04)/.32))));
  flowCanvas.dataset.railTravel=travel.toFixed(2);}
  stripPhotos.forEach((img,i)=>{const a=staticMotion?1:ease(clamp((p1-.055-i*.055)/.20));img.style.opacity=String(a);img.style.transform='translate3d('+((i%2===0?-1:1)*(1-a)*28)+'px,'+((1-a)*36)+'px,0) scale('+(.86+.14*a)+')'});
 }
