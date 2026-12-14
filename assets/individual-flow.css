@@ -415,3 +415,8 @@
 .pause-duration{font:500 clamp(13px,1.4vw,20px) var(--mono);letter-spacing:.16em;margin:1.6em 0;opacity:var(--pause-copy,0)}
 .pause-copy{max-width:48ch;margin:0 auto;font-size:clamp(15px,1.6vw,23px);line-height:1.4;opacity:var(--pause-copy,0)}
 @media(max-width:760px){.flight-track{width:340%;gap:3%;left:2%}.flight-cloud{flex-basis:19%;height:47%;}.flight-cloud:nth-child(even){height:43%;margin-bottom:13%}.flight-cloud:nth-child(odd){margin-top:12%}.flight-plane{width:76px}.pause-composition h2{font-size:min(12vw,12cqh,72px)}.pause-copy{font-size:16px}}
+
+/* The cloud strip grows with the actual photo count. All eight prints pass
+   through the visible field; adding photos never squeezes the existing ones. */
+.flight-composition .flight-track{left:0;width:max-content;gap:var(--flight-gap,0px)}
+.flight-composition .flight-cloud{flex:0 0 var(--flight-card-width,260px);width:var(--flight-card-width,260px);min-width:0}

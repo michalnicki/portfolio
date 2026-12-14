@@ -52,7 +52,7 @@ rail.dataset.count=String(arr.length);cards.forEach((card,j)=>{const item=arr[j]
 
 const allReels=[{"id":"klaudia","title":"Klaudia – kampania","url":"https://drive.google.com/file/d/1sYiZGXLYEERjlqSYvX9USo1C_r-Ua60Y/view?usp=drivesdk"},{"id":"mysliborz","title":"Myślibórz","url":"https://drive.google.com/file/d/1qZGYxlhKF8Tf8SqcQDm0cpzBTNpsy75r/view?usp=drivesdk"},{"id":"mlodziezowa","title":"Młodzieżowa","url":"https://drive.google.com/file/d/1ObaOIOVQqrEV0eSubToUU2_imQ1z6tx9/view"},{"id":"radosna","title":"Radosna","url":"https://drive.google.com/file/d/1SZ3SuZaMTRt3tmPBwl2TlNb-XQxPj7-m/view"},{"id":"kaucja","title":"Najczęstsze pytania · kaucja","url":"https://drive.google.com/file/d/1Oadlul_QDdJaKzDn-tNL-XNn6HjH2OLJ/view"},{"id":"komarowa","title":"Komarowa · Charzykowy","url":"https://drive.google.com/file/d/1NKuPaUBGEhe2HDV7NpkJ_waVYCH2DePp/view"},{"id":"owink","title":"Owink","url":"https://drive.google.com/file/d/1gkD1pNfamXG2E3rMSW9kQV2DCNoaruUX/view"},{"id":"sonda","title":"Sonda uliczna","url":"https://drive.google.com/file/d/1R8qvdBdMtflLWrco2DcmuSFW8KkE9lGO/view"},{"id":"chojnice-info","title":"Chojnice · rolka informacyjna","url":"https://drive.google.com/file/d/1LTjJFoWgWxR5CoUhnDkH358tF_rg2Q_E/view"},{"id":"paulina-sprzedaz","title":"Paulina · rolka sprzedażowa","url":"https://drive.google.com/file/d/1ROgYcui8ieDp-M6VNH_MycC-DO-RvgHi/view"}].map(p=>({...p,category:'vertical',also:'social',type:'drive',aspect:'vertical',poster:'assets/media/'+p.id+'-poster.webp',preview:'assets/media/'+p.id+'-preview.mp4',...(p.id==='mysliborz'?{poster:'assets/media/mysliborz-poster-62.webp',preview:'assets/media/mysliborz-preview-62.mp4',previewSourceStart:62}:{}),subtitle:'WIDEO / 9:16',description:'Pełna realizacja z dźwiękiem. Odtwarzacz ładuje się dopiero po otwarciu.'}));
 const reels=['klaudia','mysliborz','radosna','komarowa','owink'].map(id=>allReels.find(p=>p.id===id));
-const flightPhotoIds=['story-28','story-31','story-33','story-24'];
+const flightPhotoIds=['story-28','story-29','story-31','story-39','story-33','story-32','story-35','story-24'];
 const flightDuration=.8+flightPhotoIds.length*.82,pauseDuration=2.2;
 const storyOrder=[0,18,1,2,3,4,5,6,7,8,9,10,11,12,13,14,20,15,19,16],timing=[1,3.2,4.0,6.1,2.1,4.0,2.8,3.8,4.5,4.0,3.2,1.5,2.8,4.2,4.1,3.2,flightDuration+pauseDuration,3.0,1.7,3.4,3.8],starts=[];let total=0;for(const i of storyOrder){starts[i]=total;total+=timing[i]}
 const chapters=[0,1,2,3,4,4,4,4,5,6,7,8,9,9,9,9,9,9,0,9,9],labels=['INTRO','WIDEO 16:9','SHORT FORM','DESIGN','FOTOGRAFIA','FOTOGRAFIA','FOTOGRAFIA','FOTOGRAFIA','KOMUNIKACJA','CASE STUDY','TECHNOLOGIA','KONTAKT','POCZĄTEK','PIERWSZE KADRY','ZLOTY SAMOCHODOWE','PIERWSZE ZLECENIA','PRZERWA','OD ZDJĘĆ DO FILMU','WYNIKI','WŁASNA PERSPEKTYWA','PRZEŁOMOWY KADR'];
@@ -231,7 +231,11 @@ const travelBeats=[
  {title:'NIE TYLKO TO,<br><em>CO WIDAĆ.</em>',copy:'Światło, kolor i pierwszy plan zmieniają odbiór sceny. Ten sposób patrzenia przenoszę również do realizacji komercyjnych.',ids:['story-32','story-35']}
 ];
 const flightLayer=q('#flight-composition'),pauseLayer=q('#pause-composition'),flightPlane=q('#flight-plane'),flightTrack=q('#flight-track');
-const flightFrames=flightPhotoIds.map((id,i)=>{const img=q('#flight-photo-'+i);storyImage(img,id);return img.parentElement});
+const flightFrames=flightPhotoIds.map((id,i)=>{
+ const frame=document.createElement('figure');frame.className='flight-cloud';frame.style.setProperty('--cloud-i',String(i));
+ const img=document.createElement('img');img.id='flight-photo-'+i;storyImage(img,id);frame.append(img);
+ const counter=document.createElement('span');counter.setAttribute('aria-hidden','true');counter.textContent=String(i+1).padStart(2,'0');frame.append(counter);flightTrack.append(frame);return frame;
+});
 const travelPanels=travelBeats.map((beat,i)=>{
  const panel=q('#travel-panel-'+i);
  panel.querySelector('h2').innerHTML=beat.title;
@@ -239,17 +243,26 @@ const travelPanels=travelBeats.map((beat,i)=>{
  beat.ids.forEach((id,k)=>storyImage(q('#travel-'+i+'-'+k),id));
  return panel;
 });
+function flightGeometry(w){
+ const mobile=w<=760,card=w*(mobile?.64:.39),gap=w*(mobile?.11:.12),offset=w*.06;
+ const first=offset+card/2,stride=card+gap,last=first+(flightFrames.length-1)*stride;
+ const distance=Math.max(0,last-w*.78);
+ return {card,gap,offset,first,stride,distance,centers:flightFrames.map((_,i)=>(first+i*stride+w*.12)/(distance+w*1.24))};
+}
 function renderFlight(p,staticMotion){
- const u=clamp(p),w=flightLayer.clientWidth,span=flightPhotoIds.length+.9;
+ const u=clamp(p),w=flightLayer.clientWidth;if(!w)return;
+ const g=flightGeometry(w);
  flightLayer.style.setProperty('--flight-progress',String(u));
- // Plane traverses left to right; the cloud banks follow the same scroll axis.
+ flightTrack.style.setProperty('--flight-card-width',g.card+'px');
+ flightTrack.style.setProperty('--flight-gap',g.gap+'px');
  const x=-.12+1.24*u;
- flightPlane.style.transform='translate3d('+((x*w))+'px,0,0) translate(-50%,-50%) rotate('+(-7+3*Math.sin(u*Math.PI))+'deg)';
- flightTrack.style.transform='translate3d('+(-u*Math.max(0,span-1)*w*.36)+'px,0,0)';
+ flightPlane.style.transform='translate3d('+(x*w)+'px,0,0) translate(-50%,-50%) rotate('+(-7+3*Math.sin(u*Math.PI))+'deg)';
+ flightTrack.style.transform='translate3d('+(g.offset-u*g.distance)+'px,0,0)';
  flightFrames.forEach((frame,i)=>{
-  const center=(i+.65)/span;
-  const reveal=staticMotion?1:ease(clamp((u-center+.12)/.12));
+  const center=g.centers[i],window=.9/Math.max(1,flightFrames.length);
+  const reveal=staticMotion?1:ease(clamp((u-center+window)/window));
   frame.style.setProperty('--cloud-reveal',String(reveal));
+  if(Math.abs(u-center)<Math.max(.24,2.1/flightFrames.length))loadStoryImages([frame.querySelector('img')]);
  });
 }
 function travelWeights(p){
@@ -344,7 +357,7 @@ function warmStory(t){
   if(t<starts[group.start]-.75||t>starts[group.end]+.35||warmedStoryGroups.has(group))continue;
   loadStoryImages(group.images);group.extra?.();warmedStoryGroups.add(group)
  }
- if(t>=starts[16]-.85&&t<=starts[16]+flightDuration+.2){loadStoryImages(flightFrames.map(f=>f.querySelector('img')))}
+ if(t>=starts[16]-.85&&t<starts[16]){loadStoryImages(flightFrames.slice(0,3).map(f=>f.querySelector('img')))}
  if(t>=starts[19]-.75){
   const p=clamp((t-starts[19])/timing[19]),u=p*3;
   travelPanels.forEach((panel,i)=>{if(u>=i-.65&&u<=i+1.3)loadStoryImages([...panel.querySelectorAll(i===0?'.travel-main img':'img')])})
