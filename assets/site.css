@@ -272,3 +272,39 @@ dialog{border:0;padding:clamp(18px,4vw,48px);width:min(1200px,calc(100% - 24px))
 @media(prefers-reduced-motion:reduce){.story-breakthrough>img,.personal-scene[data-layout="mask"] .personal-copy h2{scale:1}.breakthrough-bottom,.personal-scene[data-layout="kinetic"] .personal-copy h2 em,.personal-scene[data-layout="full-bleed"] .personal-copy h2{translate:none}.personal-scene[data-layout="kinetic"] .personal-copy h2{clip-path:none}.personal-scene[data-layout="kinetic"] .editorial-card{opacity:1;transform:none}}
 
 #dagrasso-post[hidden]{display:none!important}#media iframe.instagram-frame{width:min(100%,540px);height:min(68svh,700px);min-height:220px;max-height:none;aspect-ratio:auto;flex:none;border:0;background:#fff;margin-inline:auto;display:block}
+
+/* Published photography: visible entry on the photograph itself and a
+   dedicated CTA within the gastronomy composition, not a tiny toolbar pill. */
+.photo-toolbar .photo-publication{position:absolute;left:50%;bottom:0;transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:10px 20px;min-height:54px;border:1px solid #ffffff80;border-radius:10px;background:#f3eee5;color:#182a36;text-align:left;box-shadow:0 6px 24px #0005;font:inherit}
+.photo-publication small,.photo-publication strong{display:block;white-space:nowrap}
+.photo-publication small{font:9px/1.3 var(--mono);letter-spacing:.07em;margin-bottom:3px;color:#52616a}
+.photo-publication strong{font-size:clamp(14px,1.2vw,19px);line-height:1.15;letter-spacing:-.03em}
+.publication-icon{font-size:28px;line-height:1;color:#a33f33}
+.published-photo-link{position:absolute;inset:0;z-index:5;pointer-events:auto;background:none;border:0;padding:0;color:white;display:flex;align-items:flex-end;justify-content:center}
+.published-photo-link span{margin-bottom:20px;background:#f3eee5;color:#172a38;font-size:clamp(11px,1vw,15px);font-weight:800;border-radius:6px;padding:7px 12px;box-shadow:0 3px 14px #0006}
+.published-photo-link:focus-visible{outline:2px solid #fff;outline-offset:3px}
+#media .instagram-publication{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center;gap:clamp(16px,4vw,48px);width:min(100%,850px);padding:12px 0}
+#media .instagram-photo-preview{display:block;min-width:0}
+#media .instagram-photo-preview img{display:block;width:100%;height:auto;max-height:min(53svh,520px);object-fit:contain}
+.instagram-publication-copy small{font:10px/1.4 var(--mono);color:#526a76}
+.instagram-publication-copy h4{font-size:clamp(25px,3vw,44px);line-height:1.04;letter-spacing:-.06em;margin:12px 0 22px}
+.instagram-open,.instagram-load{display:flex;align-items:center;justify-content:center;min-height:44px;width:fit-content;max-width:100%;margin:8px 0;padding:11px 16px;border:1px solid #78919d;border-radius:100px;font-size:14px;font-weight:800;line-height:1.2;text-align:center}
+.instagram-open{background:#203448;color:white;border-color:#203448}
+.instagram-load{background:transparent;color:#203448}
+.instagram-embed-slot{grid-column:1/-1;width:100%}
+.instagram-embed-slot:empty{display:none}
+#media .instagram-embed-slot iframe.instagram-frame{width:min(100%,540px);aspect-ratio:auto;height:min(68svh,700px)}
+@media(max-width:760px){
+ .portrait-full[data-series="Gastronomia"] .photo-toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px}
+ .photo-toolbar .photo-publication{position:relative;grid-column:1/-1;left:auto;bottom:auto;transform:none;width:100%;min-height:39px;padding:5px 10px;gap:7px;box-shadow:none}
+ .photo-publication small{font-size:7px;margin-bottom:1px}
+ .photo-publication strong{font-size:13px}
+ .publication-icon{font-size:21px}
+ .portrait-full[data-series="Gastronomia"] .editorial-rail{bottom:165px}
+ .portrait-full[data-series="Gastronomia"] .full-photo-wrap{bottom:max(32%,165px)}
+ .published-photo-link span{margin-bottom:2px;padding:3px 4px;font-size:9px}
+ #media .instagram-publication{grid-template-columns:1fr;gap:10px;padding:0}
+ #media .instagram-photo-preview img{max-height:42svh}
+ .instagram-publication-copy h4{font-size:24px;margin:6px 0 10px}
+ .instagram-open,.instagram-load{font-size:12px;min-height:38px;padding:8px 12px}
+}

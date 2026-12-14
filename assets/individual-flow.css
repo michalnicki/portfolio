@@ -184,3 +184,6 @@
  .origin-word{top:51%;font-size:min(20vw,17cqh,110px)}
  .origin-caption{font-size:13px;padding:2% 5% 4%}
 }
+
+/* Optical detail enhancement, applied only to the historic boat image. Preserve the original pixels and framing. */
+#origin-photo{filter:url(#origin-detail-enhance);image-rendering:auto}
