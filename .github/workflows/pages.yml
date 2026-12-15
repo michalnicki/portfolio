@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -26,7 +26,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.cache/ms-playwright
-          key: ${{ runner.os }}-playwright-1.58.2-shell
+          key: ${{ runner.os }}-ubuntu24-playwright-1.58.2-shell
       - name: Install headless Chromium on cache miss
         if: steps.chromium-cache.outputs.cache-hit != 'true'
         run: npx playwright install chromium --only-shell
@@ -161,7 +161,7 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: build
     steps:
       - name: Deploy
@@ -169,7 +169,7 @@ jobs:
         uses: actions/deploy-pages@v4
   verify-public-primary:
     needs: deploy
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
         with:
