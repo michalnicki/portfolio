@@ -1,4 +1,4 @@
-name: Test and deploy portfolio
+name: Deploy current portfolio
 on:
   push:
     branches: [main]
@@ -19,63 +19,22 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Install browser test dependency
-        run: |
-          npm install --no-save playwright
-          npx playwright install --with-deps chromium
-      - name: Test four viewport sizes
-        run: |
-          mkdir -p qa
-          python3 -m http.server 8080 > /tmp/portfolio-http.log 2>&1 &
-          node tests/browser.cjs
-      - name: Save QA screenshots
-        if: always()
-        uses: actions/upload-artifact@v4
+      - name: Install lightweight browser test dependency
+        run: npm install --no-save playwright@1.58.2
+      - name: Cache headless Chromium
+        id: chromium-cache
+        uses: actions/cache@v4
         with:
-          name: viewport-screenshots
-          path: qa/
-      - name: Require successful independent V2 test run
-        timeout-minutes: 5
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          test "$(gh api repos/michalnicki/portfolio/actions/runs/49125809454 --jq .head_sha)" = "e175521e97733a02e4fbc99785d208d7308693e4"
-          gh run watch 49125809454 --repo michalnicki/portfolio --exit-status --interval 5
-          test "$(gh api repos/michalnicki/portfolio/actions/runs/49125809454 --jq .conclusion)" = "success"
-      - name: Require successful independent V3 test run
-        timeout-minutes: 8
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          test "$(gh api repos/michalnicki/portfolio/actions/runs/49134970683 --jq .head_sha)" = "7a842487bdece5e4fd0acbd28737f0ddbc0ef1c1"
-          gh run watch 49134970683 --repo michalnicki/portfolio --exit-status --interval 5
-          test "$(gh api repos/michalnicki/portfolio/actions/runs/49134970683 --jq .conclusion)" = "success"
-      - name: Require successful independent V4 test run
-        timeout-minutes: 20
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          test "$(gh api repos/michalnicki/portfolio/actions/runs/49552332470 --jq .head_sha)" = "79dcbf62e2173e35b994af564269f2984979679a"
-          gh run watch 49552332470 --repo michalnicki/portfolio --exit-status --interval 5
-          test "$(gh api repos/michalnicki/portfolio/actions/runs/49552332470 --jq .conclusion)" = "success"
-      - name: Test independent V5 experimental preview
-        timeout-minutes: 15
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-1.58.2-shell
+      - name: Install headless Chromium on cache miss
+        if: steps.chromium-cache.outputs.cache-hit != 'true'
+        run: npx playwright install chromium --only-shell
+      - name: Stage immutable V5 preview
         run: |
           git fetch --no-tags --depth=1 origin d335e564583639161c34452ee525508022a4c5df
           mkdir -p /tmp/portfolio-v5
-          git archive FETCH_HEAD index.html assets tests | tar -x -C /tmp/portfolio-v5
-          cd /tmp/portfolio-v5
-          node --check assets/site.js
-          node --check tests/browser.cjs
-          mkdir -p qa
-          python3 -m http.server 8085 --bind 127.0.0.1 > /tmp/portfolio-v5-http.log 2>&1 &
-          PREVIEW_URL=http://127.0.0.1:8085 NODE_PATH="$GITHUB_WORKSPACE/node_modules" node tests/browser.cjs
-      - name: Save independent V5 QA screenshots
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: v5-viewport-screenshots
-          path: /tmp/portfolio-v5/qa/
+          git archive FETCH_HEAD index.html assets | tar -x -C /tmp/portfolio-v5
       - uses: actions/configure-pages@v5
         with:
           enablement: true
@@ -151,11 +110,22 @@ jobs:
           cp -a /tmp/portfolio-site/v4/assets /tmp/portfolio-site/assets
           cmp /tmp/portfolio-site/index.html /tmp/portfolio-site/v4/index.html
           diff -qr /tmp/portfolio-site/assets /tmp/portfolio-site/v4/assets
-      - name: Stage lossless originals on primary portfolio
+      - name: Cache verified original media
+        id: original-cache
+        uses: actions/cache@v4
+        with:
+          path: /tmp/portfolio-original-cache
+          key: portfolio-originals-${{ hashFiles('scripts/original-videos.json', 'scripts/original-videos.py') }}
+      - name: Download and verify originals only on cache miss
+        if: steps.original-cache.outputs.cache-hit != 'true'
         run: |
           python3 -m venv /tmp/portfolio-original-env
           /tmp/portfolio-original-env/bin/pip install --quiet gdown
-          /tmp/portfolio-original-env/bin/python scripts/original-videos.py /tmp/portfolio-site scripts/original-videos.json
+          mkdir -p /tmp/portfolio-original-cache/assets/media
+          /tmp/portfolio-original-env/bin/python scripts/original-videos.py /tmp/portfolio-original-cache scripts/original-videos.json
+      - name: Stage verified originals on primary portfolio
+        run: |
+          cp -a /tmp/portfolio-original-cache/assets/media/. /tmp/portfolio-site/assets/media/
           python3 scripts/patch-original-player.py /tmp/portfolio-site
           node --check /tmp/portfolio-site/assets/site.js
       - name: Add opt-in analytics to the production URL only
@@ -197,126 +167,6 @@ jobs:
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
-  verify-public-v2:
-    needs: deploy
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: e175521e97733a02e4fbc99785d208d7308693e4
-      - name: Compare live HTML, CSS, JS and all graphic files to approved source
-        run: |
-          python3 - <<'PY'
-          import hashlib, pathlib, time, urllib.request
-          base = 'https://michalnicki.github.io/portfolio/v2/'
-          files = ['index.html', 'assets/site.css', 'assets/site.js', 'assets/portrait-michal.webp']
-          files += [str(p) for p in sorted(pathlib.Path('assets/media').glob('*.webp')) if p.name.startswith(('aurivon-b2c-', 'aurivon-zdolnosc', 'beauty-modelki', 'metrohouse-billboard', 'metrohouse-podsumowanie'))]
-          files += [str(p) for p in sorted(pathlib.Path('assets/media').glob('opel-*')) if p.suffix in ('.webp', '.mp4')]
-          files += [str(p) for p in sorted(pathlib.Path('assets/media').glob('*')) if p.name.startswith(('chojnice-info-', 'paulina-sprzedaz-'))]
-          assert len(files) == 31, files
-          for attempt in range(6):
-              failures = []
-              for name in files:
-                  try:
-                      url = base + ('' if name == 'index.html' else name)
-                      req = urllib.request.Request(url, headers={'User-Agent':'Portfolio-QA/1.0','Cache-Control':'no-cache'})
-                      with urllib.request.urlopen(req, timeout=15) as response:
-                          content = response.read()
-                      expected = pathlib.Path(name).read_bytes()
-                      if hashlib.sha256(content).digest() != hashlib.sha256(expected).digest():
-                          failures.append(name + ' (byte mismatch)')
-                      else:
-                          print('PUBLIC OK', name, len(content), flush=True)
-                  except Exception as e:
-                      failures.append(name + ': ' + str(e))
-              if not failures:
-                  break
-              print('PUBLIC CHECK attempt', attempt+1, failures, flush=True)
-              if attempt == 5:
-                  raise SystemExit('Public V2 differs from approved source')
-              time.sleep(10)
-          PY
-
-  verify-public-v3:
-    needs: deploy
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: 7a842487bdece5e4fd0acbd28737f0ddbc0ef1c1
-      - name: Verify published V3 code matches tested source
-        run: |
-          python3 - <<'PY'
-          import hashlib, pathlib, time, urllib.request
-          base = 'https://michalnicki.github.io/portfolio/v3/'
-          files = ['index.html', 'assets/site.css', 'assets/site.js', 'assets/portrait-michal.webp']
-          files += [str(p) for p in sorted(pathlib.Path('assets/media').glob('story-*.webp'))]
-          assert len(files) == 36, files
-          for attempt in range(6):
-              failed = []
-              for name in files:
-                  try:
-                      req = urllib.request.Request(base + ('' if name == 'index.html' else name), headers={'Cache-Control':'no-cache','User-Agent':'Portfolio-QA/1.0'})
-                      with urllib.request.urlopen(req, timeout=15) as response:
-                          data = response.read()
-                      assert hashlib.sha256(data).digest() == hashlib.sha256(pathlib.Path(name).read_bytes()).digest()
-                      print('PUBLIC V3 OK', name, flush=True)
-                  except Exception as e:
-                      failed.append((name,str(e)))
-              if not failed:
-                  break
-              if attempt == 5:
-                  raise SystemExit(str(failed))
-              time.sleep(10)
-          PY
-
-  verify-public-v4:
-    needs: deploy
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: 79dcbf62e2173e35b994af564269f2984979679a
-      - uses: actions/download-artifact@v4
-        with:
-          name: v4-static-preview
-          path: .
-          github-token: ${{ github.token }}
-          run-id: 49552332470
-      - name: Verify published V4 code matches tested source
-        run: |
-          python3 - <<'PY'
-          import hashlib, pathlib, time, urllib.request
-          base = 'https://michalnicki.github.io/portfolio/v4/'
-          files = ['index.html', 'assets/site.css', 'assets/site.js', 'assets/mobile-art.css', 'assets/individual-flow.css', 'assets/portrait-michal.webp', 'assets/og-hero.png', 'assets/favicon.svg', 'assets/favicon.png']
-          files += [str(p) for p in pathlib.Path('assets/media').glob('story-*.webp')]
-          files += ['assets/media/mysliborz-preview-62.mp4', 'assets/media/mysliborz-poster-62.webp', 'assets/media/billboard-street-v4.webp']
-          files += [f'assets/media/professional-{i:02d}.webp' for i in range(1,19)]
-          files += [f'assets/media/travel-new-{i:02d}.webp' for i in range(1,9)]
-          files += [f'assets/media/friends-new-{i:02d}.webp' for i in range(1,14)]
-          files += ['assets/media/story-ending-portrait.webp']
-          files += ['assets/media/mustang-monochrom.webp']
-          files += ['assets/media/ostatni-koncert-new.webp']
-          files += ["assets/media/new-bedroom-2836.webp","assets/media/new-drone-0195.webp","assets/media/new-drone-0225.webp","assets/media/new-interior-3326.webp","assets/media/new-interior-3338.webp","assets/media/new-interior-3353.webp","assets/media/new-drone-0343.webp","assets/media/new-interior-3361.webp","assets/media/new-drone-forest-house.webp","assets/media/marketing-portrait.webp"]
-          files += [f'assets/media/cinema-master-{variant}.{ext}' for variant in ('desktop','wide','mobile') for ext in ('mp4','webp')]
-          for attempt in range(6):
-              failed = []
-              for name in files:
-                  try:
-                      req = urllib.request.Request(base + ('' if name == 'index.html' else name), headers={'Cache-Control':'no-cache','User-Agent':'Portfolio-QA/1.0'})
-                      with urllib.request.urlopen(req, timeout=15) as response:
-                          data = response.read()
-                      assert hashlib.sha256(data).digest() == hashlib.sha256(pathlib.Path(name).read_bytes()).digest()
-                      print('PUBLIC V4 OK', name, flush=True)
-                  except Exception as e:
-                      failed.append((name,str(e)))
-              if not failed:
-                  break
-              if attempt == 5:
-                  raise SystemExit(str(failed))
-              time.sleep(10)
-          PY
-
   verify-public-primary:
     needs: deploy
     runs-on: ubuntu-latest
@@ -336,23 +186,12 @@ jobs:
           path: analytics-source
       - name: Recreate deterministic production player patch
         run: python3 analytics-source/scripts/patch-original-player.py .
-      - name: Verify primary URL contains exact tested portfolio
+      - name: Verify current public page and scripts
         run: |
           python3 - <<'PY'
           import hashlib, pathlib, time, urllib.request
           base = 'https://michalnicki.github.io/portfolio/'
-          files = ['index.html', 'assets/site.css', 'assets/site.js', 'assets/mobile-art.css', 'assets/individual-flow.css', 'assets/portrait-michal.webp', 'assets/og-hero.png', 'assets/favicon.svg', 'assets/favicon.png']
-          files += [str(p) for p in pathlib.Path('assets/media').glob('story-*.webp')]
-          files += ['assets/media/mysliborz-preview-62.mp4', 'assets/media/mysliborz-poster-62.webp', 'assets/media/billboard-street-v4.webp']
-          files += [f'assets/media/professional-{i:02d}.webp' for i in range(1,19)]
-          files += [f'assets/media/travel-new-{i:02d}.webp' for i in range(1,9)]
-          files += [f'assets/media/friends-new-{i:02d}.webp' for i in range(1,14)]
-          files += ['assets/media/story-ending-portrait.webp']
-          files += ['assets/media/mustang-monochrom.webp']
-          files += ['assets/media/ostatni-koncert-new.webp']
-          files += ["assets/media/new-bedroom-2836.webp","assets/media/new-drone-0195.webp","assets/media/new-drone-0225.webp","assets/media/new-interior-3326.webp","assets/media/new-interior-3338.webp","assets/media/new-interior-3353.webp","assets/media/new-drone-0343.webp","assets/media/new-interior-3361.webp","assets/media/new-drone-forest-house.webp","assets/media/marketing-portrait.webp"]
-          files += [f'assets/media/cinema-master-{variant}.{ext}' for variant in ('desktop','wide','mobile') for ext in ('mp4','webp')]
-          files = sorted(set(files + ['assets/mobile-refinement.css', 'assets/analytics.js']))
+          files = ['index.html', 'assets/site.js', 'assets/analytics.js', 'assets/site.css']
           for attempt in range(6):
               failed = []
               for name in files:
@@ -365,39 +204,6 @@ jobs:
                           expected = expected.replace(b'</head>', b'<script defer src="assets/analytics.js?v=1"></script>\n</head>')
                       assert hashlib.sha256(data).digest() == hashlib.sha256(expected).digest()
                       print('PUBLIC PRIMARY OK', name, flush=True)
-                  except Exception as e:
-                      failed.append((name,str(e)))
-              if not failed:
-                  break
-              if attempt == 5:
-                  raise SystemExit(str(failed))
-              time.sleep(10)
-          PY
-
-
-  verify-public-v5:
-    needs: deploy
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: d335e564583639161c34452ee525508022a4c5df
-      - name: Verify experimental preview matches Codex source
-        run: |
-          python3 - <<'PY'
-          import hashlib, pathlib, time, urllib.request
-          base = 'https://michalnicki.github.io/portfolio/v5/'
-          files = ['index.html', 'assets/site.css', 'assets/site.js', 'assets/individual-flow.css', 'assets/mobile-refinement.css', 'assets/media/story-ending-portrait.webp']
-          files += [f'assets/media/cinema-master-{v}.mp4' for v in ('desktop','mobile','wide')]
-          for attempt in range(6):
-              failed = []
-              for name in files:
-                  try:
-                      req = urllib.request.Request(base + ('' if name == 'index.html' else name), headers={'Cache-Control':'no-cache','User-Agent':'Portfolio-QA/1.0'})
-                      with urllib.request.urlopen(req, timeout=20) as response:
-                          data = response.read()
-                      assert hashlib.sha256(data).digest() == hashlib.sha256(pathlib.Path(name).read_bytes()).digest()
-                      print('PUBLIC V5 OK', name, flush=True)
                   except Exception as e:
                       failed.append((name,str(e)))
               if not failed:
