@@ -41,6 +41,7 @@ jobs:
           /tmp/portfolio-photo-env/bin/python scripts/prepare-professional.py
           /tmp/portfolio-photo-env/bin/python scripts/prepare-friends.py
           /tmp/portfolio-photo-env/bin/python scripts/prepare-story-extension.py
+          /tmp/portfolio-photo-env/bin/python scripts/prepare-photo-additions.py
       - name: Test four viewport sizes
         run: |
           mkdir -p qa

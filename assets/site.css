@@ -444,3 +444,8 @@ dialog{border:0;padding:clamp(18px,4vw,48px);width:min(1200px,calc(100% - 24px))
 .app-activate-surface span{pointer-events:none;background:#142b3de8;border:1px solid #ffffff50;border-radius:20px;padding:7px 12px;font:600 clamp(10px,1vw,13px)/1.2 var(--mono);box-shadow:0 3px 12px #142b3d40}
 .app-activate-surface:focus-visible{outline:2px solid #496d88;outline-offset:-3px}
 .app-window[data-state=loaded]:not([data-interactive=true]) .app-window-bar{cursor:pointer}
+
+/* Campaign portrait is decorative: metrics and chart remain the foreground. */
+.performance-view{isolation:isolate}
+.campaign-portrait{position:absolute;inset:0 0 0 auto;width:58%;height:100%;object-fit:contain;object-position:right center;opacity:.34;mask-image:linear-gradient(to right,transparent 0%,#000 34%,#000 82%,transparent 100%);pointer-events:none;z-index:-1}
+@media(max-width:760px){.campaign-portrait{width:63%;opacity:.24}}
