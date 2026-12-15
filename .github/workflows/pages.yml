@@ -14,6 +14,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-24.04
+    outputs:
+      analytics_enabled: ${{ steps.analytics-test.outcome == 'success' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -110,9 +112,9 @@ jobs:
           cp -a /tmp/portfolio-site/v4/assets /tmp/portfolio-site/assets
           cmp /tmp/portfolio-site/index.html /tmp/portfolio-site/v4/index.html
           diff -qr /tmp/portfolio-site/assets /tmp/portfolio-site/v4/assets
-      - name: Cache verified original media
+      - name: Restore verified original media
         id: original-cache
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: /tmp/portfolio-original-cache
           key: portfolio-originals-${{ hashFiles('scripts/original-videos.json', 'scripts/original-videos.py') }}
@@ -127,12 +129,26 @@ jobs:
           /tmp/portfolio-original-env/bin/pip install --quiet gdown
           mkdir -p /tmp/portfolio-original-cache/assets/media
           /tmp/portfolio-original-env/bin/python scripts/original-videos.py /tmp/portfolio-original-cache scripts/original-videos.json
+      - name: Save verified originals immediately
+        if: steps.original-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: /tmp/portfolio-original-cache
+          key: ${{ steps.original-cache.outputs.cache-primary-key }}
       - name: Stage verified originals on primary portfolio
         run: |
           cp -a /tmp/portfolio-original-cache/assets/media/. /tmp/portfolio-site/assets/media/
           python3 scripts/patch-original-player.py /tmp/portfolio-site
           node --check /tmp/portfolio-site/assets/site.js
+      - name: Test production analytics consent and events
+        id: analytics-test
+        continue-on-error: true
+        timeout-minutes: 2
+        run: |
+          python3 -m http.server 8086 --bind 127.0.0.1 --directory /tmp/portfolio-site > /tmp/portfolio-analytics-http.log 2>&1 &
+          node tests/analytics.cjs
       - name: Add opt-in analytics to the production URL only
+        if: steps.analytics-test.outcome == 'success'
         run: |
           node --check assets/analytics.js
           cp assets/analytics.js /tmp/portfolio-site/assets/analytics.js
@@ -143,10 +159,9 @@ jobs:
           assert s.count('</head>') == 1
           p.write_text(s.replace('</head>', '<script defer src="assets/analytics.js?v=1"></script>\n</head>'))
           PY
-      - name: Test production analytics consent and events
-        run: |
-          python3 -m http.server 8086 --bind 127.0.0.1 --directory /tmp/portfolio-site > /tmp/portfolio-analytics-http.log 2>&1 &
-          node tests/analytics.cjs
+      - name: Report analytics gate
+        if: steps.analytics-test.outcome != 'success'
+        run: echo "::warning::Analytics test failed; publish portfolio without the analytics script."
       - name: Stage tested independent V5 preview
         run: |
           mkdir -p /tmp/portfolio-site/v5
@@ -172,7 +187,7 @@ jobs:
         id: deployment
         uses: actions/deploy-pages@v4
   verify-public-primary:
-    needs: deploy
+    needs: [build, deploy]
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -191,11 +206,15 @@ jobs:
       - name: Recreate deterministic production player patch
         run: python3 analytics-source/scripts/patch-original-player.py .
       - name: Verify current public page and scripts
+        env:
+          ANALYTICS_ENABLED: ${{ needs.build.outputs.analytics_enabled }}
         run: |
           python3 - <<'PY'
-          import hashlib, pathlib, time, urllib.request
+          import hashlib, os, pathlib, time, urllib.request
           base = 'https://michalnicki.github.io/portfolio/'
-          files = ['index.html', 'assets/site.js', 'assets/analytics.js', 'assets/site.css']
+          analytics = os.environ.get('ANALYTICS_ENABLED') == 'true'
+          files = ['index.html', 'assets/site.js', 'assets/site.css']
+          if analytics: files.append('assets/analytics.js')
           for attempt in range(6):
               failed = []
               for name in files:
@@ -204,7 +223,7 @@ jobs:
                       with urllib.request.urlopen(req, timeout=15) as response:
                           data = response.read()
                       expected = pathlib.Path('analytics-source/assets/analytics.js' if name == 'assets/analytics.js' else name).read_bytes()
-                      if name == 'index.html':
+                      if name == 'index.html' and analytics:
                           expected = expected.replace(b'</head>', b'<script defer src="assets/analytics.js?v=1"></script>\n</head>')
                       assert hashlib.sha256(data).digest() == hashlib.sha256(expected).digest()
                       print('PUBLIC PRIMARY OK', name, flush=True)
