@@ -47,6 +47,8 @@ jobs:
           mkdir -p qa
           python3 -m http.server 8080 > /tmp/portfolio-http.log 2>&1 &
           node tests/browser.cjs
+      - name: Generate social preview from actual hero and favicon
+        run: node tests/launch-assets.cjs
       - name: Save QA screenshots
         if: always()
         uses: actions/upload-artifact@v4
@@ -76,6 +78,18 @@ jobs:
           path: |
             index.html
             assets/
+      - name: Install WebKit for launch compatibility audit
+        continue-on-error: true
+        run: npx playwright install --with-deps webkit
+      - name: Cross-browser and throttled performance audit
+        continue-on-error: true
+        run: node tests/launch-qa.cjs
+      - name: Save launch audit report and screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: launch-qa
+          path: qa-launch/
       - if: github.ref_name == 'main'
         uses: actions/configure-pages@v5
         with:
