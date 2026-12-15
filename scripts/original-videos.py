@@ -9,7 +9,7 @@ with tempfile.TemporaryDirectory() as td:
   with original.open('wb') as out:
    for idx,ident in enumerate(ids):
     part=tmp/(name+'-'+str(idx))
-    subprocess.run([sys.executable,'-m','gdown','--id',ident,'-O',str(part)],check=True)
+    subprocess.run([sys.executable,'-m','gdown',ident,'-O',str(part)],check=True)
     with part.open('rb') as src:shutil.copyfileobj(src,out)
     part.unlink()
   assert original.stat().st_size==size, (name,'size mismatch')
