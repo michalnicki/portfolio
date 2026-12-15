@@ -151,6 +151,21 @@ jobs:
           cp -a /tmp/portfolio-site/v4/assets /tmp/portfolio-site/assets
           cmp /tmp/portfolio-site/index.html /tmp/portfolio-site/v4/index.html
           diff -qr /tmp/portfolio-site/assets /tmp/portfolio-site/v4/assets
+      - name: Add opt-in analytics to the production URL only
+        run: |
+          node --check assets/analytics.js
+          cp assets/analytics.js /tmp/portfolio-site/assets/analytics.js
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('/tmp/portfolio-site/index.html')
+          s = p.read_text()
+          assert s.count('</head>') == 1
+          p.write_text(s.replace('</head>', '<script defer src="assets/analytics.js?v=1"></script>\n</head>'))
+          PY
+      - name: Test production analytics consent and events
+        run: |
+          python3 -m http.server 8086 --bind 127.0.0.1 --directory /tmp/portfolio-site > /tmp/portfolio-analytics-http.log 2>&1 &
+          node tests/analytics.cjs
       - name: Stage tested independent V5 preview
         run: |
           mkdir -p /tmp/portfolio-site/v5
@@ -304,6 +319,10 @@ jobs:
           path: .
           github-token: ${{ github.token }}
           run-id: 49552332470
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: analytics-source
       - name: Verify primary URL contains exact tested portfolio
         run: |
           python3 - <<'PY'
@@ -320,7 +339,7 @@ jobs:
           files += ['assets/media/ostatni-koncert-new.webp']
           files += ["assets/media/new-bedroom-2836.webp","assets/media/new-drone-0195.webp","assets/media/new-drone-0225.webp","assets/media/new-interior-3326.webp","assets/media/new-interior-3338.webp","assets/media/new-interior-3353.webp","assets/media/new-drone-0343.webp","assets/media/new-interior-3361.webp","assets/media/new-drone-forest-house.webp","assets/media/marketing-portrait.webp"]
           files += [f'assets/media/cinema-master-{variant}.{ext}' for variant in ('desktop','wide','mobile') for ext in ('mp4','webp')]
-          files = sorted(set(files + ['assets/mobile-refinement.css']))
+          files = sorted(set(files + ['assets/mobile-refinement.css', 'assets/analytics.js']))
           for attempt in range(6):
               failed = []
               for name in files:
@@ -328,7 +347,10 @@ jobs:
                       req = urllib.request.Request(base + ('' if name == 'index.html' else name), headers={'Cache-Control':'no-cache','User-Agent':'Portfolio-QA/1.0'})
                       with urllib.request.urlopen(req, timeout=15) as response:
                           data = response.read()
-                      assert hashlib.sha256(data).digest() == hashlib.sha256(pathlib.Path(name).read_bytes()).digest()
+                      expected = pathlib.Path('analytics-source/assets/analytics.js' if name == 'assets/analytics.js' else name).read_bytes()
+                      if name == 'index.html':
+                          expected = expected.replace(b'</head>', b'<script defer src="assets/analytics.js?v=1"></script>\n</head>')
+                      assert hashlib.sha256(data).digest() == hashlib.sha256(expected).digest()
                       print('PUBLIC PRIMARY OK', name, flush=True)
                   except Exception as e:
                       failed.append((name,str(e)))
