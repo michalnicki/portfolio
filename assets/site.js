@@ -247,6 +247,7 @@ function stopOrganic(){organicPlaying=false;organicVideos.forEach(v=>v.pause())}
 function animateOrganic(p){
 const a=q('.performance-view'),b=q('.organic-view'),c=q('.social-results'),z=reduced.matches?(p>=.31?1:0):ease(clamp((p-.25)/.10)),w=reduced.matches?(p>=.73?1:0):ease(clamp((p-.67)/.10));
 for(const [el,alpha,offset] of [[b,1-z,-20*z],[c,z*(1-w),20*(1-z)-20*w],[a,w,20*(1-w)]]){el.style.opacity=String(alpha);el.style.visibility=alpha>.001?'visible':'hidden';el.style.pointerEvents=alpha>.85?'auto':'none';el.inert=alpha<.85;el.setAttribute('aria-hidden',String(alpha<.85));el.style.transform='translateY('+offset+'px)'}
+a.closest('.marketing').style.setProperty('--campaign-alpha',String(w));
 const play=active===8&&z<.15&&!reduced.matches&&!document.hidden&&!q('#library').open;
 if(play&&!organicPlaying){organicPlaying=true;organicVideos.forEach(v=>{if(!v.hasAttribute('src'))v.src=v.dataset.socialSrc;v.play().catch(()=>{})})}else if(!play&&organicPlaying)stopOrganic();
 const progress=reduced.matches?1:ease(clamp((p-.30)/.20));c.style.setProperty('--result-progress',String(progress));c.querySelectorAll('[data-social-count]').forEach(el=>{const val=Math.round(Number(el.dataset.socialCount)*progress).toLocaleString('pl-PL');if(el.textContent!==val)el.textContent=val});
