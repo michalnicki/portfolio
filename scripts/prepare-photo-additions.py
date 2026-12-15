@@ -33,3 +33,15 @@ with tempfile.TemporaryDirectory() as tmp:
         im = ImageOps.exif_transpose(raw).convert("RGB")
         assert im.size == (1066, 1536)
         im.save(OUT / "mustang-monochrom.webp", "WEBP", quality=86, method=5)
+
+# Exact supplied concert file: already WebP, so do not re-encode or resize.
+with tempfile.TemporaryDirectory() as tmp:
+    source = pathlib.Path(tmp) / "concert.webp"
+    if not gdown.download(id="1OO0B1DdLicSs9bamP48lSoMoQE4srDM9", output=str(source), quiet=False):
+        raise RuntimeError("Unable to download approved concert photo")
+    data = source.read_bytes()
+    assert hashlib.sha256(data).hexdigest() == "6fef913288dc3fd0f57478209dcbcc90453f3b6a775b1e89fe2904ab3a575122"
+    with Image.open(source) as im:
+        assert im.size == (1024, 1536) and im.format == "WEBP"
+        im.verify()
+    (OUT / "ostatni-koncert-new.webp").write_bytes(data)

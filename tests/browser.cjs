@@ -251,7 +251,7 @@ for(const [width,height] of [[320,568],[390,844],[1440,900]]){
   const photos=[...portraits,...photoSeries[5].flatMap(g=>g.photos)];
   if(!photos.every(p=>p.width<p.height))return false;
   const decoded=await Promise.all(photos.map(async p=>{const img=new Image();img.src=p.src;await img.decode();return img.naturalWidth<img.naturalHeight}));
-  return decoded.every(Boolean)&&photoSeries[5].map(g=>g.photos.length).join(',')==='5,5,5,5,4'&&photoSeries[5][2].photos.some(p=>p.id==='mustang-monochrom')&&photoSeries[5][3].photos.some(p=>p.id==='story-27');
+  return decoded.every(Boolean)&&photoSeries[5].map(g=>g.photos.length).join(',')==='5,5,5,5,4'&&photoSeries[5][2].photos.some(p=>p.id==='mustang-monochrom')&&photoSeries[5][3].photos.some(p=>p.id==='ostatni-koncert-new');
  }),'vertical photo chapters contain only portrait images, with unchanged counts');
  // Each gallery composition must render exactly the images of one thematic series.
  for(const k of [5,7]){
