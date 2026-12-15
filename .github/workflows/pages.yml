@@ -55,9 +55,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          test "$(gh api repos/michalnicki/portfolio/actions/runs/49499635827 --jq .head_sha)" = "2189edabae3d51c51fff6d6d7697f507edd95ec5"
-          gh run watch 49499635827 --repo michalnicki/portfolio --exit-status --interval 5
-          test "$(gh api repos/michalnicki/portfolio/actions/runs/49499635827 --jq .conclusion)" = "success"
+          test "$(gh api repos/michalnicki/portfolio/actions/runs/49503716373 --jq .head_sha)" = "0789bfae1d93557f2123fc0e5189447e3463ced0"
+          gh run watch 49503716373 --repo michalnicki/portfolio --exit-status --interval 5
+          test "$(gh api repos/michalnicki/portfolio/actions/runs/49503716373 --jq .conclusion)" = "success"
       - name: Test independent V5 experimental preview
         timeout-minutes: 15
         run: |
@@ -99,7 +99,7 @@ jobs:
           test -s /tmp/portfolio-site/v3/assets/site.css
           test -s /tmp/portfolio-site/v3/assets/site.js
           # Publish V4 alongside the immutable V2 and V3 reference builds.
-          git fetch --no-tags --depth=1 origin 2189edabae3d51c51fff6d6d7697f507edd95ec5
+          git fetch --no-tags --depth=1 origin 0789bfae1d93557f2123fc0e5189447e3463ced0
           mkdir -p /tmp/portfolio-site/v4
           git archive FETCH_HEAD index.html assets | tar -x -C /tmp/portfolio-site/v4
           test -s /tmp/portfolio-site/v4/index.html
@@ -112,7 +112,7 @@ jobs:
           name: v4-static-preview
           path: /tmp/portfolio-site/v4
           github-token: ${{ github.token }}
-          run-id: 49499635827
+          run-id: 49503716373
       - name: Require all tested V4 media
         run: |
           test -s /tmp/portfolio-site/v4/assets/media/story-ending-portrait.webp
@@ -126,6 +126,7 @@ jobs:
           test -s /tmp/portfolio-site/v4/assets/media/new-interior-3361.webp
           test -s /tmp/portfolio-site/v4/assets/media/new-drone-forest-house.webp
           test -s /tmp/portfolio-site/v4/assets/media/marketing-portrait.webp
+          test -s /tmp/portfolio-site/v4/assets/media/mustang-monochrom.webp
           for variant in desktop wide mobile; do
             test -s "/tmp/portfolio-site/v4/assets/media/cinema-master-${variant}.mp4"
             test -s "/tmp/portfolio-site/v4/assets/media/cinema-master-${variant}.webp"
@@ -241,13 +242,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 2189edabae3d51c51fff6d6d7697f507edd95ec5
+          ref: 0789bfae1d93557f2123fc0e5189447e3463ced0
       - uses: actions/download-artifact@v4
         with:
           name: v4-static-preview
           path: .
           github-token: ${{ github.token }}
-          run-id: 49499635827
+          run-id: 49503716373
       - name: Verify published V4 code matches tested source
         run: |
           python3 - <<'PY'
@@ -260,6 +261,7 @@ jobs:
           files += [f'assets/media/travel-new-{i:02d}.webp' for i in range(1,9)]
           files += [f'assets/media/friends-new-{i:02d}.webp' for i in range(1,14)]
           files += ['assets/media/story-ending-portrait.webp']
+          files += ['assets/media/mustang-monochrom.webp']
           files += ["assets/media/new-bedroom-2836.webp","assets/media/new-drone-0195.webp","assets/media/new-drone-0225.webp","assets/media/new-interior-3326.webp","assets/media/new-interior-3338.webp","assets/media/new-interior-3353.webp","assets/media/new-drone-0343.webp","assets/media/new-interior-3361.webp","assets/media/new-drone-forest-house.webp","assets/media/marketing-portrait.webp"]
           files += [f'assets/media/cinema-master-{variant}.{ext}' for variant in ('desktop','wide','mobile') for ext in ('mp4','webp')]
           for attempt in range(6):
