@@ -457,3 +457,8 @@ dialog{border:0;padding:clamp(18px,4vw,48px);width:min(1200px,calc(100% - 24px))
 .marketing .performance-view .chart-area{opacity:.24}
 .marketing .performance-view .metric-foot{opacity:.92}
 @media(max-width:760px){.marketing>.campaign-portrait{-webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 15%,#000 34%,rgba(0,0,0,.43) 51%,rgba(0,0,0,.43) 72%,#000 85%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0%,#000 15%,#000 34%,rgba(0,0,0,.43) 51%,rgba(0,0,0,.43) 72%,#000 85%,transparent 100%)}.marketing .performance-view .chart-line{stroke-width:5}}
+
+/* Gallery photos speak for themselves; retain descriptive alt text and series navigation. */
+.photo-full .editorial-card figcaption{display:none!important}
+/* The desktop mask must be sized to the actual painted portrait, not the wider contain box. */
+@media(min-width:761px){.marketing>.campaign-portrait{width:auto;max-width:68%;height:100%;-webkit-mask-image:linear-gradient(to right,transparent 0%,rgba(0,0,0,.12) 10%,rgba(0,0,0,.55) 27%,#000 55%,#000 100%);mask-image:linear-gradient(to right,transparent 0%,rgba(0,0,0,.12) 10%,rgba(0,0,0,.55) 27%,#000 55%,#000 100%)}}
