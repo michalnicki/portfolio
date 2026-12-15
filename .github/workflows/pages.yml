@@ -58,6 +58,24 @@ jobs:
           test "$(gh api repos/michalnicki/portfolio/actions/runs/49443967427 --jq .head_sha)" = "e31df088d90f27d087abbe5129c738ea2f0bdce1"
           gh run watch 49443967427 --repo michalnicki/portfolio --exit-status --interval 5
           test "$(gh api repos/michalnicki/portfolio/actions/runs/49443967427 --jq .conclusion)" = "success"
+      - name: Test independent V5 experimental preview
+        timeout-minutes: 15
+        run: |
+          git fetch --no-tags --depth=1 origin d335e564583639161c34452ee525508022a4c5df
+          mkdir -p /tmp/portfolio-v5
+          git archive FETCH_HEAD index.html assets tests | tar -x -C /tmp/portfolio-v5
+          cd /tmp/portfolio-v5
+          node --check assets/site.js
+          node --check tests/browser.cjs
+          mkdir -p qa
+          python3 -m http.server 8085 --bind 127.0.0.1 > /tmp/portfolio-v5-http.log 2>&1 &
+          PREVIEW_URL=http://127.0.0.1:8085 NODE_PATH="$GITHUB_WORKSPACE/node_modules" node tests/browser.cjs
+      - name: Save independent V5 QA screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v5-viewport-screenshots
+          path: /tmp/portfolio-v5/qa/
       - uses: actions/configure-pages@v5
         with:
           enablement: true
@@ -114,6 +132,13 @@ jobs:
           for n in $(seq -w 1 13); do
             test -s "/tmp/portfolio-site/v4/assets/media/friends-new-${n}.webp"
           done
+      - name: Stage tested independent V5 preview
+        run: |
+          mkdir -p /tmp/portfolio-site/v5
+          cp /tmp/portfolio-v5/index.html /tmp/portfolio-site/v5/
+          cp -r /tmp/portfolio-v5/assets /tmp/portfolio-site/v5/
+          test -s /tmp/portfolio-site/v5/assets/site.js
+          test -s /tmp/portfolio-site/v5/assets/media/cinema-master-wide.mp4
       - uses: actions/upload-pages-artifact@v3
         with:
           path: /tmp/portfolio-site
@@ -235,6 +260,38 @@ jobs:
                           data = response.read()
                       assert hashlib.sha256(data).digest() == hashlib.sha256(pathlib.Path(name).read_bytes()).digest()
                       print('PUBLIC V4 OK', name, flush=True)
+                  except Exception as e:
+                      failed.append((name,str(e)))
+              if not failed:
+                  break
+              if attempt == 5:
+                  raise SystemExit(str(failed))
+              time.sleep(10)
+          PY
+
+  verify-public-v5:
+    needs: deploy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: d335e564583639161c34452ee525508022a4c5df
+      - name: Verify experimental preview matches Codex source
+        run: |
+          python3 - <<'PY'
+          import hashlib, pathlib, time, urllib.request
+          base = 'https://michalnicki.github.io/portfolio/v5/'
+          files = ['index.html', 'assets/site.css', 'assets/site.js', 'assets/individual-flow.css', 'assets/mobile-refinement.css', 'assets/media/story-ending-portrait.webp']
+          files += [f'assets/media/cinema-master-{v}.mp4' for v in ('desktop','mobile','wide')]
+          for attempt in range(6):
+              failed = []
+              for name in files:
+                  try:
+                      req = urllib.request.Request(base + ('' if name == 'index.html' else name), headers={'Cache-Control':'no-cache','User-Agent':'Portfolio-QA/1.0'})
+                      with urllib.request.urlopen(req, timeout=20) as response:
+                          data = response.read()
+                      assert hashlib.sha256(data).digest() == hashlib.sha256(pathlib.Path(name).read_bytes()).digest()
+                      print('PUBLIC V5 OK', name, flush=True)
                   except Exception as e:
                       failed.append((name,str(e)))
               if not failed:
