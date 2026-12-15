@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540"><defs>
+ <radialGradient id="a" cx=".8" cy=".2" r=".9"><stop stop-color="#d7461a"/><stop offset="1" stop-color="#161416"/></radialGradient></defs>
+ <path fill="url(#a)" d="M0 0H960V540H0Z"/>
+ <g font-family="Arial,sans-serif" font-size="168" font-weight="900" text-anchor="middle" fill="none" stroke="#fff9ee" stroke-opacity=".48"><text x="480" y="119">KULISY</text>
+ <text x="480" y="329" fill="#fff9ee">KULISY</text><text x="480" y="539">KULISY</text></g></svg>

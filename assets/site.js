@@ -1,8 +1,6 @@
 'use strict';
 const q=s=>document.querySelector(s),qa=s=>[...document.querySelectorAll(s)],stage=q('#stage'),journey=q('#journey'),scenes=qa('[data-scene]'),reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t,ease=t=>{t=clamp(t);return t*t*(3-2*t)};
-const media={wide:"https://images.unsplash.com/photo-1500534623283-312aade485b7?auto=format&fit=crop&w=1600&q=83",interior:"https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1400&q=83",urban:"https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=1200&q=82",portrait:"https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=900&q=83",car:"https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1400&q=83",product:"https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=900&q=83"};
-// Demo media are intentionally marked; replace arrays with approved actual source files, preserving proportions.
 const portfolioPhotos=[["portret","Portret studyjny",1000,1500],["koncert","Fotografia koncertowa",960,1500],["gastronomia-01","Fotografia gastronomiczna · 01",924,1080],["miasto","Fotografia miejska",864,1080],["portret-biznesowy","Portret biznesowy",1000,1500],["sport-wodny","Fotografia sportowa",864,1080],["gastronomia-02","Gastronomia · detal",720,1080],["barber","Fotografia usługowa",1460,1500],["gastronomia-03","Fotografia gastronomiczna · 03",720,1080],["dron","Fotografia lotnicza",1500,1133],["wnetrze-01","Fotografia wnętrz · 01",1430,1080],["sport","Fotografia sportowa · detal",1350,1080],["lodz","Fotografia na wodzie",1500,989],["biuro","Fotografia przestrzeni biurowej",1440,1080],["produkt","Fotografia produktowa",1500,1000],["wnetrze-02","Fotografia wnętrz · 02",1424,1080],["przemysl","Fotografia przemysłowa",1309,1080],["buty-01","Fotografia produktowa · obuwie",1096,1600],["buty-02","Fotografia produktowa · detal obuwia",1253,1600],["wnetrze-03","Fotografia wnętrz · salon",1600,1067],["wnetrze-04","Fotografia wnętrz · jadalnia",1600,1067],["auto-01","Fotografia motoryzacyjna · detal",1075,1600],["auto-02","Fotografia motoryzacyjna · detailing",1600,1067],["dron-02","Fotografia lotnicza · nieruchomość",1600,1200],["geodezja-01","Fotografia komercyjna · zespół",1600,1067],["geodezja-02","Fotografia komercyjna · realizacja",1600,1067],["koncert-02","Fotografia koncertowa · 02",1067,1600],["koncert-03","Fotografia koncertowa · 03",1214,1600],["barber-02","Fotografia wizerunkowa · zespół",1067,1600],["foto-dji-20260715103951-0437-d","Fotografia lotnicza · 0437",1800,1447],["foto-dji-20260715104235-0443-d","Fotografia lotnicza · 0443",1800,1350],["foto-dji-20260717121835-0498-d","Fotografia lotnicza · 0498",1800,1350],["foto-dji-20260717122338-0510-d","Fotografia lotnicza · 0510",1800,1350],["foto-dji-20260827184549-0153-d","Fotografia lotnicza · 0153",1800,1197],["foto-dji-20260827184643-0155-d","Fotografia lotnicza · 0155",1800,1490],["foto-h1n-0828","Fotografia produktowa · obuwie 0828",1407,1800],["foto-h1n-0872","Fotografia produktowa · obuwie 0872",1245,1800],["foto-h1n-0911","Fotografia produktowa · obuwie 0911",1269,1800],["foto-h1n-0913","Fotografia produktowa · obuwie 0913",1355,1800],["foto-h1n-0925","Fotografia produktowa · obuwie 0925",1200,1800],["foto-h1n-1024","Fotografia produktowa · obuwie 1024",1228,1800],["foto-h1n-1032","Fotografia produktowa · obuwie 1032",1800,1131],["foto-kopia-img20260715120548","Fotografia wnętrz · IMG20260715120548",1800,1350],["foto-kopia-h1n6824","Fotografia wnętrz · _H1N6824",1800,1372],["foto-kopia-h1n6830","Fotografia wnętrz · _H1N6830",1800,1295],["foto-kopia-h1n6842","Fotografia wnętrz · _H1N6842",1800,1200],["foto-kopia-h1n6850","Fotografia wnętrz · _H1N6850",1800,1200],["foto-kopia-h1n6851","Fotografia wnętrz · _H1N6851",1800,1260],["foto-kopia-h1n6884","Fotografia wnętrz · _H1N6884",1800,1207],["foto-p1033600","Fotografia wnętrz · P1033600",1440,1080],["foto-p1033667","Fotografia wnętrz · P1033667",1411,1080],["foto-h1n2344","Portret biznesowy · realizacja",1201,1800],["foto-h1n2544","Fotografia komercyjna · realizacja",1800,1200],["foto-h1n7236","Fotografia motoryzacyjna · _H1N7236",1293,1800],["foto-h1n7237","Fotografia motoryzacyjna · _H1N7237",1200,1800],["foto-h1n7258","Fotografia motoryzacyjna · _H1N7258",1800,1209],["foto-h1n8638","Fotografia motoryzacyjna · _H1N8638",1448,1800],["foto-h1n8644","Fotografia motoryzacyjna · _H1N8644",1296,1800],["foto-da-grasso-8907","Fotografia gastronomiczna · detal",720,1080],["foto-grizzzly-17","Fotografia wizerunkowa · grizzzly-17",1800,1426],["foto-grizzzly-21","Fotografia wizerunkowa · grizzzly-21",1447,1800],["foto-grizzzly-22","Fotografia wizerunkowa · grizzzly-22",1222,1800],["foto-grizzzly-28","Fotografia wizerunkowa · grizzzly-28",1186,1800],["foto-grizzzlyy-15","Fotografia wizerunkowa · grizzzlyy-15",1270,1800],["foto-grizzzlyy-2","Fotografia wizerunkowa · grizzzlyy-2",1330,1800],["foto-grizzzlyy-22","Fotografia wizerunkowa · grizzzlyy-22",1114,1800],["foto-koncert-maski-13","Fotografia koncertowa · koncert-maski-13",1256,1800],["foto-koncert-maski-9","Fotografia koncertowa · koncert-maski-9",1800,1162],["story-first-frame","Pierwszy kadr · początki fotografii",2048,1536],["story-01","Portret · światło i cień",1331,1800],["story-02","Motoryzacja · noc",1800,1149],["story-03","Reportaż · sala weselna",1800,1200],["story-06","Motoryzacja · zlot",1800,1200],["story-09","Motoryzacja · linie nadwozia",1800,1200],["story-11","Motoryzacja · dym i światło",1800,1200],["story-12","Motoryzacja · reportaż",1800,1200],["story-13","Motoryzacja · kulisy",1800,1130],["story-14","Gastronomia · kompozycja",1440,1800],["story-15","Gastronomia · kolor",1440,1800],["story-17","Gastronomia · detal",1440,1800],["story-18","Motoryzacja · nocny garaż",1800,1200],["story-19","Motoryzacja · refleksy",1341,1800],["story-20","Reportaż · studniówka",1405,1800],["story-21","Produkt · detal",1080,720],["story-23","Produkt · światło",785,1080],["story-24","Portret · perspektywa",1200,1800],["story-25","Reportaż · na wodzie",1800,1200],["story-26","Reportaż · ruch",1200,1800],["story-27","Koncert · kolor",1336,1800],["story-28","Podróże · architektura",1236,1800],["story-29","Podróże · przez pierwszy plan",1266,1800],["story-31","Podróże · miasto",1800,1200],["story-32","Podróże · portret uliczny",1200,1800],["story-33","Podróże · zieleń i architektura",1800,1200],["story-portrait-8115","Portret wśród liści",2560,3840],["story-35","Podróże · obserwacja",1800,1200],["story-39","Podróże · głębia kadru",1346,1800],["story-40","Reportaż ślubny · emocje",1271,1800],["story-41","Reportaż ślubny · detale",1800,1201],["story-42","Reportaż ślubny · gest",1320,1800],["story-breakthrough","Motoryzacja · przełomowy kadr",2048,1427],["friends-new-01","Portret w plenerze",1647,2100],["friends-new-02","Portret w trawach",1135,2100],["friends-new-03","Reportaż · detal",2100,1279],["friends-new-04","Reportaż · emocje",1338,2100],["friends-new-05","Portret · jesienne liście",1400,2100],["friends-new-06","Portret · światło",1467,2100],["friends-new-07","Portret · architektura",1400,2100],["friends-new-08","Portret · zachód słońca",1400,2100],["friends-new-09","Portret w plenerze",1299,2100],["friends-new-10","Portret · kolorowe światło",1466,2100],["foto-koncert-06-11-29","Portret koncertowy",1197,1800],["friends-new-11","Portret · stylizacja",1426,2100],["friends-new-12","Portret · światło zapalniczki",1374,2048],["friends-new-13","Portret · światło i cień",1392,2048],["professional-01","Fotografia produktowa · kokpit łodzi",2200,1467],["professional-02","Fotografia na wodzie · łódź",2200,1526],["professional-03","Gastronomia · kompozycja na widelcu",1638,2048],["professional-04","Gastronomia · podanie",1638,2048],["professional-06","Gastronomia · danie",1638,2048],["professional-07","Gastronomia · kulisy",1638,2048],["professional-08","Gastronomia · deser",1638,2048],["professional-09","Reportaż · gala",2048,1537],["professional-11","Fotografia produktowa · wnętrze łodzi",1564,1080],["professional-12","Fotografia produktowa · deski",864,1080],["professional-13","Fotografia sportowa · detal stroju",1350,1080],["professional-14","Fotografia sportowa · portret",1350,1080],["professional-15","Fotografia motoryzacyjna · detailing",1685,2048],["professional-16","Reportaż · skatepark",2048,1365],["professional-17","Fotografia koncertowa · kolor",2048,1584],["professional-18","Fotografia koncertowa · monochrom",2048,1641]].map(([id,title,width,height])=>({id,title,width,height,aspect:width/height<=.82?'portrait':width/height>=1.30?'landscape':'square-ish',src:'assets/media/'+id+'.webp'}));
 // Curated, nonoverlapping sequences: borderline aspect ratios are library-only.
 const byId=id=>portfolioPhotos.find(p=>p.id===id);
@@ -112,7 +110,7 @@ const flightPhotoDimensions={'travel-new-01':[1733,2600],'travel-new-02':[1733,2
 const flightDuration=.8+flightPhotoIds.length*.82,pauseDuration=3.9,professionalDuration=7.8,storyVideoDuration=2.8,storyEndingDuration=1.65;
 const storyOrder=[0,18,1,2,3,4,5,6,7,8,9,10,11,12,13,14,20,15,19,16,17],timing=[1,3.2,4.0,6.1,2.1,4.0,2.8,3.8,4.5,4.0,3.2,1.5,2.8,4.2,4.1,3.2,flightDuration+pauseDuration,professionalDuration+storyVideoDuration+storyEndingDuration,1.7,3.4,3.8],starts=[];let total=0;for(const i of storyOrder){starts[i]=total;total+=timing[i]}
 const chapters=[0,1,2,3,4,4,4,4,5,6,7,8,9,9,9,9,9,9,0,9,9],labels=['INTRO','WIDEO 16:9','SHORT FORM','DESIGN','FOTOGRAFIA','FOTOGRAFIA','FOTOGRAFIA','FOTOGRAFIA','KOMUNIKACJA','CASE STUDY','TECHNOLOGIA','KONTAKT','POCZĄTEK','PIERWSZE KADRY','ZLOTY SAMOCHODOWE','PIERWSZE ZLECENIA','PRZERWA','FOTOGRAFIA ZAWODOWA','WYNIKI','WŁASNA PERSPEKTYWA','PRZEŁOMOWY KADR'];
-const palette=[['#e1e5e3','#203448'],['#111b27','#edf2f4'],['#d7e1e4','#1b3341'],['#e7e3d9','#213d45'],['#c8d1d0','#1a303d'],['#14222e','#f2f4f4'],['#d6dad3','#233b47'],['#14222e','#f2f4f4'],['#dce5e6','#183041'],['#e6e5db','#233b48'],['#dce5e6','#203448'],['#e2e7e5','#172d3a'],['#102d48','#eff4f7'],['#151a20','#e9e9e5'],['#202b2c','#f0ece2'],['#102d48','#eff4f7'],['#22282b','#eeeae2'],['#1b2731','#eff4f7'],['#152b3c','#edf2f4'],['#18212b','#f4e9dc'],['#211610','#f5e1ca']];
+const palette=[['#090909','#fffaf2'],['#111b27','#edf2f4'],['#d7e1e4','#1b3341'],['#e7e3d9','#213d45'],['#c8d1d0','#1a303d'],['#14222e','#f2f4f4'],['#d6dad3','#233b47'],['#14222e','#f2f4f4'],['#dce5e6','#183041'],['#e6e5db','#233b48'],['#dce5e6','#203448'],['#e2e7e5','#172d3a'],['#102d48','#eff4f7'],['#151a20','#e9e9e5'],['#202b2c','#f0ece2'],['#102d48','#eff4f7'],['#22282b','#eeeae2'],['#1b2731','#eff4f7'],['#10100f','#fffaf2'],['#18212b','#f4e9dc'],['#211610','#f5e1ca']];
 const caseVariants=[{"id":"A1C1","hook":"Dwa, trzy czy cztery tysiące miesięcznie?","file":"opel-hook-a1.mp4","url":"https://drive.google.com/file/d/1qWlVsa0tlSmcCzMNurocTI_cxbYHigNu/view","leads":4,"cpl":"20,80"},{"id":"A2C1","hook":"To auto wygląda drogo.","file":"opel-hook-a2.mp4","url":"https://drive.google.com/file/d/1PbPXv25SlZwVEVPl4SE34diFFPp6-OO0/view","leads":2,"cpl":"16,72"},{"id":"A3C1","hook":"Ile wynosi rata za to auto?","file":"opel-hook-a3.mp4","url":"https://drive.google.com/file/d/1cxlZwf_R1vVdokb8Hf0wn3IOS7qfznRL/view","leads":2,"cpl":"10,71"},{"id":"A4C1","hook":"Masz trzy sekundy.","file":"opel-hook-a4.mp4","url":"https://drive.google.com/file/d/1VSEi7lfuYvNsRSKffNk3RQ7D4HLCPF4r/view","leads":10,"cpl":"16,12"}];
 const steps=[{"title":"Cel kampanii","description":"Sprzedaż usługi leasingu. Pozyskanie kontaktów od osób szukających finansowania pojazdów w Chojnicach i okolicy.","body":"<div class=\"case-brief\"><div class=\"brief-message\"><small>CEL BIZNESOWY / LEASING</small><strong>Od zainteresowania autem<br><em>do kontaktu.</em></strong><p>Pozyskanie kontaktów do osób szukających finansowania pojazdów w Chojnicach i okolicy.</p><div class=\"brief-vehicles\"><div style=\"--vehicle-order:0\"><svg viewBox=\"0 0 54 52\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M4 28h4l5-12h25l7 12h3v10H4z M14 16l-4 12h31l-5-12 M12 38v4 M40 38v4\"/></svg><span>Osobowe</span></div><div style=\"--vehicle-order:1\"><svg viewBox=\"0 0 54 52\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M5 10h28v14h9l7 8v9H5z M33 26v14 M10 41v4 M42 41v4\"/></svg><span>Dostawcze</span></div><div style=\"--vehicle-order:2\"><svg viewBox=\"0 0 54 52\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M6 9h37q5 0 5 5v27H6z M12 15h10v13H12z M26 15h15v13H26z M14 41v4 M40 41v4\"/></svg><span>Busy</span></div></div></div><div class=\"brief-orbit\"><svg viewBox=\"0 0 300 300\" role=\"img\" aria-label=\"Schemat promienia targetowania 80 kilometrów od Chojnic\"><circle cx=\"150\" cy=\"150\" r=\"141\" fill=\"#739dad\" fill-opacity=\".09\"/><circle class=\"orbit-ring\" cx=\"150\" cy=\"150\" r=\"141\"/><circle class=\"orbit-ring\" cx=\"150\" cy=\"150\" r=\"105\"/><circle class=\"orbit-ring\" cx=\"150\" cy=\"150\" r=\"69\"/><path d=\"M150 9V291M9 150H291\" class=\"orbit-cross\"/><circle cx=\"150\" cy=\"150\" r=\"9\" class=\"orbit-pin\"/><circle cx=\"230\" cy=\"81\" r=\"5\" class=\"orbit-dot\"/><circle cx=\"86\" cy=\"214\" r=\"5\" class=\"orbit-dot\"/><circle cx=\"118\" cy=\"55\" r=\"4\" class=\"orbit-dot\"/><circle cx=\"252\" cy=\"201\" r=\"4\" class=\"orbit-dot\"/></svg><div><span>OBSZAR TARGETOWANIA</span><b>+80 km</b><span>CHOJNICE</span></div></div></div>"},{"title":"Scenariusz","description":"Modułowy scenariusz: cztery otwarcia, wspólne rozwinięcie i dwa zaplanowane CTA. W zestawie Opel testowano cztery hooki z C1.","body":"<div class=\"case-script\"><div class=\"script-idea\"><small>01 / KONCEPT</small><strong>Zgadnij<br><em>ratę.</em></strong><span>Jedno pytanie. Cztery otwarcia.</span></div><div class=\"script-build\"><div class=\"case-hooks\"><div class=\"script-hook\" style=\"--order:0\"><b>A1</b><span>Ile wynosi rata za to auto?</span></div><div class=\"script-hook\" style=\"--order:1\"><b>A2</b><span>Dwa, trzy czy cztery tysiące miesięcznie. Jak obstawiasz?</span></div><div class=\"script-hook\" style=\"--order:2\"><b>A3</b><span>To auto wygląda drogo. Rata może Cię zaskoczyć.</span></div><div class=\"script-hook\" style=\"--order:3\"><b>A4</b><span>Masz trzy sekundy. Ile miesięcznie za to auto?</span></div></div><div class=\"script-combine\"><div><small>B / ROZWINIĘCIE</small><b>Wpłata · okres · wykup</b><p>Sama cena auta nie mówi Ci, ile wyniesie rata.</p></div><div><small>C1 / CTA</small><b>Masz auto na oku?</b><p>Zostaw kontakt. Sprawdzę finansowanie.</p></div></div></div></div>"},{"title":"Nagrania","description":"Dwa rzeczywiste surowe fragmenty planu. Selekcja materiału, z którego powstają różne otwarcia i wspólna część reklamy.","body":"<div class=\"case-raw\"><div class=\"raw-note\"><small>02 / PRODUKCJA</small><strong>Materiał<br><em>źródłowy.</em></strong><p>Ujęcia pionowe, różne kadry i fragmenty wypowiedzi.</p><span>02 KLIPY / SUROWE</span></div><div class=\"raw-strip\"><figure class=\"raw-shot\"><video muted playsinline preload=\"none\" data-case-src=\"assets/media/opel-source-01.mp4\" poster=\"assets/media/opel-raw-1.webp\" aria-label=\"Surowe ujęcie\"></video><figcaption>RAW / 01</figcaption></figure><figure class=\"raw-shot\"><video muted playsinline preload=\"none\" data-case-src=\"assets/media/opel-source-02.mp4\" poster=\"assets/media/opel-raw-2.webp\" aria-label=\"Surowe ujęcie\"></video><figcaption>RAW / 02</figcaption></figure><figure class=\"raw-shot raw-final\"><img src=\"assets/media/opel-poster.webp\" alt=\"Kadr z gotowej reklamy\"><figcaption>FINAL / A4C1</figcaption></figure></div></div>"},{"title":"Montaż","description":"Animowana rekonstrukcja procesu montażu na podstawie dostarczonych materiałów. Ujęcia, napisy, ścieżka audio i korekcja koloru składają się w finalną reklamę.","body":"<div class=\"case-edit\"><div class=\"edit-top\"><div class=\"edit-message\"><small>03 / POSTPRODUKCJA · CAPCUT</small><strong>Surowe ujęcia.<br><em>Gotowa historia.</em></strong><div class=\"edit-layers\"><span>01 / Selekcja i cięcia</span><span>02 / Napisy</span><span>03 / Dźwięk</span><span>04 / Kolor</span></div></div><div class=\"edit-monitor\"><img class=\"edit-before\" src=\"assets/media/opel-raw-1.webp\" alt=\"Przykładowe surowe ujęcie\"><img class=\"edit-after\" src=\"assets/media/opel-poster.webp\" alt=\"Kadr po montażu\"><div class=\"edit-monitor-label\">RAW → FINAL</div></div></div><div class=\"edit-timeline\" aria-label=\"Schemat montażu, nie rzeczywisty zapis timeline\"><div class=\"edit-ruler\"><span>00:00</span><span>00:05</span><span>00:10</span><span>00:15</span><span>00:18</span></div><div class=\"edit-track\"><b>TXT</b><div class=\"edit-clips edit-text\"><span>HOOK</span><span>WPŁATA</span><span>OKRES</span><span>WYKUP</span><span>CTA</span></div></div><div class=\"edit-track\"><b>VID</b><div class=\"edit-clips edit-film\"><div style=\"background-image:url('assets/media/opel-raw-1.webp')\"></div><div style=\"background-image:url('assets/media/opel-raw-2.webp')\"></div><div style=\"background-image:url('assets/media/opel-raw-1.webp')\"></div><div style=\"background-image:url('assets/media/opel-poster.webp')\"></div></div></div><div class=\"edit-track\"><b>AUD</b><div class=\"edit-clips edit-wave\"><svg viewBox=\"0 0 600 34\" preserveAspectRatio=\"none\" aria-hidden=\"true\"><path d=\"M0 15.5v3\" /><path d=\"M5 3.596324881069089v26.807350237861822\" /><path d=\"M10 9.6687794463057v14.662441107388599\" /><path d=\"M15 12.255742694906267v9.488514610187467\" /><path d=\"M20 14.843952055263518v4.312095889472964\" /><path d=\"M25 15.389932371942809v3.220135256114381\" /><path d=\"M30 7.224734499250868v19.550531001498264\" /><path d=\"M35 8.13011497359156v17.73977005281688\" /><path d=\"M40 8.050598108229558v17.898803783540885\" /><path d=\"M45 2.985801297808326v28.028397404383348\" /><path d=\"M50 14.961583306957767v4.076833386084468\" /><path d=\"M55 9.110347687613471v15.779304624773058\" /><path d=\"M60 14.197361766372119v5.605276467255763\" /><path d=\"M65 13.874786018839776v6.250427962320448\" /><path d=\"M70 8.020179255117547v17.959641489764905\" /><path d=\"M75 14.648160467945036v4.7036790641099255\" /><path d=\"M80 3.295210656360462v27.409578687279076\" /><path d=\"M85 6.796459922259238v20.407080155481523\" /><path d=\"M90 9.632031728800367v14.735936542399266\" /><path d=\"M95 7.692991052777693v18.614017894444615\" /><path d=\"M100 15.158366813868355v3.6832663722632915\" /><path d=\"M105 13.950781067466117v6.0984378650677655\" /><path d=\"M110 11.09125029479884v11.817499410402322\" /><path d=\"M115 10.374398505909824v13.251202988180353\" /><path d=\"M120 2.8614969093780793v28.27700618124384\" /><path d=\"M125 13.806823048328063v6.386353903343876\" /><path d=\"M130 4.557298237202559v24.88540352559488\" /><path d=\"M135 9.229684889293114v15.540630221413773\" /><path d=\"M140 13.300319517903365v7.3993609641932725\" /><path d=\"M145 15.174920579893032v3.650158840213937\" /><path d=\"M150 14.699168877640611v4.601662244718777\" /><path d=\"M155 6.999737472959291v20.000525054081418\" /><path d=\"M160 6.693480623569567v20.613038752860867\" /><path d=\"M165 9.486386356634515v15.027227286730971\" /><path d=\"M170 2.9639898787364842v28.07202024252703\" /><path d=\"M175 13.738853146969689v6.522293706060623\" /><path d=\"M180 10.258409318748285v13.48318136250343\" /><path d=\"M185 14.742668724140035v4.51466255171993\" /><path d=\"M190 13.797430037452287v6.405139925095428\" /><path d=\"M195 7.040252521206254v19.919494957587492\" /><path d=\"M200 13.136074928398834v7.727850143202333\" /><path d=\"M205 3.886754512406359v26.226490975187282\" /><path d=\"M210 5.763314656239508v22.473370687520983\" /><path d=\"M215 11.144216822648218v11.711566354703566\" /><path d=\"M220 8.37358098233788v17.25283803532424\" /><path d=\"M225 14.959775568111759v4.080448863776482\" /><path d=\"M230 13.194168755270136v7.61166248945973\" /><path d=\"M235 9.856564886305733v14.286870227388532\" /><path d=\"M240 11.330882159487697v11.338235681024607\" /><path d=\"M245 2.3836183626660343v29.23276327466793\" /><path d=\"M250 12.169065383275546v9.661869233448908\" /><path d=\"M255 5.705136660885017v22.589726678229965\" /><path d=\"M260 9.061927560132268v15.876144879735463\" /><path d=\"M265 14.180752327003034v5.638495345993929\" /><path d=\"M270 14.158151497974194v5.683697004051613\" /><path d=\"M275 13.793677685914187v6.412644628171627\" /><path d=\"M280 7.0393346605091445v19.92133067898171\" /><path d=\"M285 5.37510728367411v23.24978543265178\" /><path d=\"M290 11.057452371265175v11.885095257469649\" /><path d=\"M295 3.2241857610840263v27.551628477831947\" /><path d=\"M300 12.722200677607587v8.555598644784826\" /><path d=\"M305 11.410195302035257v11.179609395929486\" /><path d=\"M310 15.478780040264086v3.0424399194718283\" /><path d=\"M315 13.97741110596396v6.045177788072079\" /><path d=\"M320 6.218959358468675v21.56208128306265\" /><path d=\"M325 11.553182994801801v10.893634010396399\" /><path d=\"M330 4.744117838999799v24.511764322000403\" /><path d=\"M335 4.9819156713826835v24.036168657234633\" /><path d=\"M340 12.611828526828091v8.776342946343819\" /><path d=\"M345 9.227267117981413v15.545465764037175\" /><path d=\"M350 15.017496095791143v3.9650078084177145\" /><path d=\"M355 12.617009208501436v8.765981582997128\" /><path d=\"M360 8.60488754382056v16.79022491235888\" /><path d=\"M365 12.512322685036162v8.975354629927676\" /><path d=\"M370 2.1837696896963408v29.63246062060732\" /><path d=\"M375 10.639941076730747v12.720117846538507\" /><path d=\"M380 6.993671590768008v20.012656818463984\" /><path d=\"M385 9.159312042030404v15.681375915939192\" /><path d=\"M390 14.860098809716819v4.279802380566363\" /><path d=\"M395 13.159621489395054v7.6807570212098915\" /><path d=\"M400 12.707108034857935v8.58578393028413\" /><path d=\"M405 7.3543757031179116v19.291248593764177\" /><path d=\"M410 4.2238109677071645v25.55237806458567\" /><path d=\"M415 12.712237649997203v8.575524700005595\" /><path d=\"M420 3.749986832679829v26.500026334640342\" /><path d=\"M425 11.941503069275598v10.116993861448805\" /><path d=\"M430 12.511924921288013v8.976150157423973\" /><path d=\"M435 14.634354029022866v4.731291941954266\" /><path d=\"M440 14.415962441388206v5.168075117223587\" /><path d=\"M445 5.598757284364611v22.802485431270778\" /><path d=\"M450 9.9537985883272v14.092402823345603\" /><path d=\"M455 5.840773487128299v22.318453025743402\" /><path d=\"M460 4.473212897362508v25.053574205274984\" /><path d=\"M465 13.982396768836521v6.035206462326957\" /><path d=\"M470 10.20811677404499v13.58376645191002\" /><path d=\"M475 15.323769036553214v3.352461926893573\" /><path d=\"M480 12.254723556627393v9.490552886745213\" /><path d=\"M485 7.390740032324068v19.218519935351864\" /><path d=\"M490 13.883578201213947v6.232843597572106\" /><path d=\"M495 2.2724515449902345v29.45509691001953\" /><path d=\"M500 9.268342770217574v15.463314459564852\" /><path d=\"M505 8.371710813154495v17.25657837369101\" /><path d=\"M510 9.504918644477005v14.990162711045988\" /><path d=\"M515 15.310198729917879v3.3796025401642438\" /><path d=\"M520 12.232567648671003v9.534864702657995\" /><path d=\"M525 11.481071646134325v11.037856707731349\" /><path d=\"M530 7.944754661772809v18.110490676454383\" /><path d=\"M535 3.28228453685084v27.43543092629832\" /><path d=\"M540 14.396049507900873v5.207900984198252\" /><path d=\"M545 4.514857370045199v24.970285259909602\" /><path d=\"M550 11.416785041809685v11.166429916380627\" /><path d=\"M555 13.512396993375557v6.975206013248888\" /><path d=\"M560 13.643261493346253v6.713477013307492\" /><path d=\"M565 15.103361357128088v3.7932772857438235\" /><path d=\"M570 5.214430241627909v23.571139516744182\" /><path d=\"M575 8.393357397571288v17.213285204857424\" /><path d=\"M580 7.141032834258727v19.717934331482546\" /><path d=\"M585 4.2475339863045445v25.50493202739091\" /><path d=\"M590 15.207925161243068v3.5841496775138637\" /><path d=\"M595 11.265386967679003v11.469226064641992\" /></svg></div></div><div class=\"edit-playhead\"></div></div><small class=\"edit-caption\">WIZUALIZACJA PROCESU / UJĘCIA Z RZECZYWISTEJ REALIZACJI</small></div>"},{"title":"Kreacje","description":"Cztery rzeczywiste otwarcia reklamowe. Podglądy kończą się na hooku; pełne filmy są dostępne po kliknięciu.","body":"<div class=\"case-variants\"><div class=\"variant-rail\"><article class=\"variant-card\" style=\"--order:0\"><div class=\"variant-top\"><b>A1C1</b><span>01 / 04</span></div><button class=\"variant-movie\" data-case-variant=\"0\" aria-label=\"Odtwórz pełną reklamę A1C1\"><video muted playsinline preload=\"none\" data-case-src=\"assets/media/opel-hook-a1.mp4\" aria-label=\"Hook A1C1\"></video><span class=\"variant-play\">▶ Pełna reklama</span></button><p>Dwa, trzy czy cztery tysiące miesięcznie?</p></article><article class=\"variant-card\" style=\"--order:1\"><div class=\"variant-top\"><b>A2C1</b><span>02 / 04</span></div><button class=\"variant-movie\" data-case-variant=\"1\" aria-label=\"Odtwórz pełną reklamę A2C1\"><video muted playsinline preload=\"none\" data-case-src=\"assets/media/opel-hook-a2.mp4\" aria-label=\"Hook A2C1\"></video><span class=\"variant-play\">▶ Pełna reklama</span></button><p>To auto wygląda drogo.</p></article><article class=\"variant-card\" style=\"--order:2\"><div class=\"variant-top\"><b>A3C1</b><span>03 / 04</span></div><button class=\"variant-movie\" data-case-variant=\"2\" aria-label=\"Odtwórz pełną reklamę A3C1\"><video muted playsinline preload=\"none\" data-case-src=\"assets/media/opel-hook-a3.mp4\" aria-label=\"Hook A3C1\"></video><span class=\"variant-play\">▶ Pełna reklama</span></button><p>Ile wynosi rata za to auto?</p></article><article class=\"variant-card\" style=\"--order:3\"><div class=\"variant-top\"><b>A4C1</b><span>04 / 04</span></div><button class=\"variant-movie\" data-case-variant=\"3\" aria-label=\"Odtwórz pełną reklamę A4C1\"><video muted playsinline preload=\"none\" data-case-src=\"assets/media/opel-hook-a4.mp4\" aria-label=\"Hook A4C1\"></video><span class=\"variant-play\">▶ Pełna reklama</span></button><p>Masz trzy sekundy.</p></article></div><div class=\"variant-caption\"><span>4 HOOKI · CTA C1</span><button class=\"variant-replay\" data-case-replay>↻ Odtwórz hooki ponownie</button></div></div>"},{"title":"Kampania","description":"Meta Ads: zestaw Rolka 1 – Opel, cel kontaktowy, 4 kreacje, budżet całkowity 300 zł. Okres 19.10–13.11.2026.","body":"<div class=\"case-config\"><div class=\"config-intro\"><small>05 / META ADS</small><strong>300 zł</strong><span>Budżet całkowity zestawu</span><div class=\"config-points\"><div><b>+80 km</b><span>Chojnice</span></div><div><b>26 dni</b><span>Okres kampanii</span></div></div></div><div class=\"config-diagram\"><div class=\"config-adset\"><small>ZESTAW REKLAM</small><b>Rolka 1 · Opel</b></div><div class=\"config-branches\"><div style=\"--order:0\"><span></span><b>A1C1</b></div><div style=\"--order:1\"><span></span><b>A2C1</b></div><div style=\"--order:2\"><span></span><b>A3C1</b></div><div style=\"--order:3\"><span></span><b>A4C1</b></div></div><div class=\"config-form\"><svg viewBox=\"0 0 40 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><rect x=\"4\" y=\"3\" width=\"32\" height=\"42\" rx=\"4\"/><path d=\"M11 14h18M11 22h18M11 30h10m3 6 4 4 8-10\"/></svg><div><small>CEL</small><b>Formularz kontaktowy</b></div></div></div></div>"},{"title":"Wyniki","description":"18 kontaktów formularzowych w zestawie Opel. A4C1 dała najwięcej leadów, A3C1 najniższy CPL. Nie są to wyniki sprzedaży usługi.","body":"<div class=\"case-results\"><div class=\"result-main\"><small>19.10–13.11.2026 / OPEL</small><div class=\"case-big-result\"><strong data-case-total>18</strong><span>pozyskanych<br>leadów</span></div><div class=\"case-result-grid\"><div><b>16,62 zł</b><span>średni CPL</span></div><div><b>299,22 zł</b><span>wydana kwota</span></div><div><b>4 353</b><span>zasięg</span></div><div><b>2,14</b><span>częstotliwość</span></div></div></div><div class=\"result-bars\"><small>WYNIKI KREACJI / LEADY · CPL</small><div class=\"result-bar\" style=\"--order:0;--bar:100%\"><div><b>A4C1</b><strong>10</strong><span>16,12 zł</span></div><i><em></em></i></div><div class=\"result-bar\" style=\"--order:1;--bar:40%\"><div><b>A1C1</b><strong>4</strong><span>20,80 zł</span></div><i><em></em></i></div><div class=\"result-bar\" style=\"--order:2;--bar:20%\"><div><b>A2C1</b><strong>2</strong><span>16,72 zł</span></div><i><em></em></i></div><div class=\"result-bar\" style=\"--order:3;--bar:20%\"><div><b>A3C1</b><strong>2</strong><span>10,71 zł</span></div><i><em></em></i></div><p>A4C1 · największy wolumen<br>A3C1 · najniższy CPL</p></div></div>"}];
 const opelFilm={id:'opel-a4c1',category:'case',title:'A4C1 · reklama leasingowa',type:'drive',aspect:'vertical',url:'https://drive.google.com/file/d/1VSEi7lfuYvNsRSKffNk3RQ7D4HLCPF4r/view?usp=sharing',poster:'assets/media/opel-poster.webp',description:'Finalna reklama A4C1. 10 kontaktów przy CPL 16,12 zł. Największy wolumen w zestawie Opel.'};
@@ -121,13 +119,20 @@ let raf=0,active=-1,lastCamera=-1,lastReel=-1,lastAlbum=-1,lastPhoto=-1,lastPort
 const morph=q('.morph-layer'),morphImg=q('#morph-image'),floating=q('#floating-photos'),bridge=q('.transition-bridge');
 const bridges={};
 const hold=i=>i===12?.98:i===3?.68:i===2?.72:i===9?.88:.76;
-document.addEventListener('error',e=>{const img=e.target;if(!(img instanceof HTMLImageElement)||img.classList.contains('hero-portrait')||img.dataset.fallback==='1')return;if(['tablet-image','tablet-other'].includes(img.id)&&img.src.includes('/maxresdefault.jpg')){img.dataset.fallback='1';img.src=img.src.replace('/maxresdefault.jpg','/mqdefault.jpg');return}if(!img.src.includes('images.unsplash.com'))return;img.dataset.fallback='1';img.src=media.wide},true);
+function recoverPoster(img){if(!(img instanceof HTMLImageElement)||img.classList.contains('hero-portrait')||img.dataset.fallback==='1')return;if(img.src.includes('i.ytimg.com/vi/')){
+ const id=img.src.split('/vi/')[1].split('/')[0];
+ if(img.src.endsWith('maxresdefault.jpg'))img.src=img.src.replace('/maxresdefault.jpg','/mqdefault.jpg');
+ else{img.dataset.fallback='1';img.src='assets/'+id+'.svg'}
+ return
+}}
+document.addEventListener('error',e=>recoverPoster(e.target),true);
+
 for(const img of [q('#tablet-image'),q('#tablet-other')])img.addEventListener('load',()=>{if(img.src.includes('/maxresdefault.jpg')&&img.naturalWidth<640)img.src=img.src.replace('/maxresdefault.jpg','/mqdefault.jpg')});
 function assignImage(img,src){if(img.getAttribute('src')===src)return;img.dataset.fallback='0';img.src=src}
 // Actual photos and preview videos are requested on demand rather than preloaded as a whole library.
 // Each page holds a separate stack, sharing a single photo-sized slot.
 const albumSlots=[q('#album-left'),q('#album-right')];albumSlots.forEach(e=>e.classList.add('album-print'));
-for(let i=2;i<landscapes.length;i++){const img=document.createElement('img');img.className='album-print';img.loading='lazy';img.src=landscapes[i].src;img.alt=landscapes[i].title;q(i%2===0?'.album-page.left':'.album-page.right').append(img);albumSlots.push(img)}
+for(let i=2;i<landscapes.length;i++){const img=document.createElement('img');img.className='album-print';img.decoding='async';img.dataset.stageSrc=landscapes[i].src;img.alt=landscapes[i].title;q(i%2===0?'.album-page.left':'.album-page.right').append(img);albumSlots.push(img)}
 for(let i=0;i<landscapes.length;i++){const p=landscapes[i],source=albumSlots[i];source.dataset.albumIndex=String(i);const f=document.createElement('div');f.className='floating-photo';f.style.aspectRatio=p.width+'/'+p.height;const img=document.createElement('img');img.dataset.src=p.src;img.alt='';img.loading='lazy';f.append(img);floating.append(f)}
 const floats=qa('.floating-photo');
 function rgb(s){
@@ -172,12 +177,19 @@ pageImage(q('.paper-left img'),closed?null:turning?(flip<.5?old[0]:next[0]):broc
 pageImage(q('.paper-right img'),closed&&spread===brochureSpreads.length-1?9:turning?next[1]:brochureSpreads[spread][1]);
 if(turning){pageImage(q('.book-front'),old[1]);pageImage(q('.book-back'),next[0]);}
 const gi=frameIndex(clamp(((p-2/3)*3-.20)/.80),socialGraphics.length);if(gi!==lastGraphic){lastGraphic=gi;assignImage(q('.flyer img'),socialGraphics[gi].src);q('.flyer img').alt=socialGraphics[gi].title;}const m=reduced.matches?0:1,first=ease(clamp(p/.33)),second=ease(clamp((p-.25)/.43)),third=ease(clamp((p-.57)/.43)),sweep=Math.sin(p*Math.PI);vars(q('.print-art'),{'board-y':m*mix(5,0,first),'board-r':0,'board-s':mix(1,.92+.08*first-.035*third,m),'book-y':m*mix(22,-12,second),'book-r':m*mix(-2,1,second),'book-s':mix(1,.74+.26*second-.03*third,m),'flyer-y':m*mix(23,-7,third),'flyer-r':m*mix(2,-1.5,third),'flyer-s':mix(1,.76+.24*third,m)});q('.print-art').dataset.focus=p<.33?'billboard':p<.67?'brochure':'flyer'}
-function setActive(i){if(active===i)return;if(active===1&&i!==1){stopFilm();syncTabletPreview(true)}if(active===2&&i!==2)stopReel();if(active===8&&i!==8){stopOrganic();organicVideos.forEach(v=>{if(v.hasAttribute('src')){v.removeAttribute('src');v.load()}})}if(active===9&&i!==9){stopCasePreview();casePanels.forEach(p=>p.querySelectorAll('video[src]').forEach(v=>{v.removeAttribute('src');v.load()}));casePrefetched=false}if(active===10&&i!==10){releaseInlineApp()}active=i;stage.dataset.scene=String(i);q('#chapter-num').textContent=String(chapters[i]+1).padStart(2,'0');q('#chapter-label').textContent=labels[i];q('#scene-index').dataset.index=['all','wide','vertical','design','photo','photo','photo','photo','marketing','case','tech','all','photo','photo','photo','all','photo','photo','marketing','photo','photo'][i];qa('[data-nav]').forEach(x=>Number(x.dataset.nav)===chapters[i]?x.setAttribute('aria-current','step'):x.removeAttribute('aria-current'));scenes.forEach((s,j)=>{if(j!==i&&s.contains(document.activeElement)&&document.activeElement instanceof HTMLElement)document.activeElement.blur();s.setAttribute('aria-hidden',String(i!==j||flowSceneIds.has(j)));s.inert=i!==j||flowSceneIds.has(j)})}
+function setActive(i){if(active===i)return;if(active===1&&i!==1){stopFilm();syncTabletPreview(true)}if(active===2&&i!==2)stopReel();if(active===8&&i!==8){stopOrganic();organicVideos.forEach(v=>{if(v.hasAttribute('src')){v.removeAttribute('src');v.load()}})}if(active===9&&i!==9){stopCasePreview();casePanels.forEach(p=>p.querySelectorAll('video[src]').forEach(v=>{v.removeAttribute('src');v.load()}));casePrefetched=false}if(active===10&&i!==10){releaseInlineApp()}active=i;stage.dataset.scene=String(i);
+ qa('#main-nav [data-go]').forEach(button=>{
+ const section=i===18||i===11?i:i>0&&i<11?1:-1;
+ if(Number(button.dataset.go)===section)button.setAttribute('aria-current','location');
+ else button.removeAttribute('aria-current');
+ });
+q('#chapter-num').textContent=String(chapters[i]+1).padStart(2,'0');q('#chapter-label').textContent=labels[i];q('#scene-index').dataset.index=['all','wide','vertical','design','photo','photo','photo','photo','marketing','case','tech','all','photo','photo','photo','all','photo','photo','marketing','photo','photo'][i];qa('[data-nav]').forEach(x=>Number(x.dataset.nav)===chapters[i]?x.setAttribute('aria-current','step'):x.removeAttribute('aria-current'));scenes.forEach((s,j)=>{if(j!==i&&s.contains(document.activeElement)&&document.activeElement instanceof HTMLElement)document.activeElement.blur();s.setAttribute('aria-hidden',String(i!==j||flowSceneIds.has(j)));s.inert=i!==j||flowSceneIds.has(j)})}
 function go(i,part=.22,behavior='smooth'){i=clamp(Number(i),0,scenes.length-1);if(!storyOrder.includes(i))i=12;const target=i===0&&part===0?0:starts[i]+timing[i]*clamp(part,0,.98),g=scrollGeometry||measureScrollGeometry();window.scrollTo({top:g.start+g.range*target/total,behavior:reduced.matches?'auto':behavior})}
 function frameIndex(p,n){return Math.min(n-1,Math.floor(clamp(p,0,.999999)*n))}
 function setCamera(p){const i=frameIndex(p,portraits.length);if(i!==lastCamera){lastCamera=i;assignImage(q('#camera-image'),portraits[i].src);q('#camera-image').alt=portraits[i].title;q('#camera-count').textContent=String(i+1).padStart(2,'0')+' / '+String(portraits.length).padStart(2,'0')}const z=reduced.matches?1:mix(.94,1.04,ease(p));q('.camera-body').style.transform='scale('+z+')';q('.camera-body').dataset.zoom=z.toFixed(3)}
 function albumDeparture(i){return i+2>=landscapes.length?Infinity:.08+i*(.56/Math.max(1,landscapes.length-3))}
 function setAlbum(p){
+prepareScene(6);
 const book=q('.album'),r=floating.getBoundingClientRect();
 book.style.setProperty('--flip','0');
 // A page reveals its next print at the exact moment the top print leaves.
@@ -487,7 +499,7 @@ function renderBreakthrough(p,staticMotion){
 const stripPhotos=friendsDirection.strip.map(id=>storySlot(friendsStrip,id));
 const storyGroups=[
  {start:12,end:13,images:[originPhoto]},
- {start:13,end:14,images:[friendsHero,...railPhotos,...stripPhotos],extra:()=>{friendsForeground.style.backgroundImage='url("'+friendsHero.dataset.storySrc+'")';friendsLayer.style.setProperty('--friends-photo-bg','url("'+friendsHero.dataset.storySrc+'")')}},
+ {start:13,end:14,images:[friendsHero,...railPhotos,...stripPhotos],extra:()=>{friendsForeground.style.backgroundImage='url("'+new URL(friendsHero.dataset.storySrc,document.baseURI).href+'")';friendsLayer.style.setProperty('--friends-photo-bg','url("'+new URL(friendsHero.dataset.storySrc,document.baseURI).href+'")')}},
  {start:14,end:20,images:[meetHero,meetMask,...railPhotos,...meetRailPhotos]},
  {start:20,end:15,images:[breakthroughPhoto]},
  {start:15,end:19,images:commissionPhotos}
@@ -531,13 +543,14 @@ function stripTravelAt(t,a,b,c,first,max){
  };
  return t<=b?hermite((t-a)/(b-a),0,first,0,v,b-a):hermite((t-b)/(c-b),first,max,v,0,c-b);
 }
+const storyPlayer=q('#story-player'),storyRange=q('#story-player input'),storyPlay=q('#play-story');
 function renderIndividual(t,alpha){
  const on=alpha>.001,immersive=alpha>.5;
  if(stage.dataset.individual!==String(on))stage.dataset.individual=String(on);
  if(stage.dataset.storyImmersive!==String(immersive)){
   stage.dataset.storyImmersive=String(immersive);
   for(const nav of [q('.header'),q('#chapter-nav')]){nav.inert=immersive;nav.setAttribute('aria-hidden',String(immersive))}
-  q('#story-return').hidden=!immersive;
+  q('#story-return').hidden=q('#story-cuts').hidden=storyPlayer.hidden=!immersive;
  }
  flowCanvas.style.visibility=on?'visible':'hidden';flowCanvas.style.opacity=String(alpha);flowCanvas.setAttribute('aria-hidden',String(!on));flowCanvas.inert=!on;
  warmStory(t);if(!on){stopStoryVideo();return;}
@@ -612,19 +625,43 @@ function renderIndividual(t,alpha){
  flowCanvas.dataset.railTravel=travel.toFixed(2);}
  stripPhotos.forEach((img,i)=>{const a=staticMotion?1:ease(clamp((p1-.055-i*.055)/.20));img.style.opacity=String(a);img.style.transform='translate3d('+((i%2===0?-1:1)*(1-a)*28)+'px,'+((1-a)*36)+'px,0) scale('+(.86+.14*a)+')'});
 }
-function animateResultsHook(p){const s=q('.results-hook'),progress=reduced.matches?1:ease(clamp(p/.57));s.style.setProperty('--hook-progress',String(progress));s.querySelectorAll('[data-hook-value]').forEach((el,i)=>{const a=reduced.matches?1:ease(clamp((p-i*.055)/.45)),num=Number(el.dataset.hookValue);el.textContent=(num*a).toLocaleString('pl-PL',{minimumFractionDigits:i===2?2:0,maximumFractionDigits:i===2?2:0});});}
-function render(){raf=0;const t=timeline(),n=sceneAt(t),raw=clamp((t-starts[n])/timing[n]),next=storyOrder[Math.min(storyOrder.indexOf(n)+1,storyOrder.length-1)],trans=n===next?0:clamp((raw-hold(n))/(1-hold(n))),u=reduced.matches?(trans>.5?1:0):ease(trans),shown=u>=.5?next:n;setActive(shown);stage.style.setProperty('--stage-bg',color(palette[n][0],palette[next][0],u));stage.style.setProperty('--stage-ink',color(palette[n][1],palette[next][1],u));const local=clamp(raw/hold(n));
+function animateResultsHook(p){
+ q('.results-hook').style.setProperty('--hook-progress',reduced.matches?1:ease(clamp(p/.5)));
+}
+// The sticky stage puts all chapters inside the viewport. Native lazy-loading
+// alone would fetch the entire album and contact portrait on the first frame.
+const readyScenes=new Set();
+function prepareScene(id){
+ if(readyScenes.has(id))return;
+ for(const img of scenes[id].querySelectorAll('img[data-stage-src]')){
+  if(!img.hasAttribute('src'))img.src=img.dataset.stageSrc;
+ }
+ readyScenes.add(id);
+}
+function render(){raf=0;const t=timeline(),n=sceneAt(t),raw=clamp((t-starts[n])/timing[n]),next=storyOrder[Math.min(storyOrder.indexOf(n)+1,storyOrder.length-1)],trans=n===next?0:clamp((raw-hold(n))/(1-hold(n))),u=reduced.matches?(trans>.5?1:0):ease(trans),shown=u>=.5?next:n;prepareScene(n);prepareScene(next);setActive(shown);stage.style.setProperty('--stage-bg',color(palette[n][0],palette[next][0],u));stage.style.setProperty('--stage-ink',color(palette[n][1],palette[next][1],u));const local=clamp(raw/hold(n));
+// Split the two compositions with a travelling matte. Keep the camera morph and story blends intact.
+const wipe=!reduced.matches&&[0,18,1,2,3,5,7,8,9,10].includes(n)&&u>0&&u<1;
 const bridgeData=bridges[n],bridgeAlpha=bridgeData&&!reduced.matches?Math.min(ease(trans/.23),ease((1-trans)/.23)):0;bridge.style.visibility=bridgeAlpha>.001?'visible':'hidden';bridge.style.opacity=String(bridgeAlpha);bridge.dataset.active=bridgeAlpha>.001?String(n):'';if(bridgeData&&bridgeAlpha>.001){q('#bridge-kicker').textContent=bridgeData.kicker;q('#bridge-title').textContent=bridgeData.title;q('#bridge-text').textContent=bridgeData.text;if(bridgeAlpha>.48)stage.style.setProperty('--stage-ink','#f1f3f5')}
 for(const sel of ['#camera-image','#portrait-photo','#album-left','#full-photo'])q(sel).style.visibility='';
-for(let i=0;i<scenes.length;i++){const s=scenes[i],opacity=bridgeData&&!reduced.matches?(i===n?1-ease(trans/.36):i===next?ease((trans-.64)/.36):0):(i===n?1-u:i===next?u:0);const visible=opacity>.001&&!flowSceneIds.has(i);s.style.opacity=String(visible?opacity:0);s.style.visibility=visible?'visible':'hidden';s.style.setProperty('--local',String(i===n?local:0));s.style.transform='none';const visual=s.querySelector('.visual');if(visual)visual.style.transform='none';if(visible)fitVisual(s,i===n?local:0);const copy=s.querySelector('.scene-copy');if(copy){const cp=i===n?1-ease(trans/.42):i===next?ease((trans-.55)/.45):0,im=innerWidth<=760&&!reduced.matches?immersion(i,i===n?local:0):0;copy.style.opacity=String(reduced.matches?1:cp*(1-im))}}
+for(let i=0;i<scenes.length;i++){const s=scenes[i],opacity=bridgeData&&!reduced.matches?(i===n?1-ease(trans/.36):i===next?ease((trans-.64)/.36):0):(i===n?1-u:i===next?u:0);const visible=opacity>0&&!flowSceneIds.has(i);
+if(i!==n&&!visible&&s.style.visibility==='hidden')continue;const cutting=wipe&&(i===n||i===next);
+s.style.opacity=String(cutting?1:visible?opacity:0);
+s.style.clipPath=cutting?(i===n?'inset(0 0 '+(100*u)+'% 0)':'inset('+(100*(1-u))+'% 0 0)'):'';
+s.style.visibility=visible?'visible':'hidden';s.style.setProperty('--local',String(i===n?local:0));s.style.transform='none';const visual=s.querySelector('.visual');if(visual)visual.style.transform='none';if(visible)fitVisual(s,i===n?local:0);const copy=s.querySelector('.scene-copy');if(copy){const cp=wipe?1:i===n?1-ease(trans/.42):i===next?ease((trans-.55)/.45):0,im=innerWidth<=760&&!reduced.matches?immersion(i,i===n?local:0):0;copy.style.opacity=String(reduced.matches?1:cp*(1-im))}}
 morph.style.visibility='hidden';
 const flowAlpha=flowSceneIds.has(n)?(flowSceneIds.has(next)?1:1-u):flowSceneIds.has(next)?u:0;renderIndividual(t,flowAlpha);if(n===18||next===18)animateResultsHook(n===18?local:0);if(n===1||next===1)animateFilm(n===1?local:0);if(n===2||next===2){animateReels(n===2?local:0);focusMockup(2,n===2?local:0)}if(n===3||next===3){animatePrint(n===3?local:0);focusMockup(3,n===3?local:0)}if(n===8||next===8)animateOrganic(n===8?local:0);stage.dataset.immersed=String(innerWidth<=760&&!reduced.matches&&immersion(n,local)>.75);
 if(n===4||next===4)setCamera(n===4?local:0);if(n===5||next===5){setGallery('portrait',n===5?local:0);animateEditorial(5,n===5?local:0)}if(n===6||next===6)setAlbum(n===6?local:0);if(n===7||next===7){setGallery('landscape',n===7?local:0);animateEditorial(7,n===7?local:0)}if(n===9||next===9)setCase(n===9?local:0);if(shown===10||next===10&&n!==10&&trans>.2)prepareInlineApp();if(n===10||next===10)animateTechnology(n===10?local:0);if(shown!==10&&appWindow.dataset.interactive==='true')engageApp(false);
 if(n===4&&trans>0&&trans<1&&!reduced.matches)morphBetween('#camera-image','#portrait-photo',trans);
 // Album prints have exited; the next, distinct gallery appears via the normal scene crossfade.
-if(trans>0&&!reduced.matches){const out=scenes[n].querySelector('.visual'),incoming=scenes[next].querySelector('.visual');if(out&&![4,6].includes(n))out.style.transform='translateY('+(-14*u)+'svh)';if(incoming&&![4,6].includes(n))incoming.style.transform='translateY('+((n===1?52:24)*(1-u))+'svh)';}
+if(trans>0&&!wipe&&!reduced.matches){const out=scenes[n].querySelector('.visual'),incoming=scenes[next].querySelector('.visual');if(out&&![4,6].includes(n))out.style.transform='translateY('+(-14*u)+'svh)';if(incoming&&![4,6].includes(n))incoming.style.transform='translateY('+((n===1?52:24)*(1-u))+'svh)';}
 const mp=n===8?(reduced.matches?1:ease(clamp((local-.72)/.18))):storyOrder.indexOf(n)>storyOrder.indexOf(8)?1:0;q('#lead-count').textContent=String(Math.round(94*mp));q('.chart-line').style.strokeDashoffset=String(100*(1-mp));q('.chart-area').style.opacity=String(mp*.65);
-q('#progress').style.width=(t/total*100)+'%'}
+q('#progress').style.width=(t/total*100)+'%';
+ if(!storyPlayer.hidden){
+  const progress=clamp((t-flowStart)/(flowEnd-flowStart));
+  storyRange.value=progress*1000;
+  storyPlayer.style.setProperty('--played',(progress*100)+'%');
+  storyPlayer.classList.toggle('opening',!reduced.matches&&t<flowStart+.27*timing[12]);
+ }}
 function schedule(){if(!raf)raf=requestAnimationFrame(render)}
 const inlineApp=q('#app-inline'),appWindow=q('.app-window'),appLoading=q('.app-loading'),appToggle=q('.app-toggle'),appSurface=q('.app-activate-surface');let appStarted=false,appLoadTimer=0;
 function prepareInlineApp(){if(appStarted)return;appStarted=true;appWindow.dataset.state='loading';inlineApp.src=inlineApp.dataset.src;appLoadTimer=setTimeout(()=>{if(appWindow.dataset.state==='loading'){appLoading.querySelector('strong').textContent='AppSheet nadal się ładuje';appLoading.querySelector('p').textContent='Możesz też otworzyć aplikację w osobnej karcie.'}},12000)}
@@ -641,7 +678,6 @@ const centers=nodes.map(el=>{const r=el.querySelector('.pipeline-icon').getBound
 wire.setAttribute('viewBox','0 0 '+bounds.width+' '+bounds.height);const d=centers.map(([x,y],i)=>(i?'L':'M')+x+' '+y).join(' '),line=q('.pipeline-lit');q('.pipeline-base').setAttribute('d',d);line.setAttribute('d',d);const len=line.getTotalLength(),distance=len*progress;line.style.strokeDasharray=len;line.style.strokeDashoffset=len-distance;const pt=line.getPointAtLength(distance);for(const el of [q('.pipeline-halo'),q('.pipeline-pulse')]){el.setAttribute('cx',pt.x);el.setAttribute('cy',pt.y)}
 let k=0,passed=0;nodes.forEach((el,i)=>{if(i>0)passed+=Math.hypot(centers[i][0]-centers[i-1][0],centers[i][1]-centers[i-1][1]);if(distance>=passed-.01)k=i});nodes.forEach((el,i)=>el.dataset.state=i<k?'done':i===k?'active':'waiting');q('.pipeline-status').textContent=['01 / NOWY LEAD','02 / MAKE ODBIERA SYGNAŁ','03 / E-MAIL WYSŁANY','04 / ZESPÓŁ POWIADOMIONY','05 / KONTAKT Z KLIENTEM'][k];
 }
-function fitHeroName(){const name=q('.hero-name'),spans=[...name.children],available=name.clientWidth;if(!available)return;const mobile=innerWidth<=760;for(const s of spans){s.style.fontSize='100px';const width=Math.max(1,s.scrollWidth);s.style.fontSize=Math.min(mobile?stage.clientHeight*.125:stage.clientHeight*.27,(mobile?available:available*.39)*100/width)+'px'}const hero=q('.hero'),end=name.offsetTop+name.offsetHeight;hero.style.setProperty('--portrait-height',Math.max(1,stage.clientHeight-end-8)+'px')}
 function resize(){
  const w=stage.clientWidth,h=stage.clientHeight,old=scrollGeometry;
  if(!w||!h)return;
@@ -649,26 +685,36 @@ function resize(){
  if(old&&old.width===w&&old.height===h){schedule();return}
  const progress=old?clamp((window.scrollY-old.start)/old.range):0;
  journey.style.height=Math.round((total*.78+1)*h)+'px';
- const intro=q('.app-intro');q('.tech-showcase').style.setProperty('--app-top',Math.max(180,intro.offsetTop+intro.offsetHeight+12)+'px');caseFrame.style.setProperty('--case-media-height',Math.max(150,caseRoot.clientHeight)+'px');fitHeroName();
+ const intro=q('.app-intro');q('.tech-showcase').style.setProperty('--app-top',Math.max(180,intro.offsetTop+intro.offsetHeight+12)+'px');caseFrame.style.setProperty('--case-media-height',Math.max(150,caseRoot.clientHeight)+'px');
  scrollGeometry=measureScrollGeometry();
  // Genuine orientation/layout resize: keep the same scene and local progress.
  if(old){const target=scrollGeometry.start+progress*scrollGeometry.range;if(Math.abs(window.scrollY-target)>1)window.scrollTo({top:target,behavior:'instant'})}
  schedule()
 }
-qa('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go,Number(b.dataset.go)===0?0:.18)));
+
 qa('.case-step').forEach(b=>b.addEventListener('click',()=>go(9,caseScrollPart(Number(b.dataset.step)+.5))));
 for(const [kind,scene] of [['portrait',5],['photo',7]])for(const [action,d] of [['prev',-1],['next',1]])q('#'+kind+'-'+action).addEventListener('click',()=>{const index=kind==='portrait'?lastPortrait:lastPhoto,arr=kind==='portrait'?portraitHighlights:highlights;go(scene,((clamp(index+d,0,arr.length-1)+.5)/arr.length)*hold(scene))});
 qa('[data-film]').forEach(b=>b.addEventListener('click',()=>{const i=Number(b.dataset.film);selectFilm(i);go(1,((i+.5)/films.length)*hold(1),'auto')}));
 q('#film-play').addEventListener('click',()=>{const film=films[selectedFilm],f=film.type==='drive'?originalDrivePlayer(film,true):makeVideoFrame(film,true);if(!f)return;syncTabletPreview(true);q('#tablet-player').replaceChildren(f);q('#tablet-player').hidden=false;q('#film-play').hidden=true;q('#tablet-other').style.opacity='0';schedule()});
-window.addEventListener('scroll',schedule,{passive:true});window.addEventListener('resize',resize,{passive:true});if(window.visualViewport)visualViewport.addEventListener('resize',schedule,{passive:true});if(document.fonts?.ready)document.fonts.ready.then(()=>{fitHeroName();schedule()});resize();setCamera(0);setAlbum(0);setGallery('portrait',0);setGallery('landscape',0);setCase(0);render();
-const demoPhoto='https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=900&q=82',demoFilm='https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=900&q=82';
+window.addEventListener('scroll',schedule,{passive:true});window.addEventListener('resize',resize,{passive:true});if(window.visualViewport)visualViewport.addEventListener('resize',schedule,{passive:true});if(document.fonts?.ready)document.fonts.ready.then(()=>{schedule()});resize();setCase(0);render();
 const projects=[...films,...allReels,{id:'dagrasso-instagram',category:'social',title:'Da Grasso · publikacja na Instagramie',type:'instagram',url:'https://www.instagram.com/p/DQG5_ZADzy2/',poster:'assets/media/foto-da-grasso-8907.webp',subtitle:'FOTOGRAFIA / PUBLIKACJA',description:'Fotografie dla Da Grasso. Oryginalną publikację możesz obejrzeć bezpośrednio na Instagramie lub włączyć osadzony post.'},...businessPhotos.map(p=>({id:'photo-'+p.id,category:'photo',title:p.title,type:'image',src:p.src,poster:p.src,aspect:p.aspect==='portrait'?'vertical':undefined,subtitle:'FOTOGRAFIA'})),{id:'social-results',category:'social',also:'case',title:'Metrohouse · komunikacja i wyniki',type:'social-case',poster:'assets/media/chojnice-info-poster.webp',subtitle:'CASE STUDY / 1,5 MLN WYŚWIETLEŃ',description:'Trzy filary komunikacji i wyniki całego profilu na Facebooku od 16 marca do 13 grudnia 2026 r.'},{id:'case-opel',category:'case',title:'Leasing samochodów · zestaw Opel',type:'case',poster:'assets/media/opel-poster.webp',subtitle:'CASE STUDY / 18 LEADÓW',description:'Od scenariusza do wyniku: 18 leadów przy średnim CPL 16,62 zł.'},opelFilm,{id:'reservation',category:'tech',title:'System rezerwacji mieszkań',type:'appsheet',url:'https://www.appsheet.com/start/17ad4fc1-279b-428d-a4f6-f80031412a59',mobileUrl:'https://www.appsheet.com/newshortcut/17ad4fc1-279b-428d-a4f6-f80031412a59',description:'System stworzony w AppSheet, aby uporządkować obsługę sprzedaży mieszkań: wspólny rejestr lokali i rzutów, aktualne statusy dostępności, kontrola terminów rezerwacji oraz widoki dla agentów i administratora. Wersja demonstracyjna pozwala poznać interfejs bez ingerencji w produkcyjne dane.'},{id:'billboard-metrohouse',category:'design',title:'Metrohouse · billboard',type:'image',src:'assets/media/metrohouse-billboard.webp',poster:'assets/media/metrohouse-billboard.webp',subtitle:'OUTDOOR / BILLBOARD'},{id:'aurivon-b2c',category:'design',title:'Aurivon · broszura B2C',type:'brochure',pages:brochurePages,poster:brochurePages[0],subtitle:'DTP / 10 STRON',description:'Broszura pakietów wykończeniowych. Pełny projekt, wszystkie strony w oryginalnej kolejności.'},...socialGraphics.map(p=>({...p,category:'design',also:p.id==='metrohouse-podsumowanie'?'social':undefined,type:'image',poster:p.src,subtitle:'SOCIAL MEDIA / 4:5'}))];
 const cats=[['all','Wszystkie'],['wide','Wideo 16:9'],['vertical','Wideo 9:16'],['design','Grafika'],['photo','Fotografia'],['marketing','Kampanie'],['case','Case study'],['tech','Technologia'],['social','Social media i copy']];
 let filter='all';
 function el(tag,cls='',text=''){const e=document.createElement(tag);e.className=cls;e.textContent=text;return e}
 function url(value){if(!value)return null;try{const u=new URL(value,location.href);return u.protocol==='https:'||u.origin===location.origin?u:null}catch{return null}}
 function cover(e,p){const u=url(p.poster);if(u){const img=el('img');img.src=u.href;img.alt='';img.loading='lazy';img.decoding='async';e.append(img)}else if(p.type==='appsheet'){e.classList.add('appsheet-cover');e.append(el('strong','','AppSheet · DEMO'))}}
-function index(){dialog.classList.remove('video-detail');dialog.scrollTop=0;q('#media').replaceChildren();q('#library-list').hidden=false;q('#library-detail').hidden=true;q('#library-title').textContent='Indeks prac.';q('#filters').replaceChildren();q('#works').replaceChildren();for(const [id,title] of cats){const b=el('button','',title);b.setAttribute('aria-pressed',String(filter===id));b.onclick=()=>{filter=id;index()};q('#filters').append(b)}for(const p of projects.filter(p=>filter==='all'||p.category===filter||p.also===filter||filter==='marketing'&&['case-opel','social-results'].includes(p.id))){const b=el('button','work-item'),c=el('div','work-cover');cover(c,p);c.append(el('span','',p.type==='demo'?'PODGLĄD DEMO':'OTWÓRZ ↗'));b.append(c,el('strong','',p.title),el('small','',p.type==='demo'?'MATERIAŁ ZASTĘPCZY':p.subtitle||''));b.onclick=()=>detail(p);q('#works').append(b)}}
+const search=q('#search'),navImages=q('.image-nav');
+let imageList=[],currentImage=-1,positionInIndex=0;
+function normalizeSearch(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('ł','l')}
+function matchProject(p){
+ const term=normalizeSearch(search.value.trim());
+ return (filter==='all'||p.category===filter||p.also===filter||filter==='marketing'&&['case-opel','social-results'].includes(p.id))&&
+ normalizeSearch([p.title,p.description,p.subtitle,p.id].join(' ')).includes(term);
+}
+function index(){dialog.classList.remove('video-detail','still');dialog.scrollTop=0;q('#media').replaceChildren();q('#library-list').hidden=false;q('#library-detail').hidden=true;q('#library-title').textContent='Indeks prac.';q('#filters').replaceChildren();q('#works').replaceChildren();for(const [id,title] of cats){const b=el('button','',title);b.setAttribute('aria-pressed',String(filter===id));b.onclick=()=>{filter=id;index();q('#filters [aria-pressed=true]').focus({preventScroll:true})};q('#filters').append(b)}const results=projects.filter(matchProject);
+imageList=results.filter(p=>p.type==='image');
+if(!results.length)q('#works').append(el('p','note','Brak wyników. Zmień filtr lub wyszukaj inne hasło.'));
+for(const p of results){const b=el('button','work-item'),c=el('div','work-cover');cover(c,p);c.append(el('span','',p.type==='demo'?'PODGLĄD DEMO':'OTWÓRZ ↗'));b.append(c,el('strong','',p.title),el('small','',p.type==='demo'?'MATERIAŁ ZASTĘPCZY':p.subtitle||''));b.onclick=()=>detail(p);q('#works').append(b)}}
 function embed(p){if(p.type==='appsheet')return url(p.url);if(p.type==='embed')return url(p.embedUrl);if(p.type==='drive'){const u=url(p.url),m=u?.hostname==='drive.google.com'&&u.pathname.match(/^\/file\/d\/([\w-]+)/);return m?new URL('https://drive.google.com/file/d/'+m[1]+'/preview'):null}const u=url(p.url);if(!u)return null;const host=u.hostname.toLowerCase(),path=u.pathname;if(p.type==='youtube'&&['youtu.be','youtube.com','www.youtube.com','m.youtube.com'].includes(host)){const id=host==='youtu.be'?path.split('/')[1]:u.searchParams.get('v')||path.match(/^\/(?:shorts|embed|live)\/([\w-]+)/)?.[1];return id&&/^[\w-]{11}$/.test(id)?new URL('https://www.youtube-nocookie.com/embed/'+id):null}if(p.type==='instagram'&&['instagram.com','www.instagram.com'].includes(host)){const m=path.match(/^\/(p|reel|tv)\/([\w-]+)/);return m?new URL('https://www.instagram.com/'+m[1]+'/'+m[2]+'/embed/'):null}if(p.type==='facebook'&&['facebook.com','www.facebook.com','m.facebook.com','fb.watch'].includes(host)){const target=new URL('https://www.facebook.com/plugins/'+(p.embedKind==='post'?'post':'video')+'.php');target.searchParams.set('href',u.href);return target}return null}
 // Try the original video (no preview transcode) only when a viewer is opened.
  // Drive may return an HTML download/consent page or block browser range requests.
@@ -705,8 +751,296 @@ function fitDetailPlayer(){
 }
 new ResizeObserver(fitDetailPlayer).observe(q('#media'));window.addEventListener('resize',fitDetailPlayer,{passive:true});window.visualViewport?.addEventListener('resize',fitDetailPlayer,{passive:true});
 function brochureReader(p){const reader=el('div','brochure-reader'),controls=el('div','reader-controls'),prev=el('button','','← Poprzednia'),counter=el('span'),next=el('button','','Następna →'),full=el('a','','Powiększ ↗'),img=el('img');let i=0;full.target='_blank';full.rel='noopener noreferrer';function renderPage(){img.src=p.pages[i];img.alt=p.title+' · strona '+(i+1);counter.textContent=(i+1)+' / '+p.pages.length;prev.disabled=i===0;next.disabled=i===p.pages.length-1;full.href=p.pages[i]}prev.onclick=()=>{i=Math.max(0,i-1);renderPage()};next.onclick=()=>{i=Math.min(p.pages.length-1,i+1);renderPage()};controls.append(prev,counter,next,full);reader.append(controls,img);renderPage();return reader}
-function detail(p){dialog.classList.remove('video-detail');q('#library-list').hidden=true;q('#library-detail').hidden=false;q('#library-title').textContent='Realizacja.';dialog.scrollTop=0;q('#media-title').textContent=p.title;q('#media-description').textContent=p.description||(p.type==='demo'?'Materiał zastępczy do oceny projektu.':'');const target=q('#media'),source=q('#source');target.replaceChildren();source.replaceChildren();let m=null;const src=url(p.src),original=url(p.url);if(p.type==='demo'){m=el('div','work-cover');m.style.width='100%';cover(m,p);m.append(el('span','','MATERIAŁ ZASTĘPCZY'))}else if(p.type==='brochure'){m=brochureReader(p)}else if(p.type==='social-case'){m=el('div','social-case-dossier');m.append(q('.social-results-content').cloneNode(true));m.querySelectorAll('[data-social-count]').forEach(e=>e.textContent=Number(e.dataset.socialCount).toLocaleString('pl-PL'));m.querySelector('.social-results-content').style.setProperty('--result-progress','1');const works=el('div','social-dossier-links');for(const id of ['chojnice-info','sonda','paulina-sprzedaz']){const item=projects.find(x=>x.id===id),b=el('button','pill',item.title+' ↗');b.onclick=()=>detail(item);works.append(b)}m.append(works)}else if(p.type==='case'){m=el('div','case-dossier');for(const [i,d] of steps.entries()){const section=el('section','case-dossier-step');section.append(el('small','',String(i+1).padStart(2,'0')+' / 07'),el('h3','',d.title),el('p','',d.description));const body=el('div','case-dossier-body');body.innerHTML=d.body;body.querySelectorAll('video').forEach(v=>{v.src=v.dataset.caseSrc;v.preload='none';v.controls=true});section.append(body);m.append(section)}}else if(p.type==='instagram'){m=el('div','instagram-publication');const preview=el('a','instagram-photo-preview');preview.href=original.href;preview.target='_blank';preview.rel='noopener noreferrer';const photo=el('img');photo.src=url(p.poster).href;photo.alt='Fotografia z realizacji Da Grasso';preview.append(photo);const info=el('div','instagram-publication-copy');info.append(el('small','','FOTOGRAFIA / OPUBLIKOWANA REALIZACJA'),el('h4','','Da Grasso na Instagramie'));const link=el('a','instagram-open','Zobacz oryginalny post ↗');link.href=original.href;link.target='_blank';link.rel='noopener noreferrer';const load=el('button','instagram-load','Pokaż osadzony post');load.type='button';const slot=el('div','instagram-embed-slot');load.onclick=()=>{const u=embed(p);if(!u)return;const frame=el('iframe','instagram-frame');frame.src=u.href;frame.title=p.title;frame.loading='eager';frame.referrerPolicy='strict-origin-when-cross-origin';slot.replaceChildren(frame);load.hidden=true;};info.append(link,load);m.append(preview,info,slot);}else if(p.type==='image'&&src){m=el('img');m.src=src.href;m.alt=p.title}else if(p.type==='video'&&src){m=el('video');m.src=src.href;m.controls=true;m.playsInline=true;m.preload='metadata'}else if(p.type==='drive'){m=originalDrivePlayer(p,true)}else{const u=embed(p);if(u){m=el('iframe');m.src=u.href;m.title=p.title;m.allowFullscreen=true;m.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';m.referrerPolicy='strict-origin-when-cross-origin';if(p.type==='instagram'){m.classList.add('instagram-frame');m.loading='lazy'}if(p.type==='appsheet'){m.classList.add('appsheet-frame');m.allow='fullscreen';m.loading='eager'}if(p.type==='embed')m.sandbox='allow-scripts allow-same-origin allow-presentation'}else if(url(p.poster)){m=el('img');m.src=url(p.poster).href;m.alt=p.title}}if(m){if(p.aspect==='vertical')m.classList.add('vertical');target.append(m)}else target.append(el('p','note','Podgląd niedostępny.'));if(original){const a=el('a','',p.type==='appsheet'?'Otwórz aplikację w przeglądarce ↗':p.type==='drive'?'Odtwórz w Google Drive ↗':'Otwórz oryginalną publikację ↗');a.href=original.href;a.target='_blank';a.rel='noopener noreferrer';source.append(a);if(p.type==='appsheet'&&url(p.mobileUrl)){const mobile=el('a','','Wersja mobilna ↗');mobile.href=url(p.mobileUrl).href;mobile.target='_blank';mobile.rel='noopener noreferrer';source.append(mobile)}}dialog.classList.toggle('video-detail',!!m&&(m.tagName==='VIDEO'||m.tagName==='IFRAME'&&!m.classList.contains('appsheet-frame')&&!m.classList.contains('instagram-frame')));q('#back-library').focus({preventScroll:true});dialog.scrollTop=0;fitDetailPlayer();requestAnimationFrame(fitDetailPlayer)}
+function detail(p){
+ if(!q('#library-list').hidden)positionInIndex=dialog.scrollTop;
+ currentImage=imageList.indexOf(p);
+ navImages.hidden=currentImage<0||imageList.length<2;
+ dialog.classList.toggle('still',currentImage>=0);
+ if(!navImages.hidden)navImages.querySelector('span').textContent=(currentImage+1)+' / '+imageList.length;
+ dialog.classList.remove('video-detail');q('#library-list').hidden=true;q('#library-detail').hidden=false;q('#library-title').textContent='Realizacja.';dialog.scrollTop=0;q('#media-title').textContent=p.title;q('#media-description').textContent=p.description||(p.type==='demo'?'Materiał zastępczy do oceny projektu.':'');const target=q('#media'),source=q('#source');target.replaceChildren();source.replaceChildren();let m=null;const src=url(p.src),original=url(p.url);if(p.type==='demo'){m=el('div','work-cover');m.style.width='100%';cover(m,p);m.append(el('span','','MATERIAŁ ZASTĘPCZY'))}else if(p.type==='brochure'){m=brochureReader(p)}else if(p.type==='social-case'){m=el('div','social-case-dossier');m.append(q('.social-results-content').cloneNode(true));m.querySelectorAll('[data-social-count]').forEach(e=>e.textContent=Number(e.dataset.socialCount).toLocaleString('pl-PL'));m.querySelector('.social-results-content').style.setProperty('--result-progress','1');const works=el('div','social-dossier-links');for(const id of ['chojnice-info','sonda','paulina-sprzedaz']){const item=projects.find(x=>x.id===id),b=el('button','pill',item.title+' ↗');b.onclick=()=>detail(item);works.append(b)}m.append(works)}else if(p.type==='case'){m=el('div','case-dossier');for(const [i,d] of steps.entries()){const section=el('section','case-dossier-step');section.append(el('small','',String(i+1).padStart(2,'0')+' / 07'),el('h3','',d.title),el('p','',d.description));const body=el('div','case-dossier-body');body.innerHTML=d.body;body.querySelectorAll('video').forEach(v=>{v.src=v.dataset.caseSrc;v.preload='none';v.controls=true});section.append(body);m.append(section)}}else if(p.type==='instagram'){m=el('div','instagram-publication');const preview=el('a','instagram-photo-preview');preview.href=original.href;preview.target='_blank';preview.rel='noopener noreferrer';const photo=el('img');photo.src=url(p.poster).href;photo.alt='Fotografia z realizacji Da Grasso';preview.append(photo);const info=el('div','instagram-publication-copy');info.append(el('small','','FOTOGRAFIA / OPUBLIKOWANA REALIZACJA'),el('h4','','Da Grasso na Instagramie'));const link=el('a','instagram-open','Zobacz oryginalny post ↗');link.href=original.href;link.target='_blank';link.rel='noopener noreferrer';const load=el('button','instagram-load','Pokaż osadzony post');load.type='button';const slot=el('div','instagram-embed-slot');load.onclick=()=>{const u=embed(p);if(!u)return;const frame=el('iframe','instagram-frame');frame.src=u.href;frame.title=p.title;frame.loading='eager';frame.referrerPolicy='strict-origin-when-cross-origin';slot.replaceChildren(frame);load.hidden=true;};info.append(link,load);m.append(preview,info,slot);}else if(p.type==='image'&&src){m=el('img');m.src=src.href;m.alt=p.title}else if(p.type==='video'&&src){m=el('video');m.src=src.href;m.controls=true;m.playsInline=true;m.preload='metadata'}else if(p.type==='drive'){m=originalDrivePlayer(p,true)}else{const u=embed(p);if(u){m=el('iframe');m.src=u.href;m.title=p.title;m.allowFullscreen=true;m.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';m.referrerPolicy='strict-origin-when-cross-origin';if(p.type==='instagram'){m.classList.add('instagram-frame');m.loading='lazy'}if(p.type==='appsheet'){m.classList.add('appsheet-frame');m.allow='fullscreen';m.loading='eager'}if(p.type==='embed')m.sandbox='allow-scripts allow-same-origin allow-presentation'}else if(url(p.poster)){m=el('img');m.src=url(p.poster).href;m.alt=p.title}}if(m){if(p.aspect==='vertical')m.classList.add('vertical');target.append(m)}else target.append(el('p','note','Podgląd niedostępny.'));if(original){const a=el('a','',p.type==='appsheet'?'Otwórz aplikację w przeglądarce ↗':p.type==='drive'?'Odtwórz w Google Drive ↗':'Otwórz oryginalną publikację ↗');a.href=original.href;a.target='_blank';a.rel='noopener noreferrer';source.append(a);if(p.type==='appsheet'&&url(p.mobileUrl)){const mobile=el('a','','Wersja mobilna ↗');mobile.href=url(p.mobileUrl).href;mobile.target='_blank';mobile.rel='noopener noreferrer';source.append(mobile)}}dialog.classList.toggle('video-detail',!!m&&(m.tagName==='VIDEO'||m.tagName==='IFRAME'&&!m.classList.contains('appsheet-frame')&&!m.classList.contains('instagram-frame')));q('#back-library').focus({preventScroll:true});dialog.scrollTop=0;fitDetailPlayer();requestAnimationFrame(fitDetailPlayer)}
 document.addEventListener('click',e=>{const replay=e.target.closest('[data-case-replay]');if(replay){const panel=replay.closest('.case-variants');panel.querySelectorAll('video').forEach(v=>{if(!v.hasAttribute('src'))v.src=v.dataset.caseSrc;v.loop=false;v.currentTime=0;v.play().catch(()=>{})});return}const b=e.target.closest('[data-case-variant]');if(b){const v=caseVariants[Number(b.dataset.caseVariant)];if(!v)return;stopCasePreview();filter='case';index();if(!dialog.open)dialog.showModal();detail({...opelFilm,title:v.id+' · reklama leasingowa',url:v.url,description:v.leads+' kontakty formularzowe · CPL '+v.cpl+' zł.'})}});
-q('[data-book-reader]').addEventListener('click',()=>{filter='design';index();if(!dialog.open)dialog.showModal();detail(projects.find(p=>p.id==='aurivon-b2c'))});qa('[data-case-open]').forEach(b=>b.addEventListener('click',()=>{filter='case';index();if(!dialog.open)dialog.showModal();stopCasePreview();detail(projects.find(p=>p.id==='case-opel'))}));qa('[data-index]').forEach(b=>b.addEventListener('click',()=>{filter=b.dataset.index;index();if(!dialog.open)dialog.showModal();if(reelVideo.hasAttribute('src'))stopReel();stopCasePreview()}));q('#reel-play').addEventListener('click',()=>{filter='vertical';index();if(!dialog.open)dialog.showModal();if(reelVideo.hasAttribute('src'))stopReel();detail(reels[Math.max(0,lastReel)])});qa('[data-social-work]').forEach(b=>b.addEventListener('click',()=>{filter='social';index();if(!dialog.open)dialog.showModal();stopOrganic();const p=projects.find(p=>p.id===b.dataset.socialWork);if(p)detail(p)}));qa('[data-tech]').forEach(b=>b.addEventListener('click',()=>{filter='tech';index();if(!dialog.open)dialog.showModal();const p=projects.find(p=>p.id===b.dataset.tech);if(p)detail(p)}));q('#close-library').onclick=()=>dialog.close();q('#back-library').onclick=index;q('#all-works').onclick=()=>{filter='all';index()};dialog.addEventListener('close',()=>{dialog.classList.remove('video-detail');q('#media').replaceChildren();schedule()});document.addEventListener('visibilitychange',()=>{if(document.hidden){if(reelVideo.hasAttribute('src'))stopReel();stopCasePreview();stopOrganic()}else schedule()});
+q('[data-book-reader]').addEventListener('click',()=>{filter='design';index();if(!dialog.open)dialog.showModal();detail(projects.find(p=>p.id==='aurivon-b2c'))});qa('[data-case-open]').forEach(b=>b.addEventListener('click',()=>{filter='case';index();if(!dialog.open)dialog.showModal();stopCasePreview();detail(projects.find(p=>p.id==='case-opel'))}));qa('[data-index]').forEach(b=>b.addEventListener('click',()=>{filter=b.dataset.index;index();if(!dialog.open)dialog.showModal();if(reelVideo.hasAttribute('src'))stopReel();stopCasePreview()}));q('#reel-play').addEventListener('click',()=>{filter='vertical';index();if(!dialog.open)dialog.showModal();if(reelVideo.hasAttribute('src'))stopReel();detail(reels[Math.max(0,lastReel)])});qa('[data-social-work]').forEach(b=>b.addEventListener('click',()=>{filter='social';index();if(!dialog.open)dialog.showModal();stopOrganic();const p=projects.find(p=>p.id===b.dataset.socialWork);if(p)detail(p)}));qa('[data-tech]').forEach(b=>b.addEventListener('click',()=>{filter='tech';index();if(!dialog.open)dialog.showModal();const p=projects.find(p=>p.id===b.dataset.tech);if(p)detail(p)}));q('#close-library').onclick=()=>dialog.close();q('#back-library').onclick=()=>{
+ const y=positionInIndex;index();dialog.scrollTop=y;
+};q('#all-works').onclick=()=>{search.value='';filter='all';index()};dialog.addEventListener('close',()=>{search.value='';dialog.classList.remove('video-detail','still');q('#media').replaceChildren();schedule()});document.addEventListener('visibilitychange',()=>{if(document.hidden){if(reelVideo.hasAttribute('src'))stopReel();stopCasePreview();stopOrganic()}else schedule()});
 // Show source attribution inside the library, without adding a distracting separate chapter.
-const credits=q('#credits');if(credits){const info=document.createElement('details');info.className='credit-link';const sum=document.createElement('summary');sum.textContent='Źródła materiałów demonstracyjnych';info.append(sum);credits.hidden=false;info.append(credits);q('#library-list').append(info)}
+const credits=q('#credits');if(credits){const info=document.createElement('details');info.className='credit-link';const sum=document.createElement('summary');sum.textContent='Źródła materiałów';info.append(sum);credits.hidden=false;info.append(credits);q('#library-list').append(info)}
+
+// Opening contact sheet. Decode the next still before the shutter moves.
+const thumbnails=qa('.thumbnails button');
+const frames=q('.frames');
+let frameNumber=0,frameRequest=0;
+async function switchFrame(to){
+ const index=(to+thumbnails.length)%thumbnails.length;
+ if(index===frameNumber)return;
+ const request=++frameRequest,reverse=to<frameNumber;
+ frameNumber=index;
+ thumbnails.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
+ q('.frame-info span').textContent=String(index+1).padStart(2,'0');
+ const layer=el('div','frame'),img=el('img');
+ layer.dataset.frame=index;
+ img.src=thumbnails[index].firstChild.src;
+ img.alt=thumbnails[index].ariaLabel;
+ if(!index)img.className='hero-portrait';
+ layer.append(img);
+ try{await img.decode()}catch{return}
+ if(request!==frameRequest)return;
+ const previous=frames.lastElementChild;
+ frames.replaceChildren(previous,layer);
+ if(!reduced.matches){
+  const settings={duration:800,easing:'cubic-bezier(.72,0,.15,1)'};
+  const from=reverse?'inset(0 100% 0 0)':'inset(0 0 0 100%)';
+  img.animate([{transform:'scale(1.09)'},{transform:'scale(1)'}],{...settings,duration:1150});
+  await layer.animate([{clipPath:from},{clipPath:'inset(0 0 0 0)'}],settings).finished;
+ }
+ previous.remove();
+}
+thumbnails.forEach((b,i)=>b.onclick=()=>switchFrame(i));
+// The full still is available even when the responsive backdrop crops the frame.
+q('.open-still').onclick=()=>{
+ filter='photo';index();
+ imageList=thumbnails.map(b=>({
+  type:'image',title:b.ariaLabel,src:b.firstChild.src
+ }));
+ dialog.showModal();detail(imageList[frameNumber]);
+};
+qa('.frame-info button').forEach((b,i)=>b.onclick=()=>switchFrame(frameNumber+(i?1:-1)));
+function swipe(node,move){
+ let start;
+ node.addEventListener('touchstart',e=>{start=e.touches.length===1?e.touches[0]:null},{passive:true});
+ node.addEventListener('touchend',e=>{
+  if(!start)return;
+  const dx=e.changedTouches[0].clientX-start.clientX,dy=e.changedTouches[0].clientY-start.clientY;
+  if(Math.abs(dx)>45&&Math.abs(dx)>2*Math.abs(dy))move(dx<0?1:-1);
+  start=null;
+ },{passive:true});
+}
+swipe(q('.hero'),d=>switchFrame(frameNumber+d));
+q('.hero').addEventListener('pointermove',e=>{
+ if(reduced.matches||e.pointerType!=='mouse')return;
+ vars(frames,{'pan-x':(e.clientX/innerWidth-.5)*12+'px','pan-y':(e.clientY/innerHeight-.5)*10+'px'});
+});
+
+// Deliberate cuts on long jumps avoid scrubbing through unrelated scenes and loading their media.
+const header=q('.header'),menu=q('.menu-trigger');
+function toggleMenu(open){
+ header.classList.toggle('open',open);
+ menu.setAttribute('aria-expanded',String(open));
+}
+menu.onclick=()=>toggleMenu(!header.classList.contains('open'));
+document.addEventListener('click',e=>{if(!menu.contains(e.target)&&!skip.contains(e.target))toggleMenu(false)});
+window.addEventListener('scroll',()=>{if(header.classList.contains('open'))toggleMenu(false)},{passive:true});
+function jump(i,part){
+ stopStoryPlay();
+ toggleMenu(false);
+ const move=()=>go(i,part,'instant');
+ if(reduced.matches||!document.startViewTransition){move();return}
+ document.startViewTransition(()=>{move();render()});
+}
+qa('[data-go]').forEach(b=>b.onclick=()=>{
+ const i=Number(b.dataset.go);
+ jump(i,({0:0,1:.09,2:.06,3:.06,4:.08,8:.09,18:.48,12:.12})[i]??.18);
+});
+const cuts=q('#cuts');
+const storyChapters=[
+ [12,.12,'Pierwszy kadr','story-first-frame'],[13,.45,'Sesje dla znajomych','story-01'],
+ [14,.42,'Zloty samochodowe','story-19'],[20,.66,'Przełomowy kadr','story-breakthrough'],
+ [15,.54,'Pierwsze zlecenia','story-20'],[19,.17,'Poza briefem','story-portrait-8115-mobile'],
+ [16,.08,'W drodze','travel-new-01'],[16,(flightDuration+.6)/timing[16],'Przerwa','travel-new-06'],
+ [17,.09,'Zawodowo','professional-03'],[17,(professionalDuration+1)/timing[17],'Obraz ożył','cinema-master-desktop'],
+ [17,.99,'To dopiero początek','story-ending-portrait']
+];
+const workChapters=[
+ [1,.09,'Film','ola-poster'],[2,.06,'Rolki','mysliborz-poster-62'],[3,.06,'Design i druk','billboard-street-v4'],
+ [4,.08,'Fotografia','portret'],[8,.1,'Komunikacja','chojnice-info-poster'],[9,.09,'Kampania Opel','opel-poster'],
+ [10,.22,'Technologia','wnetrze-04'],[11,.25,'Kontakt','story-ending-portrait']
+];
+function openCuts(story){
+ stopStoryPlay();
+ q('#cuts-title').textContent=story?'Moja historia.':'Realizacje.';
+ const nav=q('#cuts nav');
+ nav.replaceChildren();
+ const chapters=story?storyChapters:workChapters;
+ chapters.forEach(([scene,part,title,id],i)=>{
+  const button=el('button'),img=el('img');
+  img.alt='';img.src='assets/media/'+id+'.webp';img.loading='lazy';
+  button.append(img,el('small','',String(i+1).padStart(2,'0')),el('span','',title));
+  button.onclick=()=>{cuts.close();jump(scene,part)};
+  nav.append(button);
+ });
+ cuts.showModal();cuts.scrollTop=0;
+}
+q('#story-cuts').onclick=()=>openCuts(true);
+q('#main-nav [data-go="1"]').onclick=()=>openCuts(false);
+q('.chapter-readout').onclick=()=>openCuts(false);
+q('#cuts .dismiss').onclick=()=>cuts.close();
+
+// An authored 24-second silent sequence using the original stills and video excerpts.
+// One clock drives the transport, cuts, kinetic type and video seeks, including on mobile.
+const edit=[
+ [0,'Michał Nicki','Creative & Marketing','story-ending-portrait'],
+ [1.65,'Światło.','Fotografia koncertowa','koncert-02','foto-koncert-06-11-29','koncert-03'],
+ [3.15,'Detal.','Fotografia produktowa','foto-h1n-0925','foto-h1n-0911','foto-h1n-0913'],
+ [4.55,'Ruch.','Motoryzacja','story-12'],
+ [5.4,'Ruch.','Motoryzacja','story-06'],
+ [6.25,'Ruch.','Motoryzacja','story-11'],
+ [7.2,'Myślę kadrem.','Film / Ola','ola-preview.mp4'],
+ [10.5,'W pionie.','Wideo / 9:16','owink-preview.mp4','mysliborz-preview-62.mp4','radosna-preview.mp4'],
+ [13.65,'Forma ma cel.','Design / Aurivon','aurivon-b2c-01','aurivon-b2c-02','aurivon-b2c-03'],
+ [15.8,'18 leadów','Opel / Średni CPL 16,62 zł','opel-hook-a1.mp4','opel-hook-a4.mp4','opel-hook-a3.mp4'],
+ [18.3,'1 499 676','Wyświetlenia profilu na Facebooku / Metrohouse / 16.03–13.12.2026','chojnice-info-preview.mp4','sonda-preview.mp4','paulina-sprzedaz-preview.mp4'],
+ [21.5,'Poznaj mnie.','Michał Nicki / michalnicki02@gmail.com','story-first-frame']
+];
+const screening=q('#screening'),screenBox=q('.screen'),seek=q('.transport input'),playToggle=q('.toggle');
+let cut=-1,clock=0,playback=0,playFrame;
+function syncPlayback(){
+ for(const v of screenBox.querySelectorAll('video')){
+  if(!playback)v.pause();
+  else v.play().catch(()=>{});
+ }
+ playToggle.textContent=playback?'Ⅱ':clock>=24?'↺':'▶';
+ playToggle.setAttribute('aria-label',playback?'Pauza':clock>=24?'Od początku':'Odtwórz');
+}
+function drawCut(seeking=false){
+ const index=edit.findLastIndex(([at])=>at<=clock);
+ const [at,title,label,...files]=edit[index];
+ if(cut!==index){
+  screenBox.querySelectorAll('video').forEach(v=>v.pause());
+  cut=index;
+  const film=el('div','rushes');
+  for(const file of files){
+   const video=file.endsWith('.mp4'),node=el(video?'video':'img');
+   if(video){node.muted=true;node.playsInline=true;node.preload='auto'}
+   else node.alt='';
+   node.src='assets/media/'+file+(video?'':'.webp');
+   film.append(node);
+  }
+  film.classList.toggle('triptych',files.length>1);
+  const titleCard=el('div','title-card');
+  titleCard.append(el('strong','',title),el('small','',label));
+  screenBox.replaceChildren(film,titleCard);
+  screenBox.dataset.cut=index;
+  seeking=true;
+  syncPlayback();
+ }
+ if(seeking)for(const v of screenBox.querySelectorAll('video'))v.currentTime=clock-at;
+ seek.value=clock;
+ q('.transport output').value='00:'+String(Math.floor(clock)).padStart(2,'0');
+}
+function tick(now){
+ if(!playback)return;
+ clock=clamp((now-playback)/1000,0,24);
+ drawCut();
+ if(clock>=24)setPlaying(false);
+ else playFrame=requestAnimationFrame(tick);
+}
+function setPlaying(on){
+ cancelAnimationFrame(playFrame);
+ if(on&&clock>=24){clock=0;drawCut(true)}
+ playback=on?performance.now()-clock*1000:0;
+ syncPlayback();
+ if(on)playFrame=requestAnimationFrame(tick);
+}
+q('.watch').onclick=()=>{screening.showModal();clock=0;drawCut();setPlaying(true)};
+playToggle.onclick=screenBox.onclick=()=>setPlaying(!playback);
+seek.oninput=()=>{clock=Number(seek.value);if(playback)playback=performance.now()-clock*1000;drawCut(true)};
+q('#screening .dismiss').onclick=()=>screening.close();
+const expand=q('#screening .expand');
+let screeningFullscreen=false;
+expand.hidden=!document.fullscreenEnabled;
+expand.onclick=async()=>{
+ if(document.fullscreenElement){await document.exitFullscreen();screeningFullscreen=false;return}
+ try{await document.documentElement.requestFullscreen();screeningFullscreen=true}
+ catch{expand.hidden=true}
+};
+screening.onclose=()=>{
+ setPlaying(false);screenBox.replaceChildren();cut=-1;
+ if(screeningFullscreen&&document.fullscreenElement===document.documentElement)document.exitFullscreen();screeningFullscreen=false;
+};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&screening.open)setPlaying(false)});
+screening.addEventListener('keydown',e=>{
+ if(e.code==='Space'){e.preventDefault();setPlaying(!playback)}
+});
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape')toggleMenu(false);
+ if(e.target.matches('input,textarea')||e.metaKey||e.altKey||e.ctrlKey)return;
+ const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;
+ if(screening.open){
+
+  if(d){seek.value=clamp(clock+d*2,0,24);seek.oninput()}
+ }else if(d&&!cuts.open){
+  if(dialog.open)stepImage(d);
+  else if(active===0)switchFrame(frameNumber+d);
+  else if([5,7].includes(active))q((active===5?'#portrait-':'#photo-')+(d>0?'next':'prev')).click();
+ }
+});
+
+search.addEventListener('input',index);
+function stepImage(delta){
+ if(navImages.hidden||q('#library-detail').hidden)return;
+ detail(imageList[(currentImage+delta+imageList.length)%imageList.length]);
+}
+qa('.image-nav button').forEach((b,i)=>b.onclick=()=>stepImage(i?1:-1));
+swipe(q('#media'),stepImage);
+for(const img of qa('.photo-full .editorial-card img,.photo-full .full-photo')){
+ img.tabIndex=0;
+ img.setAttribute('role','button');
+ img.onclick=()=>{
+  const item=projects.find(p=>p.type==='image'&&p.src===img.getAttribute('src'));
+  if(!item)return;
+  filter='photo';index();dialog.showModal();detail(item);
+ };
+ img.onkeydown=e=>{if(e.key==='Enter'||e.code==='Space'){e.preventDefault();img.click()}};
+}
+qa('.rail [data-nav]').forEach(button=>button.title=button.ariaLabel);
+const skip=q('.skip');
+skip.onclick=e=>{
+ e.preventDefault();
+ if(getComputedStyle(menu).display!=='none'){toggleMenu(true)}
+ q('#main-nav button').focus({preventScroll:true});
+};
+
+// Optional hands-free cut. Each key pairs an existing scroll cue with elapsed seconds.
+// Longer holds allow the origin caption and the three travel essays to be read.
+const score=[
+ [0,flowStart],[2.5,flowStart+.27*timing[12]],[6,flowStart+.84*timing[12]],
+ [10,starts[13]],[20,starts[14]],[29,starts[20]],[37,starts[15]],[44,starts[19]],
+ [59,starts[16]],[73,starts[16]+flightDuration],[81,starts[17]],
+ [94,starts[17]+professionalDuration],[100.5,flowEnd-storyEndingDuration],[104,flowEnd]
+];
+function mapCue(value,input){
+ const next=score.findIndex(pair=>pair[input]>=value);
+ if(next<0)return score.at(-1)[1-input];
+ if(next===0)return score[0][1-input];
+ const a=score[next-1],b=score[next];
+ return mix(a[1-input],b[1-input],(value-a[input])/(b[input]-a[input]));
+}
+let storyFrame=0;
+function stopStoryPlay(){
+ if(!storyFrame)return;
+ cancelAnimationFrame(storyFrame);storyFrame=0;
+ storyPlay.firstChild.textContent='▶';storyPlay.lastChild.textContent='Odtwórz historię';
+}
+function seekStory(cue){
+ const g=scrollGeometry;
+ window.scrollTo({top:g.start+g.range*cue/total,behavior:'instant'});
+}
+storyPlay.onclick=()=>{
+ if(storyFrame){stopStoryPlay();return}
+ const start=performance.now()-(timeline()>flowEnd-.1?0:mapCue(timeline(),1)*1000);
+ storyPlay.firstChild.textContent='Ⅱ';storyPlay.lastChild.textContent='Pauza';
+ function advance(now){
+  const seconds=(now-start)/1000;
+  seekStory(mapCue(seconds,0));
+  if(seconds>=score.at(-1)[0])stopStoryPlay();
+  else storyFrame=requestAnimationFrame(advance);
+ }
+ storyFrame=requestAnimationFrame(advance);
+};
+storyRange.oninput=()=>{
+ stopStoryPlay();seekStory(mix(flowStart,flowEnd,Number(storyRange.value)/1000));
+};
+for(const event of ['wheel','touchmove','visibilitychange','keydown'])document.addEventListener(event,e=>{
+ if(e.target===storyPlay&&['Enter',' '].includes(e.key))return;
+ stopStoryPlay();
+},{passive:true});
+document.addEventListener('pointerdown',e=>{if(!storyPlay.contains(e.target))stopStoryPlay()},{passive:true});

@@ -1,5 +1,32 @@
-# Michał Nicki — portfolio
-Single sticky-stage timeline design preview. 12 visual beats / 9 navigation chapters. Separate portrait and landscape full-screen photo sequences; contained device compositions; two user-supplied YouTube embeds; technology chapter; vector camera. Only reels has a phone. Local portrait remains full-resolution. Demo assets marked. No duplicate frontend files. Browser QA tests geometry, gallery navigation and embed source.
+# Michał Nicki — portfolio V5
+
+Eksperyment na gałęzi `v5-experimental` wyprowadzonej z `v4-dual` (`e31df08`). Wersja statyczna zawiera `index.html` i katalog `assets/`. Gotowe warianty zdjęć, lokalne podglądy filmowe i finał historii pochodzą z opublikowanego portfolio Michała. Skrypty przygotowujące multimedia w V4 nie są potrzebne do uruchomienia V5.
+
+## Podgląd
+
+Z katalogu repozytorium uruchom `python3 -m http.server 3000 --bind 127.0.0.1` i otwórz [portfolio](http://127.0.0.1:3000/). Do publikacji statycznej wystarczą plik HTML i zasoby. Pełne filmy, Instagram i demo AppSheet wymagają połączenia z zewnętrznymi usługami. Strona zachowuje linki do oryginałów.
+
+## Obsługa
+
+- Na okładce gest w bok, strzałki i miniatury zmieniają kadr. Kliknięcie zdjęcia otwiera pełną kompozycję.
+- Showreel działa przez 24 sekundy. Spacja zatrzymuje i wznawia pokaz, a suwak pozwala wybrać moment.
+- „Realizacje” prowadzą do wyboru rozdziału. „Wyniki” pokazują liczby wraz z zakresem pomiaru.
+- „Indeks prac” pozwala filtrować i szukać bez polskich znaków. W powiększeniu zdjęcia można zmieniać strzałkami i gestem. Escape zamyka okno.
+- „Moja historia” działa z przewijaniem ręcznym i odtwarzaniem na żądanie. Przewijanie przerywa automatyczny przebieg. Przyciski u dołu służą do wyboru scen, pauzy i powrotu do portfolio.
+- Ruch w interfejsie respektuje systemową preferencję ograniczenia animacji. Pokazy multimedialne startują na żądanie. Nowe sekwencje nie zawierają muzyki.
+
+## Testy w Chromium
+
+Po uruchomieniu lokalnego podglądu w osobnym terminalu wykonaj w katalogu projektu poniższe polecenia.
+
+```sh
+npm install --no-save playwright
+npx playwright install chromium
+mkdir -p qa
+PREVIEW_URL=http://127.0.0.1:3000 node tests/browser.cjs
+```
+
+Zmienna `CHROMIUM_PATH` pozwala wskazać zainstalowaną przeglądarkę. Testy sprawdzają układ, sterowanie, źródła, kolejność i przejścia między scenami. Nie potwierdzają uprawnień do zewnętrznych aplikacji. Poniżej zostają wcześniejsze notatki o materiałach i ich pochodzeniu.
 
 ## Mandatory maintenance rules / zasady pracy
 - Edit the existing canonical files in place: index.html, assets/site.css, assets/site.js, tests/browser.cjs and the existing workflow where relevant.
