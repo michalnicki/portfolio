@@ -55,9 +55,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          test "$(gh api repos/michalnicki/portfolio/actions/runs/49503716373 --jq .head_sha)" = "0789bfae1d93557f2123fc0e5189447e3463ced0"
-          gh run watch 49503716373 --repo michalnicki/portfolio --exit-status --interval 5
-          test "$(gh api repos/michalnicki/portfolio/actions/runs/49503716373 --jq .conclusion)" = "success"
+          test "$(gh api repos/michalnicki/portfolio/actions/runs/49507318282 --jq .head_sha)" = "f2601398328f7854587f59203a691d1ad902343b"
+          gh run watch 49507318282 --repo michalnicki/portfolio --exit-status --interval 5
+          test "$(gh api repos/michalnicki/portfolio/actions/runs/49507318282 --jq .conclusion)" = "success"
       - name: Test independent V5 experimental preview
         timeout-minutes: 15
         run: |
@@ -82,8 +82,6 @@ jobs:
       - name: Stage production files only
         run: |
           mkdir -p /tmp/portfolio-site
-          cp index.html /tmp/portfolio-site/
-          cp -r assets /tmp/portfolio-site/
           # Publish only a V2 commit that passed the independent preview tests.
           git fetch --no-tags --depth=1 origin e175521e97733a02e4fbc99785d208d7308693e4
           mkdir -p /tmp/portfolio-site/v2
@@ -99,7 +97,7 @@ jobs:
           test -s /tmp/portfolio-site/v3/assets/site.css
           test -s /tmp/portfolio-site/v3/assets/site.js
           # Publish V4 alongside the immutable V2 and V3 reference builds.
-          git fetch --no-tags --depth=1 origin 0789bfae1d93557f2123fc0e5189447e3463ced0
+          git fetch --no-tags --depth=1 origin f2601398328f7854587f59203a691d1ad902343b
           mkdir -p /tmp/portfolio-site/v4
           git archive FETCH_HEAD index.html assets | tar -x -C /tmp/portfolio-site/v4
           test -s /tmp/portfolio-site/v4/index.html
@@ -112,7 +110,7 @@ jobs:
           name: v4-static-preview
           path: /tmp/portfolio-site/v4
           github-token: ${{ github.token }}
-          run-id: 49503716373
+          run-id: 49507318282
       - name: Require all tested V4 media
         run: |
           test -s /tmp/portfolio-site/v4/assets/media/story-ending-portrait.webp
@@ -127,6 +125,7 @@ jobs:
           test -s /tmp/portfolio-site/v4/assets/media/new-drone-forest-house.webp
           test -s /tmp/portfolio-site/v4/assets/media/marketing-portrait.webp
           test -s /tmp/portfolio-site/v4/assets/media/mustang-monochrom.webp
+          test -s /tmp/portfolio-site/v4/assets/media/ostatni-koncert-new.webp
           for variant in desktop wide mobile; do
             test -s "/tmp/portfolio-site/v4/assets/media/cinema-master-${variant}.mp4"
             test -s "/tmp/portfolio-site/v4/assets/media/cinema-master-${variant}.webp"
@@ -143,6 +142,12 @@ jobs:
           for n in $(seq -w 1 13); do
             test -s "/tmp/portfolio-site/v4/assets/media/friends-new-${n}.webp"
           done
+      - name: Promote exact tested V4 build to primary portfolio URL
+        run: |
+          cp /tmp/portfolio-site/v4/index.html /tmp/portfolio-site/index.html
+          cp -a /tmp/portfolio-site/v4/assets /tmp/portfolio-site/assets
+          cmp /tmp/portfolio-site/index.html /tmp/portfolio-site/v4/index.html
+          diff -qr /tmp/portfolio-site/assets /tmp/portfolio-site/v4/assets
       - name: Stage tested independent V5 preview
         run: |
           mkdir -p /tmp/portfolio-site/v5
@@ -242,13 +247,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 0789bfae1d93557f2123fc0e5189447e3463ced0
+          ref: f2601398328f7854587f59203a691d1ad902343b
       - uses: actions/download-artifact@v4
         with:
           name: v4-static-preview
           path: .
           github-token: ${{ github.token }}
-          run-id: 49503716373
+          run-id: 49507318282
       - name: Verify published V4 code matches tested source
         run: |
           python3 - <<'PY'
@@ -262,6 +267,7 @@ jobs:
           files += [f'assets/media/friends-new-{i:02d}.webp' for i in range(1,14)]
           files += ['assets/media/story-ending-portrait.webp']
           files += ['assets/media/mustang-monochrom.webp']
+          files += ['assets/media/ostatni-koncert-new.webp']
           files += ["assets/media/new-bedroom-2836.webp","assets/media/new-drone-0195.webp","assets/media/new-drone-0225.webp","assets/media/new-interior-3326.webp","assets/media/new-interior-3338.webp","assets/media/new-interior-3353.webp","assets/media/new-drone-0343.webp","assets/media/new-interior-3361.webp","assets/media/new-drone-forest-house.webp","assets/media/marketing-portrait.webp"]
           files += [f'assets/media/cinema-master-{variant}.{ext}' for variant in ('desktop','wide','mobile') for ext in ('mp4','webp')]
           for attempt in range(6):
@@ -281,6 +287,55 @@ jobs:
                   raise SystemExit(str(failed))
               time.sleep(10)
           PY
+
+  verify-public-primary:
+    needs: deploy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: f2601398328f7854587f59203a691d1ad902343b
+      - uses: actions/download-artifact@v4
+        with:
+          name: v4-static-preview
+          path: .
+          github-token: ${{ github.token }}
+          run-id: 49507318282
+      - name: Verify primary URL contains exact tested portfolio
+        run: |
+          python3 - <<'PY'
+          import hashlib, pathlib, time, urllib.request
+          base = 'https://michalnicki.github.io/portfolio/'
+          files = ['index.html', 'assets/site.css', 'assets/site.js', 'assets/mobile-art.css', 'assets/individual-flow.css', 'assets/portrait-michal.webp']
+          files += [str(p) for p in pathlib.Path('assets/media').glob('story-*.webp')]
+          files += ['assets/media/mysliborz-preview-62.mp4', 'assets/media/mysliborz-poster-62.webp', 'assets/media/billboard-street-v4.webp']
+          files += [f'assets/media/professional-{i:02d}.webp' for i in range(1,19)]
+          files += [f'assets/media/travel-new-{i:02d}.webp' for i in range(1,9)]
+          files += [f'assets/media/friends-new-{i:02d}.webp' for i in range(1,14)]
+          files += ['assets/media/story-ending-portrait.webp']
+          files += ['assets/media/mustang-monochrom.webp']
+          files += ['assets/media/ostatni-koncert-new.webp']
+          files += ["assets/media/new-bedroom-2836.webp","assets/media/new-drone-0195.webp","assets/media/new-drone-0225.webp","assets/media/new-interior-3326.webp","assets/media/new-interior-3338.webp","assets/media/new-interior-3353.webp","assets/media/new-drone-0343.webp","assets/media/new-interior-3361.webp","assets/media/new-drone-forest-house.webp","assets/media/marketing-portrait.webp"]
+          files += [f'assets/media/cinema-master-{variant}.{ext}' for variant in ('desktop','wide','mobile') for ext in ('mp4','webp')]
+          files = sorted(set(files + ['assets/mobile-refinement.css']))
+          for attempt in range(6):
+              failed = []
+              for name in files:
+                  try:
+                      req = urllib.request.Request(base + ('' if name == 'index.html' else name), headers={'Cache-Control':'no-cache','User-Agent':'Portfolio-QA/1.0'})
+                      with urllib.request.urlopen(req, timeout=15) as response:
+                          data = response.read()
+                      assert hashlib.sha256(data).digest() == hashlib.sha256(pathlib.Path(name).read_bytes()).digest()
+                      print('PUBLIC PRIMARY OK', name, flush=True)
+                  except Exception as e:
+                      failed.append((name,str(e)))
+              if not failed:
+                  break
+              if attempt == 5:
+                  raise SystemExit(str(failed))
+              time.sleep(10)
+          PY
+
 
   verify-public-v5:
     needs: deploy
