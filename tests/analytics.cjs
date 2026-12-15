@@ -8,6 +8,8 @@ const assert=require('node:assert/strict');
   let requests=0;
   await page.route('https://www.googletagmanager.com/**',r=>{requests++;return r.fulfill({contentType:'application/javascript',body:'/* mocked tag */'});});
   await page.route(base+'/analytics-test',r=>r.fulfill({contentType:'text/html',body:'<div id="stage" data-scene="0"></div><dialog id="library"><div id="library-detail" hidden><h3 id="media-title"></h3></div></dialog><div class="story-ending" hidden inert></div><a href="mailto:test@example.invalid">Kontakt</a><script defer src="/assets/analytics.js"></script>'}));
+  page.on('pageerror',error=>console.error('Analytics page error:',error));
+  await page.route(base+'/assets/analytics.js',r=>r.fulfill({contentType:'application/javascript',body:require('node:fs').readFileSync('assets/analytics.js','utf8')}));
   await page.goto(base+'/analytics-test');
   const consent=page.locator('#portfolio-analytics-consent');
   await consent.getByRole('button',{name:'Odrzuć'}).click();

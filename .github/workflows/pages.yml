@@ -151,6 +151,13 @@ jobs:
           cp -a /tmp/portfolio-site/v4/assets /tmp/portfolio-site/assets
           cmp /tmp/portfolio-site/index.html /tmp/portfolio-site/v4/index.html
           diff -qr /tmp/portfolio-site/assets /tmp/portfolio-site/v4/assets
+      - name: Stage lossless originals on primary portfolio
+        run: |
+          python3 -m venv /tmp/portfolio-original-env
+          /tmp/portfolio-original-env/bin/pip install --quiet gdown
+          /tmp/portfolio-original-env/bin/python scripts/original-videos.py /tmp/portfolio-site scripts/original-videos.json
+          python3 scripts/patch-original-player.py /tmp/portfolio-site
+          node --check /tmp/portfolio-site/assets/site.js
       - name: Add opt-in analytics to the production URL only
         run: |
           node --check assets/analytics.js
@@ -173,6 +180,10 @@ jobs:
           cp -r /tmp/portfolio-v5/assets /tmp/portfolio-site/v5/
           test -s /tmp/portfolio-site/v5/assets/site.js
           test -s /tmp/portfolio-site/v5/assets/media/cinema-master-wide.mp4
+      - name: Check published site size
+        run: |
+          du -sh /tmp/portfolio-site
+          test "$(du -sb /tmp/portfolio-site | cut -f1)" -lt 1073741824
       - uses: actions/upload-pages-artifact@v3
         with:
           path: /tmp/portfolio-site
@@ -323,6 +334,8 @@ jobs:
         with:
           ref: ${{ github.sha }}
           path: analytics-source
+      - name: Recreate deterministic production player patch
+        run: python3 analytics-source/scripts/patch-original-player.py .
       - name: Verify primary URL contains exact tested portfolio
         run: |
           python3 - <<'PY'
