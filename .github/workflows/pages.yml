@@ -55,9 +55,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          test "$(gh api repos/michalnicki/portfolio/actions/runs/49523991288 --jq .head_sha)" = "6f405785ce547473864c61f40111ee225f922817"
-          gh run watch 49523991288 --repo michalnicki/portfolio --exit-status --interval 5
-          test "$(gh api repos/michalnicki/portfolio/actions/runs/49523991288 --jq .conclusion)" = "success"
+          test "$(gh api repos/michalnicki/portfolio/actions/runs/49552332470 --jq .head_sha)" = "79dcbf62e2173e35b994af564269f2984979679a"
+          gh run watch 49552332470 --repo michalnicki/portfolio --exit-status --interval 5
+          test "$(gh api repos/michalnicki/portfolio/actions/runs/49552332470 --jq .conclusion)" = "success"
       - name: Test independent V5 experimental preview
         timeout-minutes: 15
         run: |
@@ -97,7 +97,7 @@ jobs:
           test -s /tmp/portfolio-site/v3/assets/site.css
           test -s /tmp/portfolio-site/v3/assets/site.js
           # Publish V4 alongside the immutable V2 and V3 reference builds.
-          git fetch --no-tags --depth=1 origin 6f405785ce547473864c61f40111ee225f922817
+          git fetch --no-tags --depth=1 origin 79dcbf62e2173e35b994af564269f2984979679a
           mkdir -p /tmp/portfolio-site/v4
           git archive FETCH_HEAD index.html assets | tar -x -C /tmp/portfolio-site/v4
           test -s /tmp/portfolio-site/v4/index.html
@@ -110,7 +110,7 @@ jobs:
           name: v4-static-preview
           path: /tmp/portfolio-site/v4
           github-token: ${{ github.token }}
-          run-id: 49523991288
+          run-id: 49552332470
       - name: Require all tested V4 media
         run: |
           test -s /tmp/portfolio-site/v4/assets/og-hero.png
@@ -250,13 +250,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 6f405785ce547473864c61f40111ee225f922817
+          ref: 79dcbf62e2173e35b994af564269f2984979679a
       - uses: actions/download-artifact@v4
         with:
           name: v4-static-preview
           path: .
           github-token: ${{ github.token }}
-          run-id: 49523991288
+          run-id: 49552332470
       - name: Verify published V4 code matches tested source
         run: |
           python3 - <<'PY'
@@ -297,13 +297,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 6f405785ce547473864c61f40111ee225f922817
+          ref: 79dcbf62e2173e35b994af564269f2984979679a
       - uses: actions/download-artifact@v4
         with:
           name: v4-static-preview
           path: .
           github-token: ${{ github.token }}
-          run-id: 49523991288
+          run-id: 49552332470
       - name: Verify primary URL contains exact tested portfolio
         run: |
           python3 - <<'PY'
