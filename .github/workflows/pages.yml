@@ -55,9 +55,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          test "$(gh api repos/michalnicki/portfolio/actions/runs/49507318282 --jq .head_sha)" = "f2601398328f7854587f59203a691d1ad902343b"
-          gh run watch 49507318282 --repo michalnicki/portfolio --exit-status --interval 5
-          test "$(gh api repos/michalnicki/portfolio/actions/runs/49507318282 --jq .conclusion)" = "success"
+          test "$(gh api repos/michalnicki/portfolio/actions/runs/49516578361 --jq .head_sha)" = "8de7af68fc9583969501820d1f9a2323640a6208"
+          gh run watch 49516578361 --repo michalnicki/portfolio --exit-status --interval 5
+          test "$(gh api repos/michalnicki/portfolio/actions/runs/49516578361 --jq .conclusion)" = "success"
       - name: Test independent V5 experimental preview
         timeout-minutes: 15
         run: |
@@ -97,7 +97,7 @@ jobs:
           test -s /tmp/portfolio-site/v3/assets/site.css
           test -s /tmp/portfolio-site/v3/assets/site.js
           # Publish V4 alongside the immutable V2 and V3 reference builds.
-          git fetch --no-tags --depth=1 origin f2601398328f7854587f59203a691d1ad902343b
+          git fetch --no-tags --depth=1 origin 8de7af68fc9583969501820d1f9a2323640a6208
           mkdir -p /tmp/portfolio-site/v4
           git archive FETCH_HEAD index.html assets | tar -x -C /tmp/portfolio-site/v4
           test -s /tmp/portfolio-site/v4/index.html
@@ -110,9 +110,12 @@ jobs:
           name: v4-static-preview
           path: /tmp/portfolio-site/v4
           github-token: ${{ github.token }}
-          run-id: 49507318282
+          run-id: 49516578361
       - name: Require all tested V4 media
         run: |
+          test -s /tmp/portfolio-site/v4/assets/og-hero.png
+          test -s /tmp/portfolio-site/v4/assets/favicon.svg
+          test -s /tmp/portfolio-site/v4/assets/favicon.png
           test -s /tmp/portfolio-site/v4/assets/media/story-ending-portrait.webp
           test -s /tmp/portfolio-site/v4/assets/media/new-bedroom-2836.webp
           test -s /tmp/portfolio-site/v4/assets/media/new-drone-0195.webp
@@ -247,19 +250,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: f2601398328f7854587f59203a691d1ad902343b
+          ref: 8de7af68fc9583969501820d1f9a2323640a6208
       - uses: actions/download-artifact@v4
         with:
           name: v4-static-preview
           path: .
           github-token: ${{ github.token }}
-          run-id: 49507318282
+          run-id: 49516578361
       - name: Verify published V4 code matches tested source
         run: |
           python3 - <<'PY'
           import hashlib, pathlib, time, urllib.request
           base = 'https://michalnicki.github.io/portfolio/v4/'
-          files = ['index.html', 'assets/site.css', 'assets/site.js', 'assets/mobile-art.css', 'assets/individual-flow.css', 'assets/portrait-michal.webp']
+          files = ['index.html', 'assets/site.css', 'assets/site.js', 'assets/mobile-art.css', 'assets/individual-flow.css', 'assets/portrait-michal.webp', 'assets/og-hero.png', 'assets/favicon.svg', 'assets/favicon.png']
           files += [str(p) for p in pathlib.Path('assets/media').glob('story-*.webp')]
           files += ['assets/media/mysliborz-preview-62.mp4', 'assets/media/mysliborz-poster-62.webp', 'assets/media/billboard-street-v4.webp']
           files += [f'assets/media/professional-{i:02d}.webp' for i in range(1,19)]
@@ -294,19 +297,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: f2601398328f7854587f59203a691d1ad902343b
+          ref: 8de7af68fc9583969501820d1f9a2323640a6208
       - uses: actions/download-artifact@v4
         with:
           name: v4-static-preview
           path: .
           github-token: ${{ github.token }}
-          run-id: 49507318282
+          run-id: 49516578361
       - name: Verify primary URL contains exact tested portfolio
         run: |
           python3 - <<'PY'
           import hashlib, pathlib, time, urllib.request
           base = 'https://michalnicki.github.io/portfolio/'
-          files = ['index.html', 'assets/site.css', 'assets/site.js', 'assets/mobile-art.css', 'assets/individual-flow.css', 'assets/portrait-michal.webp']
+          files = ['index.html', 'assets/site.css', 'assets/site.js', 'assets/mobile-art.css', 'assets/individual-flow.css', 'assets/portrait-michal.webp', 'assets/og-hero.png', 'assets/favicon.svg', 'assets/favicon.png']
           files += [str(p) for p in pathlib.Path('assets/media').glob('story-*.webp')]
           files += ['assets/media/mysliborz-preview-62.mp4', 'assets/media/mysliborz-poster-62.webp', 'assets/media/billboard-street-v4.webp']
           files += [f'assets/media/professional-{i:02d}.webp' for i in range(1,19)]
