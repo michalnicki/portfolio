@@ -450,3 +450,10 @@ dialog{border:0;padding:clamp(18px,4vw,48px);width:min(1200px,calc(100% - 24px))
 .marketing>.campaign-portrait{position:absolute;inset:0 0 0 auto;width:68%;height:100%;object-fit:contain;object-position:right center;opacity:calc(.34 * var(--campaign-alpha,0));-webkit-mask-image:linear-gradient(to right,transparent 0%,#000 30%,#000 90%,transparent 100%);mask-image:linear-gradient(to right,transparent 0%,#000 30%,#000 90%,transparent 100%);pointer-events:none;z-index:0}
 .marketing>.market-visual{z-index:1}
 @media(max-width:760px){.marketing>.campaign-portrait{inset:0;width:100%;height:100%;object-fit:cover;object-position:58% center;opacity:calc(.24 * var(--campaign-alpha,0));-webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 15%,#000 85%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0%,#000 15%,#000 85%,transparent 100%)}}
+
+/* Keep the full-bleed campaign portrait, but give the chart its own contrast. */
+.marketing .performance-view .chart-line{stroke:#203f53;stroke-width:4.5;filter:drop-shadow(0 1px 1px #e1e6e3)}
+.marketing .performance-view .chart-grid{stroke:#627f8d;stroke-opacity:.55;stroke-width:1.2}
+.marketing .performance-view .chart-area{opacity:.24}
+.marketing .performance-view .metric-foot{opacity:.92}
+@media(max-width:760px){.marketing>.campaign-portrait{-webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 15%,#000 34%,rgba(0,0,0,.43) 51%,rgba(0,0,0,.43) 72%,#000 85%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0%,#000 15%,#000 34%,rgba(0,0,0,.43) 51%,rgba(0,0,0,.43) 72%,#000 85%,transparent 100%)}.marketing .performance-view .chart-line{stroke-width:5}}
