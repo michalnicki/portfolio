@@ -58,3 +58,6 @@ Każdy etap sprawdza pokrycie: fabuła i dedukcja; prawdziwe Trójmiasto; realne
 
 ## Zasada odbioru
 Raport dla Michała: wykonane, zweryfikowane, otwarte blokady, następny krok. Nie ujawniać fabuły, treści macierzy dowodów, odpowiedzi ani kodów. Zgoda na plan nie oznacza zgody na płatne usługi, publikację społeczną lub zmianę zakresu. Plan zatwierdzony; realizacja rozpoczęta od etapu 0.
+
+## Zmiana zakresu zatwierdzona 16.12.2026 — pełny tryb solo
+Wszystkie etapy obejmują tę samą historię dla jednej osoby lub dwojga. Solo przełącza oba stanowiska w obrębie jednej sesji; kooperacja nadal wymaga oddzielnych ról. Bramka etapu 2: macierz dowodów pozwala na oba tryby bez zmiany faktów fabularnych. Etap 3: osobny model autoryzacji solo, wspólne postępy, brak zaproszeń, zachowane warunki dowodowe; jedna akceptacja raportu. Etap 4: grywalna próbka w obu trybach. Etapy 5–7: pełne przejście i ślepy test solo, obok testów par; mierzyć czas oddzielnie. Etap 8: nie oznaczać wydania jako pełne, jeśli którykolwiek tryb nie został zweryfikowany. Hosting bez zmian do momentu wskazania rzeczywistych ograniczeń i wcześniejszej informacji Michałowi.
