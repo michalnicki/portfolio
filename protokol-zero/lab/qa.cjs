@@ -45,5 +45,14 @@ await click(A,'[data-go="desk"]');await A.waitForFunction(()=>document.querySele
 await B.reload();await wait(B,'[data-go="report"]');await click(B,'[data-go="report"]');await wait(B,'.complete');
 assert.equal(errors.length,0,errors.join('\n'));console.log('PASS two independent browser contexts, actual MediaRecorder clip, clickable object, notes sync, offline queue, search, shared report, reload');
 await ca.close();await cb.close();
+const solo=await browser.newContext({viewport:{width:360,height:800},isMobile:true,hasTouch:true});const S=await solo.newPage();S.on('pageerror',e=>errors.push(String(e)));await S.goto(url);await click(S,'#start-solo');await wait(S,'#switch-seat');assert.equal(await S.locator('#invite-url').count(),0);
+await click(S,'[data-go="docs"]');await click(S,'[data-doc="T-A1"]');await wait(S,'.paper');
+await click(S,'[data-go="board"]');await S.locator('#note').fill('Solo shared note');await click(S,'#note-form button');await S.waitForFunction(()=>document.querySelector('#status')?.textContent==='Zapisano');
+await click(S,'#switch-seat');await wait(S,'[data-go="camera"]');await click(S,'[data-go="board"]');assert((await S.locator('#partner-note').textContent()).includes('Solo shared note'));await click(S,'[data-go="desk"]');
+await click(S,'[data-go="camera"]');await click(S,'#fallback');await wait(S,'#hotspot');await click(S,'#hotspot');await wait(S,'#camera-result');
+await click(S,'[data-go="report"]');await S.locator('[name=answer]').fill('F-27');for(const id of ['T-A1','T-B1'])await S.locator('[value="'+id+'"]').check();await click(S,'#gate button');await S.waitForFunction(()=>document.querySelector('h2')?.textContent.includes('Gdzie odłożono'));
+await click(S,'#switch-seat');await wait(S,'[data-go="docs"]');await click(S,'[data-go="docs"]');await click(S,'[data-doc="T-A2"]');await wait(S,'.paper');
+await click(S,'#switch-seat');await wait(S,'[data-go="web"]');await click(S,'[data-go="web"]');await S.locator('#query').fill('F-27');await click(S,'#search button');await click(S,'#read-social');await S.waitForFunction(()=>document.querySelector('#status')?.textContent.includes('Wpis dołączony'));
+await click(S,'[data-go="report"]');await S.locator('[name=answer]').fill('C4');for(const id of ['T-A2','T-B2'])await S.locator('[value="'+id+'"]').check();await click(S,'#gate button');await wait(S,'#approve');await click(S,'#approve');await wait(S,'.complete');await S.reload();await wait(S,'#switch-seat');await click(S,'[data-go="report"]');await wait(S,'.complete');await fits(S);assert.equal(errors.length,0,errors.join('\n'));console.log('PASS solo full investigation, both seats, note sharing, no invitation, single report approval and reload');await solo.close();
 }
 test().catch(e=>{console.error(e.stack||e);process.exitCode=1}).finally(async()=>{if(browser)await browser.close();if(app)await app.close().catch(()=>{});fs.rmSync(dir,{recursive:true,force:true})});
