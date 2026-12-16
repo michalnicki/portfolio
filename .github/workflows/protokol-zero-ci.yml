@@ -1,0 +1,25 @@
+name: Protokol Zero QA
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'protokol-zero/**'
+      - '.github/workflows/protokol-zero-ci.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: protokol-zero-qa
+  cancel-in-progress: true
+jobs:
+  browser-smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright@1.58.2
+      - run: npx playwright install chromium --only-shell
+      - run: node protokol-zero/smoke-test.cjs
