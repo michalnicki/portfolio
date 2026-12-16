@@ -4,3 +4,5 @@
 - Zatwierdzono ROADMAP (4d4f402c3c53bb0fa01cf734395e246fb0d127c0), dodano zasadę powiadomienia przed migracją; utworzono prywatny folder dokumentacji produkcyjnej, bez zmiany hostingu.
 
 - Research bazowy wszystkich miast i rejestr 30 źródeł (a6995dee45da702c04efbaa83fce7d8092aea396); szczegółowy bank afer i materiałów pozostaje prywatny. Dwa źródła fotografii preview sprawdzone ponownie: CC BY-SA 3.0 PL i CC BY 3.0. Gdynia TRISTAR: karta danych CC Attribution; integracja niezweryfikowana.
+
+- 2026-12-16: Michał zatwierdził rozszerzenie o pełny tryb solo tej samej historii. Backend prototypu c46caebe86c102488e8778adb7f24e0e04ea7f3c, interfejs bb2c3f1a2a853ff01a6161d602a56fb9dc94e77d, test solo fb510ca88331205d1d9be4958a0a0383a7a015a5. Bez migracji hostingu. CI do weryfikacji.
