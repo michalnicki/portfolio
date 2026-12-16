@@ -1,6 +1,6 @@
 # PROTOKÓŁ ZERO — plan realizacji 0.3–1.0
 
-Status: PROPOZYCJA DO ZATWIERDZENIA przez Michała. Data: 16.12.2026.
+Status: ZATWIERDZONY przez Michała, 16.12.2026. Realizować samodzielnie wszystkie etapy nie wymagające jego ingerencji.
 DESIGN.md określa tożsamość projektu; ten dokument określa kolejność wykonania i warunki odbioru. Późniejsze uzgodnione zmiany należy odnotować w obu dokumentach, jeśli zmieniają założenia.
 
 ## Cel
@@ -14,7 +14,7 @@ Jedna kompletna, samodzielna sprawa w całym Trójmieście: współczesne fikcyj
 5. Scenariusz, klucze odpowiedzi, powiązania dowodowe, rozwiązania i zwroty akcji nie trafiają do publicznych dokumentów planistycznych ani raportów dla Michała. Przed tworzeniem pełnej sprawy ustalić faktycznie dostępne, trwałe, prywatne miejsce na te materiały. Nie publikować nowego scenariusza w publicznym GitHubie. Prywatne źródło nie gwarantuje ukrycia danych przesyłanych do przeglądarki; weryfikację odpowiedzi i przyszłe odblokowania docelowo obsługiwać po stronie serwera.
 6. Rzeczywiste lokalne afery traktować jako materiał źródłowy, nie tylko losową inspirację. Zachować możliwie rozpoznawalny mechanizm, kontekst społeczny, charakter dyskusji i lokalny humor; anonimizować osoby i podmioty oraz zmieniać identyfikujące okoliczności, gdy samo zastąpienie nazw nie wystarcza. Nie przypisywać rzeczywistym osobom nowych fikcyjnych przestępstw. Odróżniać zweryfikowany fakt, zarzut i fikcję. Nie kierować graczy do prawdziwych osób ani do fizycznych dowodów.
 7. Decyzje estetyczne, fabularne i techniczne muszą wynikać z historii i testów. Nie zastępować rozgrywki pokazem slajdów, formularzami ani zbędnymi efektami. Nie usuwać uzgodnionej funkcji bez wpisu do rejestru zmian i uzasadnienia.
-8. Nie kupować usług, nie uruchamiać płatnych API, nie zmieniać licencji, nie udostępniać danych ani nie publikować na grupach bez odrębnej decyzji użytkownika. Nie obiecywać pracy w tle.
+8. Nie kupować usług, nie uruchamiać płatnych API, nie zmieniać licencji, nie udostępniać danych ani nie publikować na grupach bez odrębnej decyzji użytkownika. Nie obiecywać pracy w tle. Przed zmianą hostingu lub migracją z GitHuba poinformować Michała o powodzie, ograniczeniach, kosztach i planie migracji.
 
 ## Etap 0 — organizacja i ochrona projektu
 Zadania: potwierdzić stan 0.2/0.3 oraz QA i publikacji; zabezpieczyć punkt powrotu; przygotować odseparowane środowisko developerskie; wybrać trwałe prywatne miejsce dla scenariusza i macierzy dowodów, zaplanować izolację kodu, multimediów, zapisów i danych sprawy; utworzyć STATUS.md, rejestr zadań i decyzji.
@@ -57,4 +57,4 @@ Bramka: Michał zatwierdza gotowość do dystrybucji; publikacja na grupach i ew
 Każdy etap sprawdza pokrycie: fabuła i dedukcja; prawdziwe Trójmiasto; realne zanonimizowane skandale; OSINT/social media; lokalny humor/easter eggi; motion comic; realistyczne dowody; CCTV/aktualne kamery i fallback; dwie role i synchronizacja; mobile/desktop; zapis; prawa i prywatność; brak spoilerów; QA i rollback. Prowadzić śledzenie wymaganie → zadanie → test → status, a nie tylko listę ekranów.
 
 ## Zasada odbioru
-Raport dla Michała: wykonane, zweryfikowane, otwarte blokady, następny krok. Nie ujawniać fabuły, treści macierzy dowodów, odpowiedzi ani kodów. Zgoda na plan nie oznacza zgody na płatne usługi, publikację społeczną lub zmianę zakresu. Na dziś plan jest projektem; nie rozpoczęto nowych prac nad scenariuszem na podstawie tego dokumentu.
+Raport dla Michała: wykonane, zweryfikowane, otwarte blokady, następny krok. Nie ujawniać fabuły, treści macierzy dowodów, odpowiedzi ani kodów. Zgoda na plan nie oznacza zgody na płatne usługi, publikację społeczną lub zmianę zakresu. Plan zatwierdzony; realizacja rozpoczęta od etapu 0.
