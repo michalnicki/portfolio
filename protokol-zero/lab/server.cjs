@@ -19,7 +19,7 @@ function start({dir=fs.mkdtempSync(path.join(os.tmpdir(),'pz-lab-')),port=0,host
  function fail(status,code){const e=new Error(code);e.status=status;throw e}
  async function json(req){let chunks=[],size=0;for await(const chunk of req){size+=chunk.length;if(size>32768)fail(413,'payload_too_large');chunks.push(chunk)}try{return JSON.parse(Buffer.concat(chunks).toString('utf8')||'{}')}catch{fail(400,'invalid_json')}}
  function auth(req,url){const room=url.searchParams.get('room')||'';const token=(req.headers.authorization||'').replace(/^Bearer /,'');if(!/^[a-f0-9]{32}$/.test(room)||!/^[a-f0-9]{48}$/.test(token))fail(401,'unauthorized');const r=rooms.get(room);if(!r)fail(401,'unauthorized');const h=digest(token);const role=['A','B'].find(k=>r.tokens[k]===h);if(!role)fail(401,'unauthorized');return {r,role}}
- function view(r,role){return {room:r.id,role,revision:r.rev,stage:r.stage,docs:DOCS.filter(d=>d.role===role&&d.stage<=r.stage),read:r.read,observations:r.observations,notes:r.notes,approvals:r.approvals,complete:r.complete}}
+ function view(r,role){return {room:r.id,mode:r.mode||'coop',role,revision:r.rev,stage:r.stage,docs:DOCS.filter(d=>d.role===role&&d.stage<=r.stage),read:r.read,observations:r.observations,notes:r.notes,approvals:r.approvals,complete:r.complete}}
  function validateString(x,max=2000){return typeof x==='string'&&x.length<=max}
  function action(r,role,b){
   if(!b||!validateString(b.id,100)||!/^[a-zA-Z0-9_-]{8,100}$/.test(b.id))fail(400,'bad_event_id');
@@ -41,7 +41,7 @@ function start({dir=fs.mkdtempSync(path.join(os.tmpdir(),'pz-lab-')),port=0,host
    if(!correct||b.answer.trim().toUpperCase()!==correct.answer||!correct.docs.every(id=>b.evidence.includes(id)&&r.read[id.includes('-A')?'A':'B'].includes(id))||(correct.observation&&!r.observations.includes('training-bag')))fail(422,'insufficient_evidence');
    r.stage++;
   }else if(b.type==='approve'){
-   if(r.stage!==2)fail(422,'incomplete_case');r.approvals[role]=true;r.complete=r.approvals.A&&r.approvals.B;
+   if(r.stage!==2)fail(422,'incomplete_case');if(r.mode==='solo'){r.approvals.A=true;r.approvals.B=true}else r.approvals[role]=true;r.complete=r.approvals.A&&r.approvals.B;
   }else fail(400,'unknown_action');
   r.events[eventKey]=signature;r.rev++;persist(r);return view(r,role);
  }
@@ -49,9 +49,9 @@ function start({dir=fs.mkdtempSync(path.join(os.tmpdir(),'pz-lab-')),port=0,host
   const url=new URL(req.url,'http://localhost');
   if(req.method==='GET'&&url.pathname==='/'){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','Referrer-Policy':'no-referrer'});res.end(fs.readFileSync(path.join(__dirname,'index.html')));return}
   if(req.method==='POST'&&url.pathname==='/api/rooms'){
-   if(rooms.size>=100)fail(429,'lab_room_limit');
-   const id=random(16),a=random(24),b=random(24),r={id,tokens:{A:digest(a),B:digest(b)},rev:0,stage:0,read:{A:[],B:[]},observations:[],notes:{A:{text:'',version:0},B:{text:'',version:0}},approvals:{A:false,B:false},complete:false,events:{}};
-   rooms.set(id,r);persist(r);send(res,201,{room:id,token:a,invite:b,role:'A'});return
+   if(rooms.size>=100)fail(429,'lab_room_limit');const request=await json(req);const mode=request.mode===undefined?'coop':request.mode;if(!['solo','coop'].includes(mode))fail(400,'invalid_mode');
+   const id=random(16),a=random(24),b=random(24),r={id,mode,tokens:{A:digest(a),B:digest(b)},rev:0,stage:0,read:{A:[],B:[]},observations:[],notes:{A:{text:'',version:0},B:{text:'',version:0}},approvals:{A:false,B:false},complete:false,events:{}};
+   rooms.set(id,r);persist(r);send(res,201,mode==='solo'?{room:id,mode,token:a,seats:{A:a,B:b},role:'A'}:{room:id,mode,token:a,invite:b,role:'A'});return
   }
   if(url.pathname==='/api/session'&&req.method==='GET'){const {r,role}=auth(req,url);send(res,200,view(r,role));return}
   if(url.pathname==='/api/action'&&req.method==='POST'){const {r,role}=auth(req,url);const b=await json(req);send(res,200,action(r,role,b));return}
