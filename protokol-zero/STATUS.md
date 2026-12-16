@@ -13,3 +13,10 @@
 - Research bazowy: 30 pozycji SOURCES.md (commit a6995dee45da702c04efbaa83fce7d8092aea396), prywatny dokument researchu z weryfikacją treści i uprawnień. Geografia trzech miast, SKM, archiwa, lokalne wydarzenia i rzeczywiste kontrowersje, literatura fair play.
 - Odbiór etapu 1: baza wystarcza do projektowania sprawy. NIE oznacza zgody na wykorzystanie wszystkich materiałów. Dokładne assety, pełne licencje i datowane rozkłady wymagają dalszego audytu przy produkcji; brak rzeczywistych kamer nie może blokować gry.
 - Następny etap: prywatny scenariusz i macierz dedukcji. Nie umieszczać w repo fabularnych powiązań i odpowiedzi.
+
+## Checkpoint etapów 2–3
+- Etap 2: prywatny dokument scenariusza i macierzy dowodowej zapisany, odczyt zweryfikowany; 5 aktów, 62 materiały (31+31), 4 bramki, 6 wniosków. Test strukturalny zależności i audyt na papierze wykonane; pełne przejście przez testerów niewykonane. Nie ujawniać fabuły ani identyfikatorów prywatnych plików.
+- Etap 3: neutralne laboratorium w lab/ (serwer, UI, testy); izolacja ról i pokojów, walidacja dowodów, zapisy atomowe, ponowienie zdarzeń, konflikty notatek, syntetyczny klip z interakcją. Nie jest pełną sprawą ani publicznym wdrożeniem. API potwierdzone w CI #7 i #11; test przeglądarkowy #7 zatrzymał się na błędnej nawigacji testowej, poprawionej w 77a817a. Kolejne pełne testy przerwane przez nowe zmiany na branchu, status weryfikacja.
+- Zachować równoległe zmiany dotyczące solo. Nie uznawać ich za zweryfikowane bez wyników CI.
+- ARCHITECTURE.md: limit Pages, prywatne dane, backend, źródła obrazu i fallback. Ostatni udany produkcyjny deploy: 916 MiB katalogu, artefakt 954035583 B. Limit ok. 1 GiB; przybliżony zapas ok. 108 MiB (nie pomiar dokładny). Michał poinformowany przed ewentualną migracją; brak migracji i zakupów.
+- Następne: potwierdzenie pełnego CI aktualnego kodu, weryfikacja technologii/assetów, przygotowanie kompletnego neutralnego treningu 15–25 min. Dopiero po odbiorze treningu właściwa produkcja treści. Kamery rzeczywiste i generator fotorealistycznego wideo nadal niezweryfikowane.
