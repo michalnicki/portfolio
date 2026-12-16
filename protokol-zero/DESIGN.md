@@ -55,3 +55,9 @@ Dokument nadrzędny dla dalszego rozwoju gry (16.12.2026). Zawiera wyłącznie z
 
 ## Kryterium kierunku
 Prawdziwe miasto, wymyślona sprawa, wiarygodna praca dochodzeniowa. Każdy materiał ma wspierać historię, immersję lub rozumowanie gracza. Najwyższa wartość: poczucie, że śledztwo mogłoby wydarzyć się tutaj, a nie że gracz klika w aplikację z dekoracjami.
+
+## 8. Tryb solo — decyzja 16.12.2026
+- Ta sama pełna historia dostępna w dwóch równorzędnych trybach: solo oraz kooperacja. Nie tworzyć osobnej skróconej fabuły ani automatycznego partnera rozwiązującego zagadki.
+- Solo: jeden gracz prowadzi oba stanowiska i przełącza się między nimi; wspólny zapis, notatki, chronologia i dowody. Oryginały materiałów zachowują właściwe stanowisko, a odblokowanie wymaga tych samych wniosków i dowodów. Nie wyświetlać klucza odpowiedzi ani przyszłych materiałów. Jeden gracz zatwierdza finał po spełnieniu wszystkich wymagań.
+- Kooperacja zachowuje rozdział informacji, oddzielne uprawnienia, komunikację i dwa zatwierdzenia. Wybór trybu przy rozpoczęciu; odrębne sesje, bez przypadkowego połączenia zapisów. Zmiana trybu aktywnej sesji nie jest wymagana do pierwszego wydania.
+- Testować i balansować samodzielne przejście oraz dwie role w kooperacji. Czas solo może różnić się od czasu gry w parze, mierzyć osobno. Tryb solo nie jest dodatkiem P2, lecz wymaganiem P0.
