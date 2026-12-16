@@ -173,6 +173,8 @@ jobs:
         run: |
           install -D -m 644 protokol-zero/index.html /tmp/portfolio-site/protokol-zero/index.html
           cmp protokol-zero/index.html /tmp/portfolio-site/protokol-zero/index.html
+          install -D -m 644 protokol-zero/lab-preview.html /tmp/portfolio-site/protokol-zero/lab-preview.html
+          cmp protokol-zero/lab-preview.html /tmp/portfolio-site/protokol-zero/lab-preview.html
       - name: Check published site size
         run: |
           du -sh /tmp/portfolio-site
@@ -243,3 +245,5 @@ jobs:
         run: |
           curl --fail --silent --show-error --retry 8 --retry-all-errors --retry-delay 10 --max-time 20 -H 'Cache-Control: no-cache' "https://michalnicki.github.io/portfolio/protokol-zero/index.html?commit=$GITHUB_SHA" -o /tmp/protokol-zero-public.html
           cmp analytics-source/protokol-zero/index.html /tmp/protokol-zero-public.html
+          curl --fail --silent --show-error --retry 8 --retry-all-errors --retry-delay 10 --max-time 20 -H 'Cache-Control: no-cache' "https://michalnicki.github.io/portfolio/protokol-zero/lab-preview.html?commit=$GITHUB_SHA" -o /tmp/protokol-zero-lab-public.html
+          cmp analytics-source/protokol-zero/lab-preview.html /tmp/protokol-zero-lab-public.html
