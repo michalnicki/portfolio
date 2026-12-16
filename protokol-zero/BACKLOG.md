@@ -4,12 +4,12 @@ P0 = niezbędne do ukończenia; P1 = jakość wydania; P2 = dodatki. Statusy: N 
 |---|---|---|---|---|---|
 | ORG-01 | P0 | Zatwierdzony plan, backup i branch | — | Odczyt refów i wyników CI | A |
 | ORG-02 | P0 | Prywatny magazyn fabuły | ORG-01 | Uprawnienia tylko właściciela, brak publikacji spoilerów | A |
-| ORG-03 | P0 | Dokumentacja/status/testy | ORG-01 | Rejestry i checkpoint | W |
-| RES-01 | P0 | Geografia trzech miast, transport, daty | ORG-03 | Źródła i spójna topografia | N |
-| RES-02 | P1 | Archiwa, mapy, fotografie | ORG-03 | Rejestr licencji i źródeł | N |
-| RES-03 | P1 | Prawdziwe afery i wydarzenia, anonimizacja | ORG-03 | Weryfikacja, brak identyfikowalnych fikcyjnych zarzutów | N |
-| RES-04 | P1 | Lokalny humor, zamknięte lokale, kultura, literatura | ORG-03 | Udokumentowany kontekst i sensowne użycie | N |
-| NAR-01 | P0 | Scenariusz, chronologia i role | RES-01..04 | Spójny prywatny dokument | N |
+| ORG-03 | P0 | Dokumentacja/status/testy | ORG-01 | Rejestry i checkpoint | A |
+| RES-01 | P0 | Geografia trzech miast, transport, daty | ORG-03 | Źródła i spójna topografia | A |
+| RES-02 | P1 | Archiwa, mapy, fotografie | ORG-03 | Rejestr licencji i źródeł | A (baza; audyt assetów PROD-02) |
+| RES-03 | P1 | Prawdziwe afery i wydarzenia, anonimizacja | ORG-03 | Weryfikacja, brak identyfikowalnych fikcyjnych zarzutów | A (baza kandydatów; finalna adaptacja NAR-01) |
+| RES-04 | P1 | Lokalny humor, zamknięte lokale, kultura, literatura | ORG-03 | Udokumentowany kontekst i sensowne użycie | A (baza) |
+| NAR-01 | P0 | Scenariusz, chronologia i role | RES-01..04 | Spójny prywatny dokument | W |
 | NAR-02 | P0 | Macierz dowodów, zależności, alternatywy, finał | NAR-01 | Przejście na papierze bez blokad | N |
 | TEC-01 | P0 | Kooperacja, pokoje, zapisy, backend | NAR-02 | Izolacja, reconnect, walidacja, test | N |
 | TEC-02 | P1 | CCTV, maski i odtwarzanie | NAR-02 | Kontrolowany materiał i interakcja | N |
