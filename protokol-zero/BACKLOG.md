@@ -25,3 +25,7 @@ P0 = niezbędne do ukończenia; P1 = jakość wydania; P2 = dodatki. Statusy: N 
 | PLAY-01 | P0 | Ślepe testy par i balans | QA-01..02 | Więcej niż jedna para kończy, zmierzony czas | N |
 | REL-01 | P1 | Publiczne wydanie i licencje | PLAY-01 | Zgoda Michała na wydanie | N |
 | REL-02 | P2 | Komercjalizacja | REL-01 | Osobna decyzja o modelu | N |
+
+| SOLO-01 | P0 | Adaptacja tej samej historii i macierzy do solo | NAR-01..02 | Bez skrócenia historii, oba stanowiska osiągalne i obowiązkowe | W |
+| SOLO-02 | P0 | Wybór solo/coop, uprawnienia, wspólny zapis, przełączanie stanowisk, jeden raport | TEC-01 | Test izolacji, progresu, pełnego przejścia i odtworzenia | V |
+| SOLO-03 | P0 | Pełna sprawa i niezależny playtest solo | PROD-01..03, SOLO-02 | Ukończenie bez pomocy autora, zmierzony czas | N |
