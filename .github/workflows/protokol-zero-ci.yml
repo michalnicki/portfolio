@@ -1,7 +1,7 @@
 name: Protokol Zero QA
 on:
   push:
-    branches: [main]
+    branches: [main, protokol-zero-dev]
     paths:
       - 'protokol-zero/**'
       - '.github/workflows/protokol-zero-ci.yml'
@@ -9,7 +9,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: protokol-zero-qa
+  group: protokol-zero-qa-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   browser-smoke:
@@ -23,3 +23,15 @@ jobs:
       - run: npm install --no-save playwright@1.58.2
       - run: npx playwright install chromium --only-shell
       - run: node protokol-zero/smoke-test.cjs
+  lab-smoke:
+    if: github.ref == 'refs/heads/protokol-zero-dev'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright@1.58.2
+      - run: npx playwright install chromium --only-shell
+      - run: node protokol-zero/lab/qa.cjs
