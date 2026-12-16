@@ -9,13 +9,13 @@ P0 = niezbędne do ukończenia; P1 = jakość wydania; P2 = dodatki. Statusy: N 
 | RES-02 | P1 | Archiwa, mapy, fotografie | ORG-03 | Rejestr licencji i źródeł | A (baza; audyt assetów PROD-02) |
 | RES-03 | P1 | Prawdziwe afery i wydarzenia, anonimizacja | ORG-03 | Weryfikacja, brak identyfikowalnych fikcyjnych zarzutów | A (baza kandydatów; finalna adaptacja NAR-01) |
 | RES-04 | P1 | Lokalny humor, zamknięte lokale, kultura, literatura | ORG-03 | Udokumentowany kontekst i sensowne użycie | A (baza) |
-| NAR-01 | P0 | Scenariusz, chronologia i role | RES-01..04 | Spójny prywatny dokument | W |
-| NAR-02 | P0 | Macierz dowodów, zależności, alternatywy, finał | NAR-01 | Przejście na papierze bez blokad | N |
-| TEC-01 | P0 | Kooperacja, pokoje, zapisy, backend | NAR-02 | Izolacja, reconnect, walidacja, test | N |
-| TEC-02 | P1 | CCTV, maski i odtwarzanie | NAR-02 | Kontrolowany materiał i interakcja | N |
-| TEC-03 | P1 | Kamery rzeczywiste + fallback | NAR-02 | Zgoda/warunki, osadzanie, niezależność krytycznej ścieżki | N |
-| TEC-04 | P1 | Motion comic, audio, wideo | NAR-02 | Oceniona próbka i wykonalny pipeline | N |
-| TEC-05 | P0 | Hosting, prawa, wydajność | NAR-02 | Architektura i limity; informacja przed migracją | N |
+| NAR-01 | P0 | Scenariusz, chronologia i role | RES-01..04 | Spójny prywatny dokument | A (projekt papierowy) |
+| NAR-02 | P0 | Macierz dowodów, zależności, alternatywy, finał | NAR-01 | Przejście na papierze bez blokad | A (audyt strukturalny; playtest później) |
+| TEC-01 | P0 | Kooperacja, pokoje, zapisy, backend | NAR-02 | Izolacja, reconnect, walidacja, test | V (API PASS, browser CI niepełne) |
+| TEC-02 | P1 | CCTV, maski i odtwarzanie | NAR-02 | Kontrolowany materiał i interakcja | V (syntetyczna próbka; pełny test do potwierdzenia) |
+| TEC-03 | P1 | Kamery rzeczywiste + fallback | NAR-02 | Zgoda/warunki, osadzanie, niezależność krytycznej ścieżki | B (dostęp/prawa obrazu niezweryfikowane; fallback) |
+| TEC-04 | P1 | Motion comic, audio, wideo | NAR-02 | Oceniona próbka i wykonalny pipeline | W (prototyp; brak fotorealistycznego wideo) |
+| TEC-05 | P0 | Hosting, prawa, wydajność | NAR-02 | Architektura i limity; informacja przed migracją | W (architektura i limit zapisane; bez migracji) |
 | SLICE-01 | P1 | Trening: intro, biuro, dokumenty, profile, mapa, monitoring | TEC-01..05 | Grywalny pełny cykl 15–25 min; akceptacja Michała | N |
 | PROD-01 | P0 | Komplet dowodów, zagadek i raportu | SLICE-01 | Brak placeholderów na ścieżce głównej | N |
 | PROD-02 | P1 | Ilustracje, animacje, dźwięk, intro i epilog | SLICE-01 | Filmowa narracja, spójność i dostępność | N |
