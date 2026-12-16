@@ -169,6 +169,10 @@ jobs:
           cp -r /tmp/portfolio-v5/assets /tmp/portfolio-site/v5/
           test -s /tmp/portfolio-site/v5/assets/site.js
           test -s /tmp/portfolio-site/v5/assets/media/cinema-master-wide.mp4
+      - name: Stage standalone Protokol Zero game
+        run: |
+          install -D -m 644 protokol-zero/index.html /tmp/portfolio-site/protokol-zero/index.html
+          cmp protokol-zero/index.html /tmp/portfolio-site/protokol-zero/index.html
       - name: Check published site size
         run: |
           du -sh /tmp/portfolio-site
@@ -235,3 +239,7 @@ jobs:
                   raise SystemExit(str(failed))
               time.sleep(10)
           PY
+      - name: Verify published Protokol Zero game
+        run: |
+          curl --fail --silent --show-error --retry 8 --retry-all-errors --retry-delay 10 --max-time 20 -H 'Cache-Control: no-cache' "https://michalnicki.github.io/portfolio/protokol-zero/index.html?commit=$GITHUB_SHA" -o /tmp/protokol-zero-public.html
+          cmp analytics-source/protokol-zero/index.html /tmp/protokol-zero-public.html
